@@ -25,7 +25,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/comparison/" />
-<lastmod>2026-11-17T20:46:40.000Z</lastmod>
+<lastmod>2026-11-25T09:16:32.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/en/development/</loc>
@@ -43,7 +43,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/firefox/" />
-<lastmod>2026-11-17T21:38:33.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/en/getting-started/</loc>
@@ -79,7 +79,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/presets/" />
-<lastmod>2026-11-05T03:49:17.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/en/privacy/</loc>
@@ -97,7 +97,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/actions/" />
-<lastmod>2026-11-18T05:46:42.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/en/reference/cdp/</loc>
@@ -106,7 +106,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cdp/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/en/reference/cli/</loc>
@@ -115,7 +115,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cli/" />
-<lastmod>2026-11-17T20:50:23.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/en/reference/sdk/</loc>
@@ -124,7 +124,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/sdk/" />
-<lastmod>2026-11-18T05:46:39.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/en/sessions/</loc>
@@ -133,7 +133,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/sessions/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-tw/activity/</loc>
@@ -160,7 +160,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/comparison/" />
-<lastmod>2026-11-17T20:46:40.000Z</lastmod>
+<lastmod>2026-11-25T09:16:32.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-tw/development/</loc>
@@ -178,7 +178,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/firefox/" />
-<lastmod>2026-11-17T21:38:33.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-tw/getting-started/</loc>
@@ -214,7 +214,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/presets/" />
-<lastmod>2026-11-05T03:49:17.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-tw/privacy/</loc>
@@ -232,7 +232,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/actions/" />
-<lastmod>2026-11-18T05:46:42.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-tw/reference/cdp/</loc>
@@ -241,7 +241,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cdp/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-tw/reference/cli/</loc>
@@ -250,7 +250,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cli/" />
-<lastmod>2026-11-17T20:50:23.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-tw/reference/sdk/</loc>
@@ -259,7 +259,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/sdk/" />
-<lastmod>2026-11-18T05:46:39.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-tw/sessions/</loc>
@@ -268,7 +268,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/sessions/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-cn/activity/</loc>
@@ -295,7 +295,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/comparison/" />
-<lastmod>2026-11-17T20:46:40.000Z</lastmod>
+<lastmod>2026-11-25T09:16:32.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-cn/development/</loc>
@@ -313,7 +313,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/firefox/" />
-<lastmod>2026-11-17T21:43:15.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-cn/getting-started/</loc>
@@ -349,7 +349,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/presets/" />
-<lastmod>2026-11-05T03:49:17.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-cn/privacy/</loc>
@@ -367,7 +367,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/actions/" />
-<lastmod>2026-11-18T05:46:42.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-cn/reference/cdp/</loc>
@@ -376,7 +376,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cdp/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-cn/reference/cli/</loc>
@@ -385,7 +385,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cli/" />
-<lastmod>2026-11-17T20:50:23.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-cn/reference/sdk/</loc>
@@ -394,7 +394,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/sdk/" />
-<lastmod>2026-11-18T05:46:39.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-cn/sessions/</loc>
@@ -403,7 +403,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/sessions/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-hk/activity/</loc>
@@ -430,7 +430,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/comparison/" />
-<lastmod>2026-11-17T20:46:40.000Z</lastmod>
+<lastmod>2026-11-25T09:16:32.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-hk/development/</loc>
@@ -448,7 +448,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/firefox/" />
-<lastmod>2026-11-17T21:38:33.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-hk/getting-started/</loc>
@@ -484,7 +484,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/presets/" />
-<lastmod>2026-11-05T03:49:17.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-hk/privacy/</loc>
@@ -502,7 +502,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/actions/" />
-<lastmod>2026-11-18T05:46:42.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-hk/reference/cdp/</loc>
@@ -511,7 +511,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cdp/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-hk/reference/cli/</loc>
@@ -520,7 +520,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cli/" />
-<lastmod>2026-11-17T20:50:23.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-hk/reference/sdk/</loc>
@@ -529,7 +529,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/sdk/" />
-<lastmod>2026-11-18T05:46:39.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-hk/sessions/</loc>
@@ -538,7 +538,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/sessions/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-mo/activity/</loc>
@@ -565,7 +565,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/comparison/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/comparison/" />
-<lastmod>2026-11-17T20:46:40.000Z</lastmod>
+<lastmod>2026-11-25T09:16:32.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-mo/development/</loc>
@@ -583,7 +583,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/firefox/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/firefox/" />
-<lastmod>2026-11-17T21:38:33.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-mo/getting-started/</loc>
@@ -619,7 +619,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/presets/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/presets/" />
-<lastmod>2026-11-05T03:49:17.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-mo/privacy/</loc>
@@ -637,7 +637,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/actions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/actions/" />
-<lastmod>2026-11-18T05:46:42.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-mo/reference/cdp/</loc>
@@ -646,7 +646,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cdp/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cdp/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-mo/reference/cli/</loc>
@@ -655,7 +655,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/cli/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/cli/" />
-<lastmod>2026-11-17T20:50:23.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-mo/reference/sdk/</loc>
@@ -664,7 +664,7 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/reference/sdk/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/reference/sdk/" />
-<lastmod>2026-11-18T05:46:39.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 <url>
 <loc>https://oh-my-webbridge.github.io/zh-mo/sessions/</loc>
@@ -673,6 +673,6 @@
 <xhtml:link rel="alternate" hreflang="zh-CN" href="https://oh-my-webbridge.github.io/zh-cn/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-HK" href="https://oh-my-webbridge.github.io/zh-hk/sessions/" />
 <xhtml:link rel="alternate" hreflang="zh-MO" href="https://oh-my-webbridge.github.io/zh-mo/sessions/" />
-<lastmod>2026-11-12T07:59:51.000Z</lastmod>
+<lastmod>2026-11-25T09:38:51.000Z</lastmod>
 </url>
 </urlset>

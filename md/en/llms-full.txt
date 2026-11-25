@@ -177,22 +177,58 @@ These are capacity guards, not a bound on RSS: concurrent screenshots and Chrome
 
 This page compares oh-my-webbridge 0.2.0 with other tools that give an agent a browser. The facts come from the documentation, release pages and source code of each project, read on 12 November 2026 for the versions in the first table. "Not documented" means that the documentation of the project does not say. To report an error or a newer release, open a [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues). To move an existing setup, see [Migrate to oh-my-webbridge](https://oh-my-webbridge.github.io/md/en/migration/content.md).
 
-## Tools and versions [#tools-and-versions]
+## Overview of all tools [#overview-of-all-tools]
 
-| Tool                                                                         | Version checked                                                          | Parts                                                                                                   | Browser it drives                                                                                                |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| oh-my-webbridge                                                              | 0.2.0                                                                    | Go daemon on `127.0.0.1:17373`, Chrome and Firefox extensions, CLI, Node SDK, agent skill               | The Chrome or Firefox profile you use                                                                            |
-| [Kimi browser extension](https://www.kimi.com/products/kimi-webbridge)       | Daemon 2.0.34, extension 2.0.33                                          | Daemon on `127.0.0.1:10086`, Chrome and Edge extension, agent skill, side panel agent for Kimi accounts | The Chrome or Edge profile you use                                                                               |
-| [Browser MCP](https://github.com/BrowserMCP/mcp)                             | [2.4.0](https://www.npmjs.com/package/@browsermcp/mcp)                   | MCP server, Node.js daemon for each user, Chrome extension                                              | The profile you use in a Chromium-based browser                                                                  |
-| [Playwright MCP](https://github.com/microsoft/playwright-mcp)                | [0.0.85](https://github.com/microsoft/playwright-mcp/releases)           | MCP server; with `--extension`, a relay to the Playwright Extension                                     | A profile of its own; with `--extension`, the Chrome or Edge profile you use                                     |
-| [Playwriter](https://github.com/remorses/playwriter)                         | [0.10.0](https://github.com/remorses/playwriter/releases)                | CLI, MCP server and Node library that run Playwright code, Chrome extension, relay on `localhost:19988` | The tabs of your Chrome on which you turn the extension on                                                       |
-| [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) | [1.13.0](https://github.com/ChromeDevTools/chrome-devtools-mcp/releases) | MCP server and CLI built on Puppeteer                                                                   | A profile of its own; with `--autoConnect`, the Chrome you use                                                   |
-| [agent-browser](https://github.com/vercel-labs/agent-browser)                | [0.42.0](https://github.com/vercel-labs/agent-browser/releases)          | Rust CLI with a daemon for each session, MCP server, agent skill                                        | Chrome for Testing that it installs, a copy of an existing Chrome profile, or a Chrome with remote debugging     |
-| [PinchTab](https://github.com/pinchtab/pinchtab)                             | [0.15.2](https://github.com/pinchtab/pinchtab/releases)                  | Go HTTP server on `127.0.0.1:9867`, CLI, MCP server                                                     | Chrome instances that it starts, each with its own profile                                                       |
-| [OpenCLI](https://github.com/jackwener/OpenCLI)                              | [2.0.3](https://github.com/jackwener/OpenCLI/releases)                   | Node.js CLI, daemon on `localhost:19825`, Chrome extension, adapters for more than 100 sites            | The Chrome profile you use                                                                                       |
-| [Claude in Chrome](https://code.claude.com/docs/en/chrome)                   | Not published; Claude Code needs 1.0.36 or later                         | Chrome extension with Claude as the model, side panel, connection to Claude Code and Claude Desktop     | The Chrome you use                                                                                               |
-| [browser-use](https://github.com/browser-use/browser-use)                    | [1.0.2](https://pypi.org/project/browser-use/1.0.2/)                     | Python agent library, CLI, Browser Use Cloud                                                            | A Browser Use Cloud browser by default, a local Chromium that it starts, or a local Chrome with remote debugging |
-| [Stagehand](https://github.com/browserbase/stagehand)                        | [4.4.0](https://www.npmjs.com/package/@browserbasehq/stagehand)          | TypeScript, Python and Go SDK with AI methods, `browse` CLI, hosted MCP server                          | A Chrome that it starts, or a Browserbase cloud browser                                                          |
+| Tool (version checked)                                                                                                                                  | Browsers and platforms                                                                                         | Signed-in state and scope                                                                        | How agents call it                                                       | Notes and limits                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| oh-my-webbridge (`0.2.0`)                                                                                                                               | Chrome and Firefox (no Edge), macOS and Linux only                                                             | Reuses your signed-in browser; limited to session tabs and borrowed tabs; sessions share cookies | CLI, Node SDK, agent skill (no MCP)                                      | Visible on-page activity markers, built-in ad blocking, no telemetry, up to 1 Chrome and 1 Firefox connection    |
+| [Kimi browser extension](https://www.kimi.com/products/kimi-webbridge) (`2.0.34 / 2.0.33`)                                                              | Chrome and Edge, supports Windows                                                                              | Reuses your signed-in browser; one tab group per session; sessions share cookies                 | Agent skill, side panel with built-in Kimi model                         | Side panel brings its own model; local requests carry no credentials                                             |
+| [Browser MCP](https://github.com/BrowserMCP/mcp) ([2.4.0](https://www.npmjs.com/package/@browsermcp/mcp))                                               | Chromium-based browsers (Chrome, Edge)                                                                         | Reuses your signed-in browser; one tab group per AI application                                  | MCP server                                                               | One instance connects up to 8 browser profiles at once; Chrome Web Store build includes analytics                |
+| [Playwright MCP](https://github.com/microsoft/playwright-mcp) ([0.0.85](https://github.com/microsoft/playwright-mcp/releases))                          | Own browser (includes Firefox and headless); `--extension` connects signed-in Chrome or Edge; supports Windows | Supports isolated cookies; extension mode is limited to the client's tab group                   | MCP server                                                               | Covers both extension and headless use; full feature set (mocking, PDF, traces)                                  |
+| [Playwriter](https://github.com/remorses/playwriter) ([0.10.0](https://github.com/remorses/playwriter/releases))                                        | Chrome, supports WSL                                                                                           | Reuses tabs where you turn on the extension; all sessions share those tabs                       | CLI, MCP server, Node library                                            | Runs the full Playwright API directly on signed-in tabs                                                          |
+| [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) ([1.13.0](https://github.com/ChromeDevTools/chrome-devtools-mcp/releases)) | Own Chrome, or connects to signed-in Chrome; supports Windows                                                  | Isolated cookies in standalone mode; connect mode reaches every window of the profile            | MCP server, CLI                                                          | Focused on performance traces, Lighthouse, heap snapshots and network mocking; sends usage statistics by default |
+| [agent-browser](https://github.com/vercel-labs/agent-browser) ([0.42.0](https://github.com/vercel-labs/agent-browser/releases))                         | Own headless/headed browser, or connects to signed-in Chrome; supports Windows                                 | Separate cookies per session; connect mode reaches the whole browser (supports pinning one tab)  | CLI, MCP server, agent skill                                             | Broadest feature coverage (downloads, mocking, video recording, profiling)                                       |
+| [PinchTab](https://github.com/pinchtab/pinchtab) ([0.15.2](https://github.com/pinchtab/pinchtab/releases))                                              | Own Chrome instances (including headless), optional attach to signed-in Chrome; limited Windows support        | Separate cookies per instance; attach mode reaches the whole browser                             | CLI, MCP server, HTTP API                                                | Suited to isolated multi-instance or headless batch runs                                                         |
+| [OpenCLI](https://github.com/jackwener/OpenCLI) ([2.0.3](https://github.com/jackwener/OpenCLI/releases))                                                | Chrome; desktop app supports Windows                                                                           | Reuses signed-in Chrome; separated into tab groups per session                                   | CLI                                                                      | Ships data adapters for 100+ popular sites; uses no local token                                                  |
+| [Claude in Chrome](https://code.claude.com/docs/en/chrome) (requires Claude Code 1.0.36+)                                                               | Chrome, supports Windows                                                                                       | Reuses signed-in Chrome; one tab group per conversation                                          | Side panel with built-in Claude model; connects to Claude Code / Desktop | Requires a paid Claude plan; pauses for logins and CAPTCHAs                                                      |
+| [browser-use](https://github.com/browser-use/browser-use) ([1.0.2](https://pypi.org/project/browser-use/1.0.2/))                                        | Cloud browser by default; also supports local Chromium or signed-in Chrome                                     | Reaches the whole browser when connected locally                                                 | Python library, CLI                                                      | Includes agent orchestration using the model you configure                                                       |
+| [Stagehand](https://github.com/browserbase/stagehand) ([4.4.0](https://www.npmjs.com/package/@browserbasehq/stagehand))                                 | Local Chrome or Browserbase cloud browser                                                                      | Own isolated browser environment                                                                 | TS / Python / Go SDK, CLI, hosted MCP                                    | Embeds AI steps (`act`, `observe`, `extract`) in scripts                                                         |
+
+## Core capabilities of the six closest tools [#core-capabilities-of-the-six-closest-tools]
+
+Icons: ✅ full support or stronger capability, ⚠️ partial support or extra setup needed, ❌ unsupported or clear gap. Entries follow each project's documentation or source code; capabilities reached only by running arbitrary code count as ❌.
+
+| Capability                                            | oh-my-webbridge                        | Kimi                                            | Browser MCP                            | Playwright MCP                                               | Chrome DevTools MCP                       | agent-browser                                                       |
+| ----------------------------------------------------- | -------------------------------------- | ----------------------------------------------- | -------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------- |
+| Reuses existing signed-in browser state               | ✅ By default                          | ✅ By default                                   | ✅ By default                          | ⚠️ Extension + `--extension`                                 | ⚠️ Remote debugging + `--autoConnect`     | ⚠️ Remote debugging or profile copy                                 |
+| Can attach to existing browser tabs                   | ✅                                     | ✅                                              | ✅                                     | ⚠️ `--extension` + select or drag into group                 | ⚠️ Remote debugging (takes whole profile) | ⚠️ Remote debugging (takes whole browser)                           |
+| Scoped to specific tabs (does not take whole browser) | ✅ Session and borrowed tabs only      | ✅ Session and borrowed tabs only               | ✅ Tab group and selected tabs only    | ✅ Client tab group only (extension mode)                    | ❌ Takes all windows of the profile       | ⚠️ Whole browser by default (`--pin-tab` pins one tab)              |
+| No extra browser or engine download                   | ✅                                     | ✅                                              | ✅                                     | ⚠️ Uses system Chrome by default; downloads Firefox / WebKit | ✅                                        | ⚠️ Downloads Chrome for Testing by default (skipped when attaching) |
+| No supply-chain lock-in \*                            | ✅                                     | ⚠️ Side panel tied to Kimi account              | ✅                                     | ✅                                                           | ✅                                        | ✅                                                                  |
+| No extra features (such as side-panel chat)           | ✅ None                                | ❌ Built-in side-panel chat                     | ✅ None                                | ✅ None                                                      | ✅ None                                   | ✅ None                                                             |
+| Local access control                                  | ✅ Bearer token + Origin / Host checks | ❌ Local requests carry no credentials          | ✅ Local token + 6-digit pairing code  | ✅ Connect-page approval or token                            | ✅ Remote debugging prompt approval       | ✅ Per-session socket (owner-readable only)                         |
+| No default telemetry                                  | ✅ None                                | ❌ Reports calls and session names (no opt-out) | ❌ Analytics in Chrome Web Store build | ✅ None                                                      | ⚠️ On by default (can turn off)           | ✅ None                                                             |
+| Ad and tracker blocking                               | ✅ Built in, on by default             | ❌                                              | ❌                                     | ❌                                                           | ❌                                        | ❌                                                                  |
+| Chrome                                                | ✅                                     | ✅                                              | ✅                                     | ✅                                                           | ✅                                        | ✅                                                                  |
+| Firefox                                               | ✅ Reuses signed-in state              | ❌                                              | ❌                                     | ⚠️ Non-extension mode only                                   | ❌                                        | ⚠️ Needs Firefox 150+ (separate temp profile)                       |
+| Edge                                                  | ❌                                     | ✅                                              | ✅                                     | ⚠️ Extension mode only                                       | ❌                                        | ❌                                                                  |
+| Windows                                               | ❌                                     | ✅                                              | ✅                                     | ✅                                                           | ✅                                        | ✅                                                                  |
+| Direct CLI / agent skill calls                        | ✅ CLI / Node SDK / agent skill        | ✅ CLI / agent skill                            | ❌ MCP only                            | ⚠️ MCP only (CLI requires `playwright-cli`)                  | ✅ CLI + MCP                              | ✅ CLI / agent skill + MCP                                          |
+| MCP server                                            | ❌                                     | ❌ Community wrappers only                      | ✅                                     | ✅                                                           | ✅                                        | ✅                                                                  |
+| Headless / CI execution                               | ❌                                     | ❌                                              | ❌                                     | ✅                                                           | ✅                                        | ✅                                                                  |
+| Separate cookies per session                          | ❌ Shared browser profile              | ❌ Shared browser profile                       | ⚠️ Up to 8 separate profiles at once   | ✅ With `--isolated`                                         | ✅ With `isolatedContext`                 | ✅ Separate profile and cookies per session                         |
+| Screenshot                                            | ✅                                     | ✅                                              | ✅                                     | ✅                                                           | ✅                                        | ✅                                                                  |
+| PDF export                                            | ⚠️ Chrome only                         | ✅                                              | ❌                                     | ⚠️ With `--caps pdf`                                         | ❌                                        | ✅                                                                  |
+| Network requests                                      | ✅                                     | ✅                                              | ✅                                     | ✅                                                           | ✅                                        | ✅                                                                  |
+| Network mocking                                       | ❌                                     | ❌                                              | ❌                                     | ⚠️ With `--caps network`                                     | ⚠️ With `--categoryNetworkMocks`          | ✅                                                                  |
+| Console messages                                      | ⚠️ Chrome only                         | ❌                                              | ✅                                     | ✅                                                           | ✅                                        | ✅                                                                  |
+| Cookies and web storage                               | ✅                                     | ❌                                              | ❌                                     | ⚠️ With `--caps storage`                                     | ❌                                        | ✅                                                                  |
+| Downloads                                             | ✅                                     | ❌                                              | ❌                                     | ❌                                                           | ❌                                        | ✅                                                                  |
+| Device and network emulation                          | ⚠️ Chrome only                         | ❌                                              | ❌                                     | ⚠️ Media, viewport and offline                               | ✅                                        | ✅                                                                  |
+| Traces and profiling                                  | ❌                                     | ❌                                              | ❌                                     | ⚠️ With `--caps devtools`                                    | ✅ Traces, Lighthouse, heap snapshots     | ✅ `trace` / `profiler` / `record`                                  |
+| Raw CDP                                               | ⚠️ Chrome only                         | ✅                                              | ⚠️ With `--caps cdp`                   | ❌                                                           | ❌                                        | ✅ Prints the CDP URL                                               |
+
+\* No supply-chain lock-in: not tied to a specific browser or any AI harness tool.
 
 ## Access to a signed-in browser [#access-to-a-signed-in-browser]
 
@@ -226,29 +262,6 @@ A tool reaches the browser you use in one of two ways. An extension drives tabs 
 | Chrome DevTools MCP    | One server for each conversation; `isolatedContext` separates cookies      | Not documented                                                                             | Chrome's remote debugging approval                                                                                                       |
 | agent-browser          | Session with its own daemon, browser and cookies                           | Not documented                                                                             | A socket for each session; its settings file must be readable by the owner only                                                          |
 | PinchTab               | Instance: one Chrome process with one profile                              | Not documented                                                                             | Bearer token                                                                                                                             |
-
-## Capabilities of the closest tools [#capabilities-of-the-closest-tools]
-
-"Yes" and "No" refer to the commands or tools that each project documents. A capability that a tool reaches only through arbitrary code counts as "No".
-
-| Capability                 | oh-my-webbridge               | Kimi           | Browser MCP                             | Playwright MCP                                       | Chrome DevTools MCP                                      | agent-browser                 |
-| -------------------------- | ----------------------------- | -------------- | --------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- | ----------------------------- |
-| Snapshot reference         | `@e<generation>.<index>`      | `@e123`        | `e12`; `f1e3` in a frame                | Not documented                                       | `uid`                                                    | `@e1`                         |
-| Screenshot                 | Yes                           | Yes            | Yes                                     | Yes                                                  | Yes                                                      | Yes                           |
-| PDF                        | Chrome                        | Yes            | No                                      | With `--caps pdf`                                    | No                                                       | Yes                           |
-| Network requests           | Yes                           | Yes            | Yes                                     | Yes                                                  | Yes                                                      | Yes                           |
-| Network mocking            | No                            | No             | No                                      | With `--caps network`                                | With `--categoryNetworkMocks`                            | Yes                           |
-| Console messages           | Chrome                        | No             | Yes                                     | Yes                                                  | Yes                                                      | Yes                           |
-| Cookies and web storage    | Yes                           | No             | No                                      | With `--caps storage`                                | No                                                       | Yes                           |
-| Downloads                  | Yes                           | No             | No                                      | No                                                   | No                                                       | Yes                           |
-| Emulation                  | Chrome                        | No             | No                                      | Media and window size; offline with `--caps network` | Yes                                                      | Yes                           |
-| Raw CDP                    | Chrome: `cdp`, page WebSocket | `cdp`          | With `--caps cdp`                       | No                                                   | No                                                       | Prints the CDP URL            |
-| Traces and profiling       | No                            | No             | No                                      | With `--caps devtools`: Playwright traces, video     | Performance traces, Lighthouse, heap snapshots           | `trace`, `profiler`, `record` |
-| Ad and tracker blocking    | Built-in presets              | Not documented | Not documented                          | Not documented                                       | Not documented                                           | Not documented                |
-| Firefox                    | Yes                           | No             | No                                      | Without `--extension`                                | No                                                       | Not documented                |
-| Windows                    | No                            | Yes            | Not documented                          | Yes                                                  | Yes                                                      | Yes                           |
-| MCP server                 | No                            | Not documented | Yes                                     | Yes                                                  | Yes                                                      | Yes                           |
-| Usage data sent by default | None                          | Not documented | Analytics in the Chrome Web Store build | Not documented                                       | Usage statistics; `--no-usage-statistics` turns them off | Not documented                |
 
 ## When another tool fits better [#when-another-tool-fits-better]
 
@@ -484,7 +497,7 @@ Installing the extension opens the setup page (`app.html`), which lists the setu
 - **Access to all websites** is the `<all_urls>` host permission, requested at installation. You can turn it off under Permissions in `about:addons`. Without it, page actions, `screenshot`, `cookies`, `network` with `cmd: "start"` and `emulate` with `data` return `restricted_tab` and presets stop filtering requests. A `navigate` to a URL that answers 204 No Content or 205 Reset Content then waits until the command deadline. Turning the permission back on restores filtering. Pages that Firefox protects from extensions, such as `about:` pages and addons.mozilla.org, return `restricted_tab` with the permission on. A page action that meets a navigation of the tab returns `outcome_unknown`, and `wait` keeps checking on the new page.
 - **User scripts** is the optional `userScripts` permission. Choose **Allow scripts** in step 3, or under **Settings**, then **Pages**, and confirm the Firefox prompt. Firefox accepts the request only from a user action, so these buttons are the only place to grant it. Until it is granted, `evaluate` and `wait` with `expression` return `unsupported`.
 
-`borrow_tab` assigns a tab to the session. Firefox still checks site permissions and browser policy when you run a page action. If those checks block access, the page action returns `restricted_tab` even for a borrowed tab.
+`borrow_tab` requires **Access to all websites**. Firefox checks the target page again when a page action runs. Protected pages such as addons.mozilla.org return `restricted_tab`.
 
 **Pause** in the popup disconnects the extension from the daemon until you select **Resume**.
 
@@ -512,10 +525,10 @@ Actions behave as in Chrome unless the table lists a difference. An action or pa
 | `keyboard` (`down`, `up`), `mouse`, `drag`               | `unsupported`                                                                                                                       |
 | `key_type`, `keyboard` (`insertText`)                    | Returns `element_action_failed` when no editable element has focus                                                                  |
 | `scroll`                                                 | Fires no `wheel` event; an unknown `direction` returns `invalid_args`                                                               |
-| `snapshot`, `read_page`, `find`                          | Roles and names come from the DOM; the same page can give different text than in Chrome                                             |
+| `snapshot`, `find`                                       | Roles and names come from the DOM. Snapshot text and search matches can differ from Chrome.                                         |
 | `wait`                                                   | `expression` needs the user scripts permission                                                                                      |
 | `evaluate`                                               | Needs the user scripts permission; `contextId` returns `unsupported`                                                                |
-| `frame`                                                  | Returns a numeric `frameId` as a string and no `contextId`                                                                          |
+| `frame`                                                  | Selection returns a string `frameId` without a `contextId`. `list` returns `id`, `url`, and `parentId` for child frames.            |
 | `history`                                                | `back`, `forward` and `reload` work; `list` returns `unsupported`                                                                   |
 | `dialog`, `console`                                      | `unsupported`                                                                                                                       |
 | `dialog_status`                                          | Returns the URL only, without the dialog type or message                                                                            |
@@ -548,7 +561,7 @@ Firefox presets use the same modes, filter lists, engine and session settings as
 
 - Each task tab gets its own blocking `webRequest.onBeforeRequest` listener, filtered by `tabId`. It receives the requests of every frame, including cross-process iframes, and there is no per-tab target limit. Each request is matched synchronously once the lists have loaded.
 - A preset change applies to existing task tabs immediately and the response reports `appliesOn: "immediate"`. Reconfiguration replaces the listeners and sends nothing to the page, so a busy page does not delay it. A navigation with an unchanged preset keeps the listeners and the status counters; a preset with `environment` set reconfigures on each navigation.
-- `zen` blocks requests by type: `images` covers image and image set requests, `fonts` covers fonts, `css` covers stylesheets, and `javascript` covers scripts. With `javascript: true`, the extension also adds `Content-Security-Policy: script-src 'none'` to the document and iframe responses of the tab. Inline scripts and event handler attributes stop running, and `<noscript>` content does not render.
+- `zen` blocks requests by type: `images` covers image and image set requests, `fonts` covers fonts, `css` covers stylesheets, and `javascript` covers scripts. With `javascript: true`, the extension adds `Content-Security-Policy: script-src 'none'` to subsequent document and iframe responses. Navigate or reload to apply the policy to an already loaded document. The policy blocks inline scripts and event handler attributes, and `<noscript>` content stays hidden.
 - `environment` is accepted but reports `environmentState: "unavailable"` with a reason. Network filtering continues.
 - A blocked top-level page leaves the tab on its current page, with no error page.
 - Without **Access to all websites**, every request passes. Status reports `network: false` and records the reason. No request counts as blocked.
@@ -1031,7 +1044,7 @@ omw call archive preset '{"preset":"zen","zen":{"images":true,"fonts":true,"css"
 omw call archive preset '{"cmd":"status"}'
 ```
 
-A session that has not selected a preset uses `anti-ad`, the default for new task tabs.
+A session that has not selected a preset uses `anti-ad`, the default for new task tabs. Omitted switches retain their session values. Switching modes preserves those values, so pass `environment: false` or set individual `zen` switches explicitly to reset them.
 
 ## anti-ad [#anti-ad]
 
@@ -1058,13 +1071,13 @@ The engine implements request blocking and exceptions. Redirects, response body 
 | `css`        | Stylesheet requests          | `false` |
 | `javascript` | Script requests              | `false` |
 
-`javascript: true` also stops inline scripts and event handler attributes. In Chrome, script execution is disabled through CDP. In Firefox, the extension adds `Content-Security-Policy: script-src 'none'` to the document and iframe responses of the tab. `<noscript>` content then does not render, because the browser still reports scripting as enabled.
+`javascript: true` also stops inline scripts and event handler attributes. Chrome disables script execution through CDP. Firefox adds `Content-Security-Policy: script-src 'none'` to subsequent document and iframe responses. In Firefox, navigate or reload to apply the policy to an already loaded document. `<noscript>` content stays hidden because the browser still reports scripting as enabled.
 
 The restrictions cover network requests. Inline and data images, inline CSS and installed service worker caches are not affected. A site that needs stylesheets or scripts breaks under these switches. Select `none` or relax a switch and navigate again.
 
 ## environment [#environment]
 
-`environment: true` adds cosmetics and scriptlets from the bundled lists, guarded by the document hostname. It is off by default, and skipped in `zen` while `javascript` is on.
+In Chrome, `environment: true` adds cosmetics and scriptlets from the bundled lists, guarded by the document hostname. It is off by default. Chrome skips it in `zen` while `javascript` is on.
 
 Registration happens before the target document loads, so the setting applies to the next document the tab shows. It does not alter a page that is already loaded. Navigate again. A cross-host redirect or an iframe from another host receives network filtering only, because the guard never injects a different host's rules.
 
@@ -1080,7 +1093,7 @@ Presets apply only to tabs the session owns. A borrowed tab is never filtered, a
 
 ## Status [#status]
 
-`preset {cmd:"status"}` reads the current tab and returns:
+`preset {cmd:"status"}` reads the current tab. Without a current tab it returns `{ config }` with the session configuration. A configured tab returns:
 
 - the configuration: `name`, `environment`, `images`, `fonts`, `css`, `javascript`
 - `blocked` and `allowed` request counts since the preset was installed
@@ -1088,15 +1101,15 @@ Presets apply only to tabs the session owns. A borrowed tab is never filtered, a
 - `environmentState`: `off`, `active` or `unavailable`
 - `fallback`, up to 8 reasons, each cut to 300 characters
 
-Any other `cmd` value returns `invalid_args`. A configuration call returns `config`, a status entry for each task tab, `appliesOn` and `borrowedTabsExcluded`. `appliesOn` is `immediate; environment on next navigation` in Chrome.
+A tab with no installed preset state reports `name: "none"`, `network: false`, `environmentState: "off"` and `fallback: []`. A configuration call returns `config`, `tabs`, `appliesOn` and `borrowedTabsExcluded`. `appliesOn` is `immediate; environment on next navigation` in Chrome and `immediate` in Firefox. For a configuration call, omit `cmd`. Other `cmd` values return `invalid_args`.
 
 ## Costs and limits [#costs-and-limits]
 
 - Matching runs in the extension background, in one filter engine shared by every tab. Requests are not sent to the daemon.
 - Engine data is released 30 seconds after the last filtered tab stops filtering. The next preset loads it again.
-- Network and script restrictions apply to existing task tabs and frames immediately. Environment registration applies to the next document.
-- Reconfiguring a tab disables interception on every target of the tab first, so page requests continue while a busy frame delays the rest. Installing the new preset needs the current document to answer. Use `close_session` to recover an unresponsive page.
-- Navigating a task tab whose preset did not change keeps the interception and sends no reconfiguration commands. With `environment` off, status counters continue across the navigation.
+- Network filtering changes apply to existing task tabs and frames. In Chrome, script execution settings apply to existing documents and environment registration applies to the next document. In Firefox, the script policy applies when the document or frame next receives a response.
+- In Chrome, reconfiguring a tab first disables interception on every target of the tab, so requests can continue while a busy frame delays the rest. The current document needs to answer before the new preset can be installed. Use `close_session` to recover an unresponsive page.
+- Navigating with the same installed preset and `environment` off can reuse interception and keep the status counters. Chrome requires the root target to be ready and no preset change to be in progress.
 - If the lists fail to load, requests pass unfiltered and status keeps the reason. `zen` type blocking still applies.
 - Chrome intercepts at most 128 targets per tab. Additional frames fail open and status records the reason. Firefox has no per-tab target limit.
 - When Chrome restarts the extension worker, status reports `none` for existing tabs until a controlled navigation reapplies the stored session configuration. No site action is retried.
@@ -1198,17 +1211,17 @@ Page actions run in the session's current tab. Pass `tabId` (or `tab`) to addres
 
 ## Navigation and tabs [#navigation-and-tabs]
 
-| Action          | Arguments                                     | Notes                                                                                                                                   |
-| --------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigate`      | `url`, `newTab`, `group_title`, preset fields | Opens a background task tab unless the session already has a current tab or `newTab` is set. URLs must be HTTP(S) or `about:blank`.     |
-| `find_tab`      | `url` (exact URL or hostname), `active`       | Claims an existing tab for the session. `active: true` borrows the browser's active tab. Returns `tabId`, `url`, `borrowed`.            |
-| `borrow_tab`    | Exactly one of `url` (full URL) or `tabId`    | Borrows a designated page without focusing it. Duplicate URLs return `ambiguous_tab`. A borrowed page stays open after `close_session`. |
-| `list_tabs`     | none                                          | Lists the tabs this session owns or borrowed, with `tabId`, `url`, `title`, `active`, `borrowed`, `groupTitle`.                         |
-| `switch_tab`    | `tabId`                                       | Makes the tab current. A discarded tab is reloaded first; the result reports `revived`.                                                 |
-| `window_new`    | `url`, preset fields                          | Opens a separate window, claims its tab, and returns `tabId` and `windowId`.                                                            |
-| `close_tab`     | `tabId`                                       | Closes a tab the session created. Borrowed tabs are not closed.                                                                         |
-| `close_session` | none                                          | Closes task tabs, releases borrowed ones and drops the browser binding. Returns the number of closed tabs.                              |
-| `history`       | `cmd`: `list`, `back`, `forward`, `reload`    | `list` returns the navigation entries. Every `history` call drops the tab's references and frame selection.                             |
+| Action          | Arguments                                                         | Notes                                                                                                                                                                                                                                                             |
+| --------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigate`      | `url`, `newTab`, `tabId` (or `tab`), `group_title`, preset fields | Opens a background task tab when the session has no current tab or `newTab: true` is set. Otherwise navigates the addressed or current tab. URLs must be HTTP(S) or `about:blank`.                                                                                |
+| `find_tab`      | `url` (exact URL or hostname), `active`                           | Searches tabs the session already holds. With `active: true`, searches only the active tab in the last-focused window and borrows it if the URL matches and the session does not already hold it. Makes the match current and returns `tabId`, `url`, `borrowed`. |
+| `borrow_tab`    | Exactly one of `url` (full URL) or `tabId`                        | Borrows a designated page without focusing it. Duplicate URLs return `ambiguous_tab`. A borrowed page stays open after `close_session`.                                                                                                                           |
+| `list_tabs`     | none                                                              | Lists the tabs this session owns or borrowed, with `tabId`, `url`, `title`, `active`, `borrowed`, `groupTitle`.                                                                                                                                                   |
+| `switch_tab`    | `tabId`                                                           | Makes the tab current. A discarded tab is reloaded first; the result reports `revived`.                                                                                                                                                                           |
+| `window_new`    | `url`, preset fields                                              | Opens a separate window, claims its tab, and returns `tabId` and `windowId`.                                                                                                                                                                                      |
+| `close_tab`     | `tabId`                                                           | Closes a tab the session created. Borrowed tabs are not closed.                                                                                                                                                                                                   |
+| `close_session` | none                                                              | Closes task tabs, releases borrowed ones and drops the browser binding. Returns the number of closed tabs.                                                                                                                                                        |
+| `history`       | `cmd`: `list`, `back`, `forward`, `reload`                        | `list` returns navigation entries in Chrome. Firefox supports `back`, `forward` and `reload`. Supported commands drop the tab's references and frame selection.                                                                                                   |
 
 A session holds at most 32 tabs across task and borrowed ones.
 
@@ -1222,9 +1235,9 @@ Pass a `selector` to `snapshot` for the accessibility subtree rooted at a matchi
 
 | Action          | Arguments                                               | Notes                                                                                                                                                                    |
 | --------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `snapshot`      | `interactive`, `maxDepth`                               | Accessibility tree with `@e` references, plus `url`, `title`, `truncated`. Depth is capped at 64. Output stops at 4000 nodes or 192000 characters.                       |
+| `snapshot`      | `interactive`, `maxDepth`, `selector`                   | Accessibility tree with `@e` references, plus `url`, `title`, `truncated`. Depth is capped at 64. Output stops at 4000 nodes or 192000 characters.                       |
 | `find`          | `query`, snapshot fields                                | Case-insensitive search over snapshot lines. At most 100 matches.                                                                                                        |
-| `read_page`     | none                                                    | `url`, `title` and the first 192000 characters of `document.body.innerText`.                                                                                             |
+| `read_page`     | `offset`, `pageSize`                                    | Returns `url`, `title`, a `text` chunk of `document.body.innerText`, `complete` and `nextOffset`.                                                                        |
 | `evaluate`      | `code`, `contextId`                                     | Runs an expression and returns `{ type: "value", value }`. Use an async IIFE for `await`.                                                                                |
 | `get`           | `selector`, `property`, `attribute`                     | `text`, `html`, `value`, `attr`, `count`, `box`, `styles`, `title`, `url`.                                                                                               |
 | `is`            | `selector`, `property`                                  | `visible`, `enabled`, `checked`, `editable`. Returns a boolean `value`.                                                                                                  |
@@ -1263,12 +1276,12 @@ Pass a `selector` to `snapshot` for the accessibility subtree rooted at a matchi
 
 ## Frames [#frames]
 
-| Action or argument                                                          | Meaning                                                                         |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `frame {"cmd": "list"}`                                                     | Lists frames with `id`, `name` and `url`, including cross-process child frames. |
-| `frame {"selector": "iframe#panel"}`                                        | Selects the frame that holds the matching iframe element.                       |
-| `frame {"frameId": "..."}`, `frame {"name": "..."}`, `frame {"url": "..."}` | Selects by id, name or exact URL.                                               |
-| `frame {"cmd": "main"}`                                                     | Returns to the main frame and drops the frame's references.                     |
+| Action or argument                                                          | Meaning                                                                                                                                                      |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `frame {"cmd": "list"}`                                                     | Lists frames, including cross-process child frames. Entries contain `id` and `url`. Chrome can include `name`. Firefox includes `parentId` for child frames. |
+| `frame {"selector": "iframe#panel"}`                                        | Selects the document inside the matching iframe element.                                                                                                     |
+| `frame {"frameId": "..."}`, `frame {"name": "..."}`, `frame {"url": "..."}` | Selects by id, name or exact URL.                                                                                                                            |
+| `frame {"cmd": "main"}`                                                     | Returns to the main frame and drops the frame's references.                                                                                                  |
 
 While a frame is selected, page actions run in it. Selecting a frame drops the previous references and requires a new snapshot.
 
@@ -1309,9 +1322,11 @@ Settings persist for the session and apply to new tabs before they navigate. Chr
 
 ## Batch [#batch]
 
-`batch` takes `steps`, an array of 1 to 64 objects. Each step requires an `action` string and accepts an optional `args` object. Invalid step fields return `invalid_args` with the step number before any browser action starts. On Firefox, the daemon also prepares uploads before the browser starts executing the batch.
+`batch` takes `steps`, an array of 1 to 64 objects. Each step requires a nonempty `action` string and accepts an optional `args` object. Before executing any step, the browser checks the shape of every step and rejects actions that require separate calls. It returns `invalid_args` with the step number for either problem. Each action validates its own arguments when it runs. On Firefox, the daemon prepares uploads before the browser starts executing the batch.
 
 Once execution starts, steps run in order and stop at the first failure. The response keeps the failed action's code and prefixes the message with `batch step N of M (action):`. Earlier actions keep their effects. `batch`, `close_session`, `screenshot`, `save_as_pdf`, `artifact_read` and `artifact_close` must run as separate calls.
+
+The 0.2.2 extension can reach a malformed later step during execution. An `invalid_args` reply with the runtime prefix above means earlier steps completed. Check the resulting page or receipt before continuing a write.
 
 ## Presets [#presets]
 
@@ -1375,7 +1390,7 @@ Every fault carries `code` and `message`. The HTTP status is shown below; a code
 | `stale_ref`             | 409  | An `@e` reference outlived its document.                                                                                                                                                                                                                                         | Take a new `snapshot`.                                                                                                                     |
 | `no_tab`                | 502  | A page action ran before the session had a tab, or after its current tab closed other than by `close_tab`.                                                                                                                                                                       | Run `navigate` or `find_tab`, or pass the `tabId` of another session tab.                                                                  |
 | `tab_missing`           | 502  | `find_tab` matched no tab, or the tab the command addresses was closed.                                                                                                                                                                                                          | Open the page in this session first, or pass `active: true` to borrow the browser's active tab. For a closed tab, continue in another tab. |
-| `restricted_tab`        | 502  | The tab is not a normal, non-incognito HTTP(S) page.                                                                                                                                                                                                                             | Navigate to an HTTP(S) page. Browser-internal pages are not scriptable.                                                                    |
+| `restricted_tab`        | 502  | The tab is ineligible, or Firefox blocks access through host permissions or browser policy.                                                                                                                                                                                      | Use a non-private HTTP(S) page that permits extension access. In Firefox, check **Access to all websites** in `about:addons`.              |
 | `borrowed_tab`          | 502  | The action needs a tab the session created: closing it, or applying a preset to a borrowed tab.                                                                                                                                                                                  | Open a task tab with `navigate`.                                                                                                           |
 | `element_missing`       | 502  | The selector matched nothing.                                                                                                                                                                                                                                                    | Check the selector, or take a new snapshot.                                                                                                |
 | `element_hidden`        | 502  | The element has no box, so it has no center to click.                                                                                                                                                                                                                            | Scroll it into view or wait for it to render.                                                                                              |
@@ -1384,7 +1399,7 @@ Every fault carries `code` and `message`. The HTTP status is shown below; a code
 | `evaluation_failed`     | 502  | `evaluate` threw, or an internal page script did. In Firefox, also an `evaluate` whose result cannot be returned, such as a DOM node, `Window` or `BigInt`; the code ran.                                                                                                        | Fix the expression, or return plain data. The message carries the page exception.                                                          |
 | `frame_missing`         | 502  | `frame` found no frame for the given selector, id, name or URL.                                                                                                                                                                                                                  | List frames with `frame {"cmd":"list"}` and select one.                                                                                    |
 | `frame_unavailable`     | 502  | The selected frame was replaced, removed or lost its execution context, or the tab's debugger session ended.                                                                                                                                                                     | Later commands use the main frame; select the frame again if the work continues there.                                                     |
-| `history_missing`       | 502  | `history back` or `forward` has no entry in that direction.                                                                                                                                                                                                                      | Read `history {"cmd":"list"}` first.                                                                                                       |
+| `history_missing`       | 502  | `history back` or `forward` has no entry in that direction.                                                                                                                                                                                                                      | In Chrome, inspect `history {"cmd":"list"}`. In Firefox, use `navigate` if you know the destination URL.                                   |
 | `request_missing`       | 502  | No network record exists for the request, or it was evicted.                                                                                                                                                                                                                     | Start recording, reproduce, then read `list`.                                                                                              |
 | `request_pending`       | 502  | The response body is not complete yet.                                                                                                                                                                                                                                           | Wait for `complete: true` in `list`, then retry `detail`.                                                                                  |
 | `request_failed`        | 502  | The request itself failed.                                                                                                                                                                                                                                                       | Read the error text on the entry.                                                                                                          |
@@ -1516,7 +1531,7 @@ The action is available in Chrome only. Firefox answers `unsupported` with HTTP 
 Two methods interact with the rest of the bridge:
 
 - `Page.disable` on the root session clears the `@e` references of that tab. The next `snapshot` or `navigate` enables Page events again.
-- `Runtime.disable` ends the frame selection of that session. Later commands run in the main frame until `frame` selects one again.
+- `Runtime.disable` ends a frame selection belonging to the affected CDP session. The next action that would run in that frame fails once with `frame_unavailable`; later actions use the main frame. Select the frame again with `frame` to continue there.
 
 ## Native mode [#native-mode]
 
@@ -1628,9 +1643,11 @@ omw doctor
 Both print the daemon's `/status` JSON to stdout and one line per browser to stderr:
 
 ```text
-chrome: connected (156.0.8078.80)
+chrome: connected (156.0.8078.80) extension 0.3.0, daemon 0.3.0 (same-release)
 firefox: not connected
 ```
+
+Connected browsers show the extension and daemon releases and their compatibility. An incompatible protocol is reported with both protocol versions and the component to update before reconnecting.
 
 `doctor` adds the path of `config.json` to stderr before those lines.
 
@@ -1841,7 +1858,7 @@ const result = await task.call(
 | `timeoutMs` | `number`      | `30000` | Deadline for the command, including its time in the queue, 1 to 120000. Another value rejects with `invalid_request` before the request is sent. |
 | `signal`    | `AbortSignal` | none    | Cancels the request. It is combined with an internal timeout of `timeoutMs + 5000`.                                                              |
 
-The request is aborted locally 5 seconds after the daemon deadline. This gives the daemon time to report `command_not_sent` (HTTP 408) if it stopped before writing, or `outcome_unknown` (HTTP 504) if the command may have run. A request aborted through `signal` rejects with an `AbortError`; a request aborted by the internal timeout rejects with a `TimeoutError`.
+The request is aborted locally 5 seconds after the daemon deadline. This gives the daemon time to report `command_not_sent` (HTTP 408) if it stopped before writing, or `outcome_unknown` (HTTP 504) if the command may have run. An abort through `signal` rejects with the signal's reason, normally an `AbortError`; the internal timeout rejects with a `TimeoutError`. A local abort does not establish whether the command was sent or took effect. Observe the page before retrying an action that may change it.
 
 ```js
 const controller = new AbortController();
@@ -1855,35 +1872,37 @@ try {
 
 ## Errors [#errors]
 
-A rejected call is an `Error` with a `code` property. When the daemon answers with a command error, `code` and `message` are the daemon's `error.code` and `error.message`.
+When the daemon answers with a command error, the rejected `Error` has the daemon's `error.code` and `error.message` as its `code` and `message`.
 
 ```js
-try {
-  await task.click("@e12");
-} catch (error) {
-  if (error.code === "stale_ref") {
-    await task.snapshot();
-  } else {
+// Pass a reference obtained from a snapshot of the current page.
+async function clickRef(ref) {
+  try {
+    await task.click(ref);
+  } catch (error) {
+    if (error.code === "stale_ref") {
+      return await task.snapshot();
+    }
     throw error;
   }
 }
 ```
 
-| `code`                                     | Cause                                                                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `stale_ref`, `tab_busy`, `session_browser` | The reference expired, another session holds the tab, or the session is bound to another browser. HTTP 409.                          |
-| `browser_offline`                          | The target browser has no connected extension. HTTP 503.                                                                             |
-| `unsupported`                              | The action or argument is not available in that browser. HTTP 501.                                                                   |
-| `busy`                                     | Command capacity is full. HTTP 429. Retry after a running command finishes.                                                          |
-| `outcome_unknown`                          | The command may have taken effect. Read the page before retrying. HTTP 504.                                                          |
-| `wait_timeout`                             | The `wait` condition did not hold before `timeoutMs` ran out. The page is unchanged. HTTP 408.                                       |
-| `command_not_sent`                         | The daemon stopped before writing the request to the browser. HTTP 408.                                                              |
-| `invalid_args`, `invalid_request`          | The arguments were rejected before dispatch. HTTP 400.                                                                               |
-| `http_error`                               | The reply was not JSON, so the daemon's error object is missing. The message is `HTTP <status>: <first 200 characters of the body>`. |
+| `code`                                     | Cause                                                                                                                                            |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `stale_ref`, `tab_busy`, `session_browser` | The reference expired, another session holds the tab, or the session is bound to another browser. HTTP 409.                                      |
+| `browser_offline`                          | The target browser has no connected extension. HTTP 503.                                                                                         |
+| `unsupported`                              | The action or argument is not available in that browser. HTTP 501.                                                                               |
+| `busy`                                     | Command capacity is full. HTTP 429. Retry after a running command finishes.                                                                      |
+| `outcome_unknown`                          | The command may have taken effect. Read the page before retrying. HTTP 504.                                                                      |
+| `wait_timeout`                             | The `wait` condition did not hold before `timeoutMs` ran out. The page is unchanged. HTTP 408.                                                   |
+| `command_not_sent`                         | The daemon stopped before writing the request to the browser. HTTP 408.                                                                          |
+| `invalid_args`, `invalid_request`          | Invalid action arguments or request. HTTP 400. In a running batch, earlier steps retain their effects when a later action rejects its arguments. |
+| `http_error`                               | The reply was not JSON, so the daemon's error object is missing. The message is `HTTP <status>: <first 200 characters of the body>`.             |
 
 The request never reached the command handler when the reply has no JSON content type. Causes: a rejected token, a non-loopback `Host`, a web `Origin`, or another service on port 17373.
 
-An aborted request rejects with an `AbortError`, or a `TimeoutError` after the internal timeout, and no daemon fault code. A refused connection rejects with the `fetch` `TypeError`.
+An aborted request rejects with the signal's reason, or a `TimeoutError` after the internal timeout, without a daemon fault code. A refused connection rejects with the `fetch` `TypeError`.
 
 The full list of codes and recovery steps is in the [action reference](https://oh-my-webbridge.github.io/md/en/reference/actions/content.md#errors).
 
@@ -1999,6 +2018,12 @@ Each session has one queue. Commands for a session run one at a time, in the ord
 
 ## Borrowing one of your tabs [#borrowing-one-of-your-tabs]
 
+`borrow_tab` takes the exact HTTP(S) URL or the ID of the tab the user designated. It keeps the current window and tab focused. If several pages match the URL, use the designated tab ID after `ambiguous_tab`.
+
+```sh
+omw call research borrow_tab '{"url":"https://example.com/docs"}'
+```
+
 `find_tab` with `active: true` claims the tab that is active in the last focused window. The URL must match exactly or by hostname:
 
 ```sh
@@ -2008,6 +2033,8 @@ omw call research find_tab '{"url":"example.com","active":true}'
 Without `active: true`, `find_tab` only looks at tabs the session already holds. A borrowed tab stays open, and `close_tab` refuses it with `borrowed_tab`. The session uses it and releases it when it ends. One tab belongs to one session at a time, and another session that asks for it gets `tab_busy`. Presets apply only to tabs the session opened. Borrow a tab when the task needs the page you have open; otherwise open a task tab.
 
 ## Ending a session [#ending-a-session]
+
+For a partial handoff, call `release_tabs` with the IDs to keep open in `keep` and the owned IDs to close in `close`. Inspect `failed` before reporting completion. Unlisted tabs remain in the session.
 
 `close_session` cancels the commands still running or waiting for the session, closes the tabs the session opened, and releases the ones it borrowed, which stay open. It removes the session's browser binding and drops what the session recorded on borrowed tabs: frame selection, network entries, console output and `@e` references. Closing a tab yourself removes it from the session; the session ends only with `close_session`. When the session's current tab closes other than by `close_tab`, the session has no current tab: a page action without `tabId` fails with `no_tab`, and a command for the closed tab fails with `tab_missing`. After `close_tab`, the session continues in the tab it opened last, or else the tab it borrowed last.
 
@@ -2026,7 +2053,7 @@ When a limit is reached the command fails with `busy` and HTTP 429 instead of wa
 
 ## Timeouts and uncertain results [#timeouts-and-uncertain-results]
 
-`timeoutMs` covers the whole request, including time spent waiting in the session queue. When it runs out, when `close_session` cancels the command, or when the browser disconnects in the middle of a command, the call returns `outcome_unknown`, and the message names the cause. The action may already have reached the page: a click may have happened, a form may be submitted. A `wait` whose condition does not hold fails with `wait_timeout` just before the deadline instead; it does not change the page.
+`timeoutMs` covers the whole request, including time spent waiting in the session queue. A request that expires or is cancelled before the transport write starts returns `command_not_sent`. After the write, a timeout, cancellation, or browser disconnect can return `outcome_unknown`; the message names the cause. The action may already have reached the page: a click may have happened, a form may be submitted. A `wait` whose condition does not hold fails with `wait_timeout` just before the deadline instead; it does not change the page.
 
 <Callout type="warn" title="Retrying after outcome_unknown">
   Observe the page before reusing a command. `snapshot`, `read_page`, the tab URL, `get` and the
@@ -2036,4 +2063,4 @@ When a limit is reached the command fails with `busy` and HTTP 429 instead of wa
 
 ## Logins come from your profile [#logins-come-from-your-profile]
 
-Task tabs and borrowed tabs run in your browser profile, with its cookies, sessions and logins. Sessions and tab groups organize tabs, not accounts: every session sees the same logins, and clearing cookies or site storage for one task clears them for the profile. Sign out of a site when the next task should start signed out.
+Task tabs and borrowed tabs use their browser profile's site data. Two sessions using the same cookie store share that site's login. Clearing its cookies or signing out can affect both tasks. In Firefox, a borrowed tab can belong to a container with its own cookie store.

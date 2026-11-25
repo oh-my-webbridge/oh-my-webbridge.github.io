@@ -177,22 +177,58 @@ daemon 只能從它所在的機器連線，token 是唯一的憑證。
 
 本頁比較 oh-my-webbridge 0.2.0 與其他讓 Agent 使用瀏覽器的工具。內容取自各專案的文件、發布頁面與原始碼，讀取日期為 2026 年 11 月 12 日，版本以第一張表為準。「文件未說明」表示該專案的文件沒有提到。發現錯誤或新版本時，請開一個 [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues)。要搬移現有設定，請見[遷移到 oh-my-webbridge](https://oh-my-webbridge.github.io/md/zh-tw/migration/content.md)。
 
-## 工具與版本 [#tools-and-versions]
+## 全部工具定位比較 [#overview-of-all-tools]
 
-| 工具                                                                         | 查核版本                                                                 | 組成                                                                                                  | 操作的瀏覽器                                                                                |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| oh-my-webbridge                                                              | 0.2.0                                                                    | 監聽 `127.0.0.1:17373` 的 Go daemon、Chrome 與 Firefox 擴充功能、CLI、Node SDK、Agent 技能            | 你使用的 Chrome 或 Firefox 設定檔                                                           |
-| [Kimi 瀏覽器擴充功能](https://www.kimi.com/products/kimi-webbridge)          | daemon 2.0.34、擴充功能 2.0.33                                           | 監聽 `127.0.0.1:10086` 的 daemon、Chrome 與 Edge 擴充功能、Agent 技能、供 Kimi 帳號使用的側邊欄 Agent | 你使用的 Chrome 或 Edge 設定檔                                                              |
-| [Browser MCP](https://github.com/BrowserMCP/mcp)                             | [2.4.0](https://www.npmjs.com/package/@browsermcp/mcp)                   | MCP 伺服器、每位使用者一個 Node.js daemon、Chrome 擴充功能                                            | 你在 Chromium 系瀏覽器中使用的設定檔                                                        |
-| [Playwright MCP](https://github.com/microsoft/playwright-mcp)                | [0.0.85](https://github.com/microsoft/playwright-mcp/releases)           | MCP 伺服器；加上 `--extension` 時，經中繼連到 Playwright Extension                                    | 自己的設定檔；加上 `--extension` 時為你使用的 Chrome 或 Edge 設定檔                         |
-| [Playwriter](https://github.com/remorses/playwriter)                         | [0.10.0](https://github.com/remorses/playwriter/releases)                | 執行 Playwright 程式碼的 CLI、MCP 伺服器與 Node 程式庫、Chrome 擴充功能、`localhost:19988` 上的中繼   | 你在 Chrome 中開啟擴充功能的分頁                                                            |
-| [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) | [1.13.0](https://github.com/ChromeDevTools/chrome-devtools-mcp/releases) | 以 Puppeteer 建構的 MCP 伺服器與 CLI                                                                  | 自己的設定檔；加上 `--autoConnect` 時為你使用的 Chrome                                      |
-| [agent-browser](https://github.com/vercel-labs/agent-browser)                | [0.42.0](https://github.com/vercel-labs/agent-browser/releases)          | Rust CLI、每個工作階段一個 daemon、MCP 伺服器、Agent 技能                                             | 它安裝的 Chrome for Testing、現有 Chrome 設定檔的副本，或開啟遠端偵錯的 Chrome              |
-| [PinchTab](https://github.com/pinchtab/pinchtab)                             | [0.15.2](https://github.com/pinchtab/pinchtab/releases)                  | 監聽 `127.0.0.1:9867` 的 Go HTTP 伺服器、CLI、MCP 伺服器                                              | 它啟動的 Chrome 執行個體，各有自己的設定檔                                                  |
-| [OpenCLI](https://github.com/jackwener/OpenCLI)                              | [2.0.3](https://github.com/jackwener/OpenCLI/releases)                   | Node.js CLI、`localhost:19825` 上的 daemon、Chrome 擴充功能、100 多個網站的轉接器                     | 你使用的 Chrome 設定檔                                                                      |
-| [Claude in Chrome](https://code.claude.com/docs/en/chrome)                   | 未公開；Claude Code 需要 1.0.36 以上                                     | 以 Claude 為模型的 Chrome 擴充功能、側邊欄、與 Claude Code 及 Claude Desktop 的連線                   | 你使用的 Chrome                                                                             |
-| [browser-use](https://github.com/browser-use/browser-use)                    | [1.0.2](https://pypi.org/project/browser-use/1.0.2/)                     | Python Agent 程式庫、CLI、Browser Use Cloud                                                           | 預設為 Browser Use Cloud 瀏覽器，也可以是它啟動的本機 Chromium，或開啟遠端偵錯的本機 Chrome |
-| [Stagehand](https://github.com/browserbase/stagehand)                        | [4.4.0](https://www.npmjs.com/package/@browserbasehq/stagehand)          | 帶 AI 方法的 TypeScript、Python 與 Go SDK、`browse` CLI、託管的 MCP 伺服器                            | 它啟動的 Chrome，或 Browserbase 雲端瀏覽器                                                  |
+| 工具（核對版本）                                                                                                                                        | 支援的瀏覽器與平台                                                                          | 登入狀態與操作範圍                                                    | 呼叫方式                                           | 主要特點或限制                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
+| oh-my-webbridge (`0.2.0`)                                                                                                                               | Chrome、Firefox（不支援 Edge），僅 macOS / Linux                                            | 重用已登入瀏覽器，僅限工作階段分頁與借用的分頁，工作階段共用 Cookie   | CLI、Node SDK、Agent 技能（無 MCP）                | 頁面有明確操作提示，內建廣告封鎖，無遙測，最多連 1 個 Chrome + 1 個 Firefox |
+| [Kimi 瀏覽器擴充功能](https://www.kimi.com/products/kimi-webbridge) (`2.0.34 / 2.0.33`)                                                                 | Chrome、Edge，支援 Windows                                                                  | 重用已登入瀏覽器，依工作階段分分頁群組，共用 Cookie                   | Agent 技能、內建 Kimi 模型的側邊欄                 | 側邊欄內建模型，本機請求不帶憑證                                            |
+| [Browser MCP](https://github.com/BrowserMCP/mcp) ([2.4.0](https://www.npmjs.com/package/@browsermcp/mcp))                                               | Chromium 系（含 Chrome、Edge）                                                              | 重用已登入瀏覽器，依 AI 應用程式分分頁群組                            | MCP 伺服器                                         | 單一實例最多同時連 8 個瀏覽器設定檔，商店版含使用分析                       |
+| [Playwright MCP](https://github.com/microsoft/playwright-mcp) ([0.0.85](https://github.com/microsoft/playwright-mcp/releases))                          | 獨立瀏覽器（含 Firefox、無頭模式），加 `--extension` 可連已登入 Chrome / Edge，支援 Windows | 支援獨立隔離 Cookie，擴充功能模式限用戶端分頁群組                     | MCP 伺服器                                         | 擴充功能與無頭場景通吃，功能全面（支援 Mock、PDF、追蹤）                    |
+| [Playwriter](https://github.com/remorses/playwriter) ([0.10.0](https://github.com/remorses/playwriter/releases))                                        | Chrome，支援 WSL                                                                            | 重用手動開啟擴充功能的分頁，所有工作階段共用這些分頁                  | CLI、MCP 伺服器、Node 程式庫                       | 可在已登入分頁上直接執行完整 Playwright API                                 |
+| [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) ([1.13.0](https://github.com/ChromeDevTools/chrome-devtools-mcp/releases)) | 獨立 Chrome，或連線已登入 Chrome，支援 Windows                                              | 獨立模式支援隔離 Cookie，連線模式可存取該設定檔的所有視窗             | MCP 伺服器、CLI                                    | 強項是效能追蹤、Lighthouse、堆積快照與網路 Mock，預設帶使用統計             |
+| [agent-browser](https://github.com/vercel-labs/agent-browser) ([0.42.0](https://github.com/vercel-labs/agent-browser/releases))                         | 獨立無頭/有頭瀏覽器，或連線已登入 Chrome，支援 Windows                                      | 每個工作階段獨立 Cookie，連線模式可存取整個瀏覽器（支援綁定單一分頁） | CLI、MCP 伺服器、Agent 技能                        | 功能涵蓋最廣（下載、Mock、螢幕錄影、效能分析）                              |
+| [PinchTab](https://github.com/pinchtab/pinchtab) ([0.15.2](https://github.com/pinchtab/pinchtab/releases))                                              | 獨立 Chrome 實例（含無頭模式），可選連線已登入 Chrome，有限支援 Windows                     | 每個實例獨立 Cookie，連線模式可存取整個瀏覽器                         | CLI、MCP 伺服器、HTTP API                          | 適合多實例隔離或無頭批次執行                                                |
+| [OpenCLI](https://github.com/jackwener/OpenCLI) ([2.0.3](https://github.com/jackwener/OpenCLI/releases))                                                | Chrome，桌面端支援 Windows                                                                  | 重用已登入 Chrome，依工作階段分頁群組隔離                             | CLI                                                | 內建 100+ 常用網站的現成資料轉接器，本機不使用 token                        |
+| [Claude in Chrome](https://code.claude.com/docs/en/chrome)（需 Claude Code 1.0.36+）                                                                    | Chrome，支援 Windows                                                                        | 重用已登入 Chrome，依對話分分頁群組                                   | 內建 Claude 模型側邊欄，連線 Claude Code / Desktop | 需付費 Claude 方案，遇登入與驗證碼會自動暫停                                |
+| [browser-use](https://github.com/browser-use/browser-use) ([1.0.2](https://pypi.org/project/browser-use/1.0.2/))                                        | 預設雲端瀏覽器，也支援本機 Chromium 或已登入 Chrome                                         | 連線本機時可存取整個瀏覽器                                            | Python 程式庫、CLI                                 | 內建 Agent 編排，接入你自己組態的模型                                       |
+| [Stagehand](https://github.com/browserbase/stagehand) ([4.4.0](https://www.npmjs.com/package/@browserbasehq/stagehand))                                 | 本機 Chrome 或 Browserbase 雲端瀏覽器                                                       | 獨立瀏覽器環境                                                        | TS / Python / Go SDK、CLI、託管 MCP                | 在指令碼中嵌入 AI 步驟（`act`、`observe`、`extract`）                       |
+
+## 核心功能比較（最接近的 6 款工具） [#core-capabilities-of-the-six-closest-tools]
+
+圖示說明：✅ 完整支援或表現更好，⚠️ 部分支援或需額外組態，❌ 不支援或有明顯不足。功能項以各專案文件或原始碼為準，只能靠執行任意程式碼繞過實現的功能記為 ❌。
+
+| 功能                                     | oh-my-webbridge                      | Kimi                                | Browser MCP                  | Playwright MCP                                   | Chrome DevTools MCP                 | agent-browser                                            |
+| ---------------------------------------- | ------------------------------------ | ----------------------------------- | ---------------------------- | ------------------------------------------------ | ----------------------------------- | -------------------------------------------------------- |
+| 支援重用瀏覽器已有登入狀態               | ✅ 預設重用                          | ✅ 預設重用                         | ✅ 預設重用                  | ⚠️ 需裝擴充功能並加 `--extension`                | ⚠️ 需開遠端偵錯並加 `--autoConnect` | ⚠️ 需開遠端偵錯或複製設定檔                              |
+| 可接管瀏覽器已有分頁                     | ✅                                   | ✅                                  | ✅                           | ⚠️ 需加 `--extension` 並手動勾選或拖入群組       | ⚠️ 需開遠端偵錯（接管整個設定檔）   | ⚠️ 需開遠端偵錯（接管整個瀏覽器）                        |
+| 操作範圍僅限指定分頁（不接管整個瀏覽器） | ✅ 僅限工作階段與借用分頁            | ✅ 僅限工作階段與借用分頁           | ✅ 僅限群組與選取分頁        | ✅ 擴充功能模式限用戶端群組                      | ❌ 接管該設定檔的所有視窗           | ⚠️ 預設接管整個瀏覽器（可 `--pin-tab` 鎖單頁）           |
+| 不需要額外下載瀏覽器 / 核心              | ✅                                   | ✅                                  | ✅                           | ⚠️ 預設用本機 Chrome，用 Firefox / WebKit 需下載 | ✅                                  | ⚠️ 預設需下載 Chrome for Testing（連已有 Chrome 可跳過） |
+| 無供應鏈鎖定 \*                          | ✅                                   | ⚠️ 側邊欄綁定 Kimi 帳號             | ✅                           | ✅                                               | ✅                                  | ✅                                                       |
+| 不含不必要功能（如側邊欄聊天）           | ✅ 無                                | ❌ 內建側邊欄聊天                   | ✅ 無                        | ✅ 無                                            | ✅ 無                               | ✅ 無                                                    |
+| 本機存取驗證                             | ✅ Bearer token + 校驗 Origin / Host | ❌ 本機請求不帶憑證                 | ✅ 本機 token + 六位數配對碼 | ✅ 連線頁人工核准或 token                        | ✅ 遠端偵錯彈窗核准                 | ✅ 每工作階段獨立 socket（僅擁有者可讀）                 |
+| 無預設遙測                               | ✅ 無上報                            | ❌ 上報呼叫與工作階段名（無關閉項） | ❌ 商店版含分析              | ✅ 無上報                                        | ⚠️ 預設開啟（可關閉）               | ✅ 無上報                                                |
+| 廣告與追蹤器封鎖                         | ✅ 內建，預設開啟                    | ❌                                  | ❌                           | ❌                                               | ❌                                  | ❌                                                       |
+| Chrome                                   | ✅                                   | ✅                                  | ✅                           | ✅                                               | ✅                                  | ✅                                                       |
+| Firefox                                  | ✅ 重用已登入狀態                    | ❌                                  | ❌                           | ⚠️ 僅非擴充功能模式                              | ❌                                  | ⚠️ 需 Firefox 150+（獨立臨時組態）                       |
+| Edge                                     | ❌                                   | ✅                                  | ✅                           | ⚠️ 僅擴充功能模式                                | ❌                                  | ❌                                                       |
+| Windows                                  | ❌                                   | ✅                                  | ✅                           | ✅                                               | ✅                                  | ✅                                                       |
+| 支援 CLI / 技能直接呼叫                  | ✅ CLI / Node SDK / 技能             | ✅ CLI / 技能                       | ❌ 僅 MCP                    | ⚠️ 僅 MCP（CLI 需另裝 `playwright-cli`）         | ✅ CLI + MCP                        | ✅ CLI / 技能 + MCP                                      |
+| MCP 伺服器                               | ❌                                   | ❌ 僅有社群封裝                     | ✅                           | ✅                                               | ✅                                  | ✅                                                       |
+| 無頭模式 / CI 執行                       | ❌                                   | ❌                                  | ❌                           | ✅                                               | ✅                                  | ✅                                                       |
+| 多個工作階段獨立 Cookie 隔離             | ❌ 共用同一個設定檔                  | ❌ 共用同一個設定檔                 | ⚠️ 最多同時連 8 個獨立設定檔 | ✅ 支援 `--isolated`                             | ✅ 支援 `isolatedContext`           | ✅ 每工作階段獨立設定檔與 Cookie                         |
+| 螢幕截圖                                 | ✅                                   | ✅                                  | ✅                           | ✅                                               | ✅                                  | ✅                                                       |
+| 匯出 PDF                                 | ⚠️ 僅 Chrome                         | ✅                                  | ❌                           | ⚠️ 需加 `--caps pdf`                             | ❌                                  | ✅                                                       |
+| 查看網路請求                             | ✅                                   | ✅                                  | ✅                           | ✅                                               | ✅                                  | ✅                                                       |
+| 模擬網路回應（Mock）                     | ❌                                   | ❌                                  | ❌                           | ⚠️ 需加 `--caps network`                         | ⚠️ 需加 `--categoryNetworkMocks`    | ✅                                                       |
+| 主控台日誌                               | ⚠️ 僅 Chrome                         | ❌                                  | ✅                           | ✅                                               | ✅                                  | ✅                                                       |
+| Cookie 與本機儲存空間                    | ✅                                   | ❌                                  | ❌                           | ⚠️ 需加 `--caps storage`                         | ❌                                  | ✅                                                       |
+| 檔案下載                                 | ✅                                   | ❌                                  | ❌                           | ❌                                               | ❌                                  | ✅                                                       |
+| 裝置與網路模擬                           | ⚠️ 僅 Chrome                         | ❌                                  | ❌                           | ⚠️ 媒體、視窗與離線                              | ✅                                  | ✅                                                       |
+| 效能追蹤與分析                           | ❌                                   | ❌                                  | ❌                           | ⚠️ 需加 `--caps devtools`                        | ✅ 追蹤、Lighthouse、堆積快照       | ✅ `trace` / `profiler` / `record`                       |
+| 原始 CDP                                 | ⚠️ 僅 Chrome                         | ✅                                  | ⚠️ 需加 `--caps cdp`         | ❌                                               | ❌                                  | ✅ 輸出 CDP URL                                          |
+
+\* 無供應鏈鎖定：不綁定特定瀏覽器或任何 AI Harness 工具。
 
 ## 取用已登入的瀏覽器 [#access-to-a-signed-in-browser]
 
@@ -226,29 +262,6 @@ daemon 只能從它所在的機器連線，token 是唯一的憑證。
 | Chrome DevTools MCP | 每個對話一個伺服器；`isolatedContext` 分開 cookie      | 文件未說明                                                         | Chrome 的遠端偵錯核准                                                                                  |
 | agent-browser       | 工作階段有自己的 daemon、瀏覽器與 cookie               | 文件未說明                                                         | 每個工作階段一個 socket；其設定檔案必須只有擁有者可讀                                                  |
 | PinchTab            | 執行個體：一個 Chrome 程序搭配一個設定檔               | 文件未說明                                                         | Bearer token                                                                                           |
-
-## 最接近的工具的功能 [#capabilities-of-the-closest-tools]
-
-「是」與「否」以各專案文件列出的指令或工具為準。只能透過任意程式碼達成的功能算作「否」。
-
-| 功能                  | oh-my-webbridge               | Kimi       | Browser MCP                     | Playwright MCP                              | Chrome DevTools MCP                      | agent-browser                 |
-| --------------------- | ----------------------------- | ---------- | ------------------------------- | ------------------------------------------- | ---------------------------------------- | ----------------------------- |
-| 快照參照              | `@e<generation>.<index>`      | `@e123`    | `e12`；框架內為 `f1e3`          | 文件未說明                                  | `uid`                                    | `@e1`                         |
-| 螢幕截圖              | 是                            | 是         | 是                              | 是                                          | 是                                       | 是                            |
-| PDF                   | Chrome                        | 是         | 否                              | 加 `--caps pdf`                             | 否                                       | 是                            |
-| 網路請求              | 是                            | 是         | 是                              | 是                                          | 是                                       | 是                            |
-| 模擬網路回應          | 否                            | 否         | 否                              | 加 `--caps network`                         | 加 `--categoryNetworkMocks`              | 是                            |
-| 主控台訊息            | Chrome                        | 否         | 是                              | 是                                          | 是                                       | 是                            |
-| Cookie 與網頁儲存空間 | 是                            | 否         | 否                              | 加 `--caps storage`                         | 否                                       | 是                            |
-| 下載                  | 是                            | 否         | 否                              | 否                                          | 否                                       | 是                            |
-| 模擬                  | Chrome                        | 否         | 否                              | 媒體與視窗大小；加 `--caps network` 可離線  | 是                                       | 是                            |
-| 原始 CDP              | Chrome：`cdp`、頁面 WebSocket | `cdp`      | 加 `--caps cdp`                 | 否                                          | 否                                       | 印出 CDP URL                  |
-| 追蹤與效能分析        | 否                            | 否         | 否                              | 加 `--caps devtools`：Playwright 追蹤、影片 | 效能追蹤、Lighthouse、堆積快照           | `trace`、`profiler`、`record` |
-| 廣告與追蹤器封鎖      | 內建預設集                    | 文件未說明 | 文件未說明                      | 文件未說明                                  | 文件未說明                               | 文件未說明                    |
-| Firefox               | 是                            | 否         | 否                              | 不加 `--extension` 時                       | 否                                       | 文件未說明                    |
-| Windows               | 否                            | 是         | 文件未說明                      | 是                                          | 是                                       | 是                            |
-| MCP 伺服器            | 否                            | 文件未說明 | 是                              | 是                                          | 是                                       | 是                            |
-| 預設傳送的使用資料    | 無                            | 文件未說明 | Chrome 線上應用程式商店版有分析 | 文件未說明                                  | 使用統計；`--no-usage-statistics` 可關閉 | 文件未說明                    |
 
 ## 更適合用其他工具的情況 [#when-another-tool-fits-better]
 
@@ -484,7 +497,7 @@ Firefox ESR、Developer Edition、Nightly 與未加品牌的建置版本，在 `
 - **存取所有網站**是 `<all_urls>` 主機權限，在安裝時請求。你可以在 `about:addons` 的「權限」中關閉它。關閉後，頁面動作、`screenshot`、`cookies`、帶有 `cmd: "start"` 的 `network` 與帶有 `data` 的 `emulate` 會回傳 `restricted_tab`，預設集也會停止過濾請求。此時 `navigate` 到回應 204 No Content 或 205 Reset Content 的 URL，會一直等到指令的期限。重新開啟這項權限即可恢復過濾。Firefox 不讓擴充功能存取的頁面（例如 `about:` 頁面與 addons.mozilla.org），即使開啟這項權限也會回傳 `restricted_tab`。頁面動作遇到分頁正在導覽時回傳 `outcome_unknown`，`wait` 則在新頁面上繼續檢查。
 - **使用者指令碼**是選用的 `userScripts` 權限。請在步驟 3 選擇**允許指令碼**，或到**設定**，再到**網頁**，並確認 Firefox 的提示。Firefox 只接受來自使用者操作的請求，所以這些按鈕是授予權限的唯一入口。在授予之前，`evaluate` 與帶有 `expression` 的 `wait` 會回傳 `unsupported`。
 
-`borrow_tab` 把分頁分配給工作階段。執行頁面動作時，Firefox 仍會檢查網站權限和瀏覽器政策。如果這些檢查阻止存取，借用分頁上的頁面動作也會回傳 `restricted_tab`。
+`borrow_tab` 需要**存取所有網站**權限。執行頁面動作時，Firefox 會再次檢查目標頁面。addons.mozilla.org 等受保護的頁面會回傳 `restricted_tab`。
 
 彈出式視窗中的**暫停**會讓擴充功能與 daemon 中斷連線，直到你選擇**繼續**。
 
@@ -512,10 +525,10 @@ daemon 同一時間各保持一個 Chrome 連線與一個 Firefox 連線。同�
 | `keyboard`（`down`、`up`）、`mouse`、`drag`              | `unsupported`                                                                                            |
 | `key_type`、`keyboard`（`insertText`）                   | 沒有可編輯元素取得焦點時，回傳 `element_action_failed`                                                   |
 | `scroll`                                                 | 不觸發 `wheel` 事件；未知的 `direction` 回傳 `invalid_args`                                              |
-| `snapshot`、`read_page`、`find`                          | 角色與名稱取自 DOM；同一個頁面得到的文字可能與 Chrome 不同                                               |
+| `snapshot`、`find`                                       | 角色與名稱取自 DOM。快照文字與搜尋結果可能和 Chrome 不同。                                               |
 | `wait`                                                   | `expression` 需要使用者指令碼權限                                                                        |
 | `evaluate`                                               | 需要使用者指令碼權限；`contextId` 回傳 `unsupported`                                                     |
-| `frame`                                                  | 以字串回傳數值的 `frameId`，不回傳 `contextId`                                                           |
+| `frame`                                                  | 選取框架時以字串回傳 `frameId`，不回傳 `contextId`。`list` 回傳 `id`、`url`，並為子框架回傳 `parentId`。 |
 | `history`                                                | `back`、`forward` 與 `reload` 可用；`list` 回傳 `unsupported`                                            |
 | `dialog`、`console`                                      | `unsupported`                                                                                            |
 | `dialog_status`                                          | 只回傳 URL，不含對話框類型或訊息                                                                         |
@@ -548,7 +561,7 @@ Firefox 預設集使用與 Chrome 相同的模式、過濾清單、引擎與工�
 
 - 每個任務分頁都有自己會阻擋的 `webRequest.onBeforeRequest` 監聽器，並以 `tabId` 過濾。它會收到每個框架的請求，包括跨處理程序的框架，且沒有每個分頁的目標數上限。清單載入後，每個請求都會同步比對。
 - 預設集變更會立即套用到既有的任務分頁，回應會回報 `appliesOn: "immediate"`。重新設定會替換監聽器，且不會對頁面送出任何東西，所以忙碌的頁面不會延遲它。預設集未變更的導覽會保留監聽器與狀態計數器；設定了 `environment` 的預設集，每次導覽都會重新設定。
-- `zen` 依類型封鎖請求：`images` 涵蓋圖片與圖片集請求，`fonts` 涵蓋字型，`css` 涵蓋樣式表，`javascript` 涵蓋指令碼。`javascript: true` 時，擴充功能也會在該分頁的文件與框架回應中加上 `Content-Security-Policy: script-src 'none'`。行內指令碼與事件處理常式屬性會停止執行，`<noscript>` 的內容不會呈現。
+- `zen` 依類型封鎖請求。`images` 涵蓋圖片與圖片集請求，`fonts` 涵蓋字型，`css` 涵蓋樣式表，`javascript` 涵蓋指令碼。設為 `javascript: true` 後，擴充功能會在之後的文件與框架回應中加入 `Content-Security-Policy: script-src 'none'`。要將政策套用到已載入的文件，請重新導覽或重新載入。政策會阻止行內指令碼與事件處理常式屬性執行，`<noscript>` 內容維持隱藏。
 - `environment` 會被接受，但回報 `environmentState: "unavailable"` 並附上原因。網路過濾則繼續進行。
 - 被封鎖的頂層頁面會讓分頁停留在目前的頁面，不顯示錯誤頁面。
 - 沒有**存取所有網站**時，每個請求都會通過。狀態回報 `network: false` 並記錄原因。沒有任何請求計為已封鎖。
@@ -1028,7 +1041,7 @@ omw call archive preset '{"preset":"zen","zen":{"images":true,"fonts":true,"css"
 omw call archive preset '{"cmd":"status"}'
 ```
 
-尚未選擇預設集的工作階段使用 `anti-ad`，這是新任務分頁的預設。
+尚未選擇預設集的工作階段使用 `anti-ad`，這是新任務分頁的預設。省略的開關會沿用工作階段中的值，切換模式也會保留這些值。要重設開關，請明確傳入 `environment: false` 或個別設定 `zen` 的開關。
 
 ## anti-ad [#anti-ad]
 
@@ -1055,13 +1068,13 @@ omw call archive preset '{"cmd":"status"}'
 | `css`        | 樣式表請求       | `false` |
 | `javascript` | 指令碼請求       | `false` |
 
-`javascript: true` 也會停止行內指令碼與事件處理常式屬性。在 Chrome 中，指令碼執行透過 CDP 停用。在 Firefox 中，擴充功能會在該分頁的文件與框架回應中加上 `Content-Security-Policy: script-src 'none'`。此時 `<noscript>` 的內容不會呈現，因為瀏覽器仍回報指令碼功能為啟用。
+`javascript: true` 也會停止行內指令碼與事件處理常式屬性。Chrome 透過 CDP 停用指令碼執行。Firefox 會在之後的文件與框架回應中加入 `Content-Security-Policy: script-src 'none'`。要在 Firefox 將政策套用到已載入的文件，請重新導覽或重新載入。瀏覽器仍回報指令碼功能為啟用，因此 `<noscript>` 內容維持隱藏。
 
 這些限制涵蓋網路請求。行內圖片與 data 圖片、行內 CSS，以及已安裝的 service worker 快取不受影響。需要樣式表或指令碼的網站會因這些開關而損壞。請選擇 `none`，或放寬某個開關，然後重新導覽。
 
 ## environment [#environment]
 
-`environment: true` 會加入內建清單中的外觀過濾（cosmetics）與 scriptlet，並以文件主機名稱作為防護。它預設關閉，而在 `zen` 的 `javascript` 開啟時會略過。
+在 Chrome，`environment: true` 會加入內建清單中的外觀過濾（cosmetics）與 scriptlet，並依文件主機名稱限制套用範圍。這項設定預設關閉。`zen` 的 `javascript` 開啟時，Chrome 會略過這項設定。
 
 註冊發生在目標文件載入之前，所以這項設定套用於分頁接下來顯示的文件，不會改變已載入的頁面。請重新導覽。跨主機的重新導向，或來自其他主機的框架，只會得到網路過濾，因為防護機制絕不會注入其他主機的規則。
 
@@ -1077,7 +1090,7 @@ omw call archive preset '{"cmd":"status"}'
 
 ## 狀態 [#status]
 
-`preset {cmd:"status"}` 會讀取目前的分頁，並回傳：
+`preset {cmd:"status"}` 會讀取目前分頁。沒有目前分頁時，會以 `{ config }` 回傳工作階段組態。已套用組態的分頁會回傳：
 
 - 組態：`name`、`environment`、`images`、`fonts`、`css`、`javascript`
 - `blocked` 與 `allowed`：自預設集安裝以來的請求數
@@ -1085,15 +1098,15 @@ omw call archive preset '{"cmd":"status"}'
 - `environmentState`：`off`、`active` 或 `unavailable`
 - `fallback`：最多 8 個原因，每個截斷為 300 個字元
 
-任何其他的 `cmd` 值都會回傳 `invalid_args`。組態呼叫會回傳 `config`、每個任務分頁的狀態項目、`appliesOn` 與 `borrowedTabsExcluded`。在 Chrome 中，`appliesOn` 為 `immediate; environment on next navigation`。
+分頁沒有已套用的預設集狀態時，會回傳 `name: "none"`、`network: false`、`environmentState: "off"` 與 `fallback: []`。設定預設集時會回傳 `config`、`tabs`、`appliesOn` 與 `borrowedTabsExcluded`。`appliesOn` 在 Chrome 是 `immediate; environment on next navigation`，在 Firefox 是 `immediate`。要設定預設集，請省略 `cmd`。其他 `cmd` 值會回傳 `invalid_args`。
 
 ## 成本與限制 [#costs-and-limits]
 
 - 比對在擴充功能背景中執行，所有分頁共用同一個過濾引擎。請求不會送到 daemon。
 - 最後一個過濾中的分頁停止過濾 30 秒後，引擎資料即被釋放。下一次套用預設集時會重新載入。
-- 網路與指令碼限制會立即套用到既有的任務分頁與框架。環境註冊則套用到下一個文件。
-- 重新設定分頁時，會先停用該分頁每個目標上的攔截，所以頁面請求會繼續進行，而忙碌的框架只會延後其餘的處理。安裝新的預設集需要目前的文件有回應。頁面沒有回應時，請用 `close_session` 復原。
-- 導覽預設集未變更的任務分頁時，會保留攔截，也不會送出重新設定的指令。`environment` 關閉時，狀態計數器會在導覽前後持續累計。
+- 網路過濾的變更會套用到既有的任務分頁與框架。在 Chrome，指令碼執行設定會套用到既有文件，環境註冊則套用到下一個文件。在 Firefox，指令碼政策會在文件或框架下次收到回應時套用。
+- Chrome 在重新設定分頁時，會先停用該分頁每個目標上的攔截。忙碌的框架延後其餘操作時，頁面請求仍可繼續。安裝新的預設集需要目前的文件有回應。頁面沒有回應時，請用 `close_session` 復原。
+- 導覽時，已套用的預設集設定相同且 `environment` 關閉，就可以沿用攔截及狀態計數器。Chrome 還要求根目標已就緒，而且沒有其他預設集變更正在進行。
 - 清單載入失敗時，請求會不經過濾而通過，狀態會保留原因。`zen` 的類型封鎖仍然有效。
 - Chrome 每個分頁最多攔截 128 個目標。超出的框架會放行（fail open），狀態會記錄原因。Firefox 沒有每個分頁的目標數上限。
 - Chrome 重新啟動擴充功能 worker 後，既有分頁的狀態會回報 `none`，直到受控制的導覽重新套用已儲存的工作階段組態。不會重試任何網站動作。
@@ -1195,17 +1208,17 @@ Firefox 版本使用相同的模式、清單與工作階段設定。網路過濾
 
 ## 導覽與分頁 [#navigation-and-tabs]
 
-| 動作            | 引數                                       | 備註                                                                                                              |
-| --------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `navigate`      | `url`、`newTab`、`group_title`、預設集欄位 | 除非工作階段已有目前分頁，或設定了 `newTab`，否則開啟一個背景任務分頁。URL 必須是 HTTP(S) 或 `about:blank`。      |
-| `find_tab`      | `url`（完整 URL 或主機名稱）、`active`     | 為工作階段認領既有分頁。`active: true` 借用瀏覽器的使用中分頁。回傳 `tabId`、`url`、`borrowed`。                  |
-| `borrow_tab`    | 指定完整的 `url` 或 `tabId`，兩者擇一      | 借用指定分頁並保留視窗焦點。網址符合多個分頁時回傳 `ambiguous_tab`。執行 `close_session` 後，借用的分頁仍會開啟。 |
-| `list_tabs`     | 無                                         | 列出這個工作階段擁有或借用的分頁，含 `tabId`、`url`、`title`、`active`、`borrowed`、`groupTitle`。                |
-| `switch_tab`    | `tabId`                                    | 讓該分頁成為目前分頁。已被丟棄的分頁會先重新載入；結果會回報 `revived`。                                          |
-| `window_new`    | `url`、預設集欄位                          | 開啟獨立的視窗，認領其分頁，並回傳 `tabId` 與 `windowId`。                                                        |
-| `close_tab`     | `tabId`                                    | 關閉工作階段建立的分頁。借用的分頁不會被關閉。                                                                    |
-| `close_session` | 無                                         | 關閉任務分頁、釋放借用的分頁，並移除瀏覽器綁定。回傳已關閉的分頁數量。                                            |
-| `history`       | `cmd`：`list`、`back`、`forward`、`reload` | `list` 回傳導覽項目。每次 `history` 呼叫都會丟棄該分頁的參照與框架選擇。                                          |
+| 動作            | 引數                                                            | 備註                                                                                                                                                                                                      |
+| --------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigate`      | `url`、`newTab`、`tabId`（或 `tab`）、`group_title`、預設集欄位 | 工作階段沒有目前分頁，或設定 `newTab: true` 時，會開啟背景任務分頁。其餘情況會導覽指定的分頁，未指定則導覽目前分頁。URL 必須是 HTTP(S) 或 `about:blank`。                                                 |
+| `find_tab`      | `url`（完整 URL 或主機名稱）、`active`                          | 搜尋這個工作階段持有的分頁。設為 `active: true` 時，只搜尋最後取得焦點的視窗中使用中的分頁。URL 相符且工作階段尚未持有該分頁時，就會借用它。符合的分頁會成為目前分頁，並回傳 `tabId`、`url`、`borrowed`。 |
+| `borrow_tab`    | 指定完整的 `url` 或 `tabId`，兩者擇一                           | 借用指定分頁並保留視窗焦點。網址符合多個分頁時回傳 `ambiguous_tab`。執行 `close_session` 後，借用的分頁仍會開啟。                                                                                         |
+| `list_tabs`     | 無                                                              | 列出這個工作階段擁有或借用的分頁，含 `tabId`、`url`、`title`、`active`、`borrowed`、`groupTitle`。                                                                                                        |
+| `switch_tab`    | `tabId`                                                         | 讓該分頁成為目前分頁。已被丟棄的分頁會先重新載入；結果會回報 `revived`。                                                                                                                                  |
+| `window_new`    | `url`、預設集欄位                                               | 開啟獨立的視窗，認領其分頁，並回傳 `tabId` 與 `windowId`。                                                                                                                                                |
+| `close_tab`     | `tabId`                                                         | 關閉工作階段建立的分頁。借用的分頁不會被關閉。                                                                                                                                                            |
+| `close_session` | 無                                                              | 關閉任務分頁、釋放借用的分頁，並移除瀏覽器綁定。回傳已關閉的分頁數量。                                                                                                                                    |
+| `history`       | `cmd`：`list`、`back`、`forward`、`reload`                      | Chrome 的 `list` 會回傳導覽項目。Firefox 支援 `back`、`forward` 與 `reload`。受支援的指令會清除該分頁的參照與框架選擇。                                                                                   |
 
 一個工作階段最多持有 32 個分頁，任務分頁與借用的分頁合計。
 
@@ -1219,9 +1232,9 @@ Firefox 版本使用相同的模式、清單與工作階段設定。網路過濾
 
 | 動作            | 引數                                                    | 備註                                                                                                                                                  |
 | --------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `snapshot`      | `interactive`、`maxDepth`                               | 帶有 `@e` 參照的無障礙樹，另含 `url`、`title`、`truncated`。深度上限為 64。輸出在 4000 個節點或 192000 個字元時停止。                                 |
+| `snapshot`      | `interactive`、`maxDepth`、`selector`                   | 帶有 `@e` 參照的無障礙樹，另含 `url`、`title`、`truncated`。深度上限為 64。輸出在 4000 個節點或 192000 個字元時停止。                                 |
 | `find`          | `query`、快照欄位                                       | 對快照各行做不分大小寫的搜尋。最多 100 筆符合。                                                                                                       |
-| `read_page`     | 無                                                      | `url`、`title`，以及 `document.body.innerText` 的前 192000 個字元。                                                                                   |
+| `read_page`     | `offset`、`pageSize`                                    | 回傳 `url`、`title`、從 `document.body.innerText` 讀出的 `text` 片段、`complete` 與 `nextOffset`。                                                    |
 | `evaluate`      | `code`、`contextId`                                     | 執行一個運算式，並回傳 `{ type: "value", value }`。需要 `await` 時，使用非同步 IIFE。                                                                 |
 | `get`           | `selector`、`property`、`attribute`                     | `text`、`html`、`value`、`attr`、`count`、`box`、`styles`、`title`、`url`。                                                                           |
 | `is`            | `selector`、`property`                                  | `visible`、`enabled`、`checked`、`editable`。回傳布林值 `value`。                                                                                     |
@@ -1260,12 +1273,12 @@ Firefox 版本使用相同的模式、清單與工作階段設定。網路過濾
 
 ## 框架 [#frames]
 
-| 動作或引數                                                                  | 意義                                                     |
-| --------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `frame {"cmd": "list"}`                                                     | 列出框架，含 `id`、`name` 與 `url`，包括跨行程的子框架。 |
-| `frame {"selector": "iframe#panel"}`                                        | 選取包含符合之 iframe 元素的框架。                       |
-| `frame {"frameId": "..."}`、`frame {"name": "..."}`、`frame {"url": "..."}` | 依 id、名稱或完整 URL 選取。                             |
-| `frame {"cmd": "main"}`                                                     | 回到主框架，並丟棄該框架的參照。                         |
+| 動作或引數                                                                  | 意義                                                                                                                |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `frame {"cmd": "list"}`                                                     | 列出框架，包括跨行程的子框架。每筆包含 `id` 與 `url`。Chrome 可能另回傳 `name`，Firefox 會為子框架回傳 `parentId`。 |
+| `frame {"selector": "iframe#panel"}`                                        | 選取符合的 iframe 元素所載入的文件。                                                                                |
+| `frame {"frameId": "..."}`、`frame {"name": "..."}`、`frame {"url": "..."}` | 依 id、名稱或完整 URL 選取。                                                                                        |
+| `frame {"cmd": "main"}`                                                     | 回到主框架，並丟棄該框架的參照。                                                                                    |
 
 選取框架後，頁面動作在該框架中執行。選取框架會丟棄先前的參照，並需要重新取得快照。
 
@@ -1306,9 +1319,11 @@ Firefox 版本使用相同的模式、清單與工作階段設定。網路過濾
 
 ## 批次 [#batch]
 
-`batch` 接受含 1 到 64 個物件的 `steps` 陣列。每個步驟都要有 `action` 字串，可選擇提供 `args` 物件。步驟的欄位有誤時，會在任何瀏覽器動作開始前回傳 `invalid_args` 並指出步驟編號。使用 Firefox 時，daemon 也會在瀏覽器開始執行批次前準備上傳檔案。
+`batch` 接受含 1 到 64 個物件的 `steps` 陣列。每個步驟需要非空的 `action` 字串，可以提供 `args` 物件。執行前，瀏覽器會檢查每個步驟的格式，遇到格式不符或必須分開呼叫的動作，就會回傳 `invalid_args` 並指出步驟編號。個別動作的引數在執行該步驟時才會驗證。在 Firefox，daemon 會在瀏覽器開始執行批次前準備上傳檔案。
 
 開始執行後，步驟會依序進行，遇到第一個錯誤便停止。回覆保留失敗動作的錯誤碼，訊息以 `batch step N of M (action):` 開頭。前面已執行的動作仍會生效。`batch`、`close_session`、`screenshot`、`save_as_pdf`、`artifact_read` 與 `artifact_close` 要分開呼叫。
+
+0.2.2 版擴充功能可能在執行到後面的步驟時才發現格式錯誤。如果 `invalid_args` 回覆帶有上述執行階段的前綴，前面的步驟已經完成。繼續寫入前，先確認頁面結果或收據。
 
 ## 預設集 [#presets]
 
@@ -1372,7 +1387,7 @@ daemon 在內部使用 `cdp_attach`、`cdp_detach`、`artifact_read`、`artifact
 | `stale_ref`             | 409  | `@e` 參照比它所屬的文件存活得更久。                                                                                                                                          | 重新取得 `snapshot`。                                                                                          |
 | `no_tab`                | 502  | 頁面動作在工作階段還沒有分頁時執行，或在目前分頁以 `close_tab` 以外的方式關閉之後執行。                                                                                      | 執行 `navigate` 或 `find_tab`，或傳入工作階段另一個分頁的 `tabId`。                                            |
 | `tab_missing`           | 502  | `find_tab` 沒有符合的分頁，或指令指定的分頁已經關閉。                                                                                                                        | 先在這個工作階段中開啟該頁面，或傳入 `active: true` 借用瀏覽器的使用中分頁。分頁已關閉時，改在另一個分頁繼續。 |
-| `restricted_tab`        | 502  | 該分頁不是一般的、非無痕的 HTTP(S) 頁面。                                                                                                                                    | 導覽到 HTTP(S) 頁面。瀏覽器內部頁面無法用指令碼操作。                                                          |
+| `restricted_tab`        | 502  | 分頁不符合使用條件，或 Firefox 的主機權限或瀏覽器政策阻止存取。                                                                                                              | 使用允許擴充功能存取的非隱私瀏覽 HTTP(S) 頁面。在 Firefox 的 `about:addons` 中檢查**存取所有網站**權限。       |
 | `borrowed_tab`          | 502  | 動作需要工作階段建立的分頁：關閉它，或對借用的分頁套用預設集。                                                                                                               | 用 `navigate` 開啟任務分頁。                                                                                   |
 | `element_missing`       | 502  | 選擇器沒有符合任何元素。                                                                                                                                                     | 檢查選擇器，或重新取得快照。                                                                                   |
 | `element_hidden`        | 502  | 元素沒有邊界框，因此沒有可點擊的中心。                                                                                                                                       | 把它捲動到可見範圍，或等待它轉譯完成。                                                                         |
@@ -1381,7 +1396,7 @@ daemon 在內部使用 `cdp_attach`、`cdp_detach`、`artifact_read`、`artifact
 | `evaluation_failed`     | 502  | `evaluate` 擲出例外，或內部頁面指令碼擲出例外。在 Firefox 中，也包括結果無法傳回的 `evaluate`，例如 DOM 節點、`Window` 或 `BigInt`；程式碼已經執行。                         | 修正運算式，或傳回一般資料。訊息帶有頁面例外。                                                                 |
 | `frame_missing`         | 502  | `frame` 找不到符合所給選擇器、id、名稱或 URL 的框架。                                                                                                                        | 用 `frame {"cmd":"list"}` 列出框架，並選取其中一個。                                                           |
 | `frame_unavailable`     | 502  | 所選的框架已被取代、移除或失去其執行環境，或分頁的偵錯工作階段已結束。                                                                                                       | 之後的指令使用主框架；如果工作要在該框架繼續，請重新選取它。                                                   |
-| `history_missing`       | 502  | `history back` 或 `forward` 在該方向上沒有項目。                                                                                                                             | 先讀取 `history {"cmd":"list"}`。                                                                              |
+| `history_missing`       | 502  | `history back` 或 `forward` 在該方向上沒有項目。                                                                                                                             | 在 Chrome 可用 `history {"cmd":"list"}` 查看記錄。在 Firefox，知道目的地 URL 時可以用 `navigate`。             |
 | `request_missing`       | 502  | 該請求沒有網路紀錄，或紀錄已被逐出。                                                                                                                                         | 開始記錄，重現問題，然後讀取 `list`。                                                                          |
 | `request_pending`       | 502  | 回應本文尚未完整。                                                                                                                                                           | 等 `list` 中出現 `complete: true`，再重試 `detail`。                                                           |
 | `request_failed`        | 502  | 請求本身失敗。                                                                                                                                                               | 讀取該項目上的錯誤文字。                                                                                       |
@@ -1513,7 +1528,7 @@ const { frameTree } = await task.cdp("Page.getFrameTree");
 有兩個方法會與橋接器的其他部分互動：
 
 - 根工作階段上的 `Page.disable` 會清除該分頁的 `@e` 參照。下一次 `snapshot` 或 `navigate` 會重新啟用 Page 事件。
-- `Runtime.disable` 結束該工作階段的框架選擇。之後的指令在主框架中執行，直到 `frame` 再次選取框架。
+- `Runtime.disable` 會結束屬於受影響 CDP 工作階段的框架選擇。下一個原本會在該框架執行的動作會以 `frame_unavailable` 失敗一次；之後的動作會使用主框架。若要繼續在該框架工作，請以 `frame` 重新選取。
 
 ## 原生模式 [#native-mode]
 
@@ -1625,9 +1640,11 @@ omw doctor
 兩者都把 daemon 的 `/status` JSON 印到 stdout，並把每個瀏覽器一行的狀態印到 stderr：
 
 ```text
-chrome: connected (156.0.8078.80)
+chrome: connected (156.0.8078.80) extension 0.3.0, daemon 0.3.0 (same-release)
 firefox: not connected
 ```
+
+已連線的瀏覽器會顯示擴充功能與 daemon 的版本及其相容狀態。協定不相容時，輸出會列出雙方的協定版本，並指出重新連線前需要更新的元件。
 
 `doctor` 會在這些行之前，先把 `config.json` 的路徑印到 stderr。
 
@@ -1838,7 +1855,7 @@ const result = await task.call(
 | `timeoutMs` | `number`      | `30000` | 指令的期限，包括它在佇列中的時間，範圍 1 到 120000。其他值會在送出請求之前以 `invalid_request` 拒絕。 |
 | `signal`    | `AbortSignal` | 無      | 取消請求。它會與 `timeoutMs + 5000` 的內部逾時合併。                                                  |
 
-請求在 daemon 期限之後 5 秒於本機中止。這讓 daemon 有時間回應：若在寫入前就已停止，回傳 `command_not_sent`（HTTP 408）；若指令可能已執行，回傳 `outcome_unknown`（HTTP 504）。經由 `signal` 中止的請求以 `AbortError` 拒絕；由內部逾時中止的請求以 `TimeoutError` 拒絕。
+請求在 daemon 期限之後 5 秒於本機中止。這讓 daemon 有時間回應：若在寫入前就已停止，回傳 `command_not_sent`（HTTP 408）；若指令可能已執行，回傳 `outcome_unknown`（HTTP 504）。經由 `signal` 中止時，以該 signal 的原因拒絕，通常是 `AbortError`；內部逾時則以 `TimeoutError` 拒絕。本機中止無法確認指令是否已送出或生效。重試可能變更頁面的動作之前，請先觀察頁面。
 
 ```js
 const controller = new AbortController();
@@ -1852,15 +1869,17 @@ try {
 
 ## 錯誤 [#errors]
 
-被拒絕的呼叫是帶有 `code` 屬性的 `Error`。當 daemon 以指令錯誤回應時，`code` 與 `message` 就是 daemon 的 `error.code` 與 `error.message`。
+當 daemon 以指令錯誤回應時，被拒絕的 `Error` 的 `code` 與 `message` 分別是 daemon 的 `error.code` 與 `error.message`。
 
 ```js
-try {
-  await task.click("@e12");
-} catch (error) {
-  if (error.code === "stale_ref") {
-    await task.snapshot();
-  } else {
+// 傳入從目前頁面快照取得的參照。
+async function clickRef(ref) {
+  try {
+    await task.click(ref);
+  } catch (error) {
+    if (error.code === "stale_ref") {
+      return await task.snapshot();
+    }
     throw error;
   }
 }
@@ -1875,12 +1894,12 @@ try {
 | `outcome_unknown`                          | 指令可能已經生效。重試之前，先讀取頁面。HTTP 504。                                         |
 | `wait_timeout`                             | `wait` 的條件在 `timeoutMs` 用完前沒有成立，頁面未變更。HTTP 408。                         |
 | `command_not_sent`                         | daemon 在開始向瀏覽器寫入請求前就已停止處理。HTTP 408。                                    |
-| `invalid_args`、`invalid_request`          | 引數在分派之前就被拒絕。HTTP 400。                                                         |
+| `invalid_args`、`invalid_request`          | 動作引數或請求無效。HTTP 400。批次執行期間，若某個動作拒絕引數，先前步驟的效果仍會保留。   |
 | `http_error`                               | 回覆不是 JSON，因此缺少 daemon 的錯誤物件。訊息為 `HTTP <status>: <本文的前 200 個字元>`。 |
 
 回覆沒有 JSON 內容類型時，請求從未到達指令處理常式。可能的原因：token 被拒絕、`Host` 不是回送位址、網頁 `Origin`，或連接埠 17373 上是其他服務。
 
-被中止的請求以 `AbortError` 拒絕，內部逾時則以 `TimeoutError` 拒絕，兩者都沒有 daemon 的錯誤碼。被拒絕的連線以 `fetch` 的 `TypeError` 拒絕。
+被中止的請求以 signal 的原因拒絕，內部逾時則以 `TimeoutError` 拒絕，兩者都沒有 daemon 的錯誤碼。被拒絕的連線以 `fetch` 的 `TypeError` 拒絕。
 
 完整的錯誤碼清單與復原步驟位於[動作參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md#errors)。
 
@@ -1996,6 +2015,12 @@ omw call billing navigate '{"url":"https://example.com/pricing","group_title":"B
 
 ## 借用你的分頁 [#borrowing-one-of-your-tabs]
 
+`borrow_tab` 接受使用者指定分頁的完整 HTTP(S) URL 或分頁 ID，並保留目前視窗與分頁的焦點。若有多個分頁符合網址，指令會回傳 `ambiguous_tab`，請改用使用者指定的分頁 ID。
+
+```sh
+omw call research borrow_tab '{"url":"https://example.com/docs"}'
+```
+
 帶有 `active: true` 的 `find_tab` 會認領最後取得焦點的視窗中的作用中分頁。URL 必須完全相符，或主機名稱相符：
 
 ```sh
@@ -2005,6 +2030,8 @@ omw call research find_tab '{"url":"example.com","active":true}'
 不帶 `active: true` 時，`find_tab` 只在工作階段已持有的分頁中尋找。借用的分頁會保持開啟，`close_tab` 會以 `borrowed_tab` 拒絕關閉它。工作階段使用該分頁，並在結束時釋放它。一個分頁同一時間只屬於一個工作階段，其他工作階段要求該分頁時會收到 `tab_busy`。預設集只套用在工作階段自己開啟的分頁。任務需要你已開啟的頁面時才借用分頁；否則請開啟任務分頁。
 
 ## 結束工作階段 [#ending-a-session]
+
+若要移交部分分頁，請呼叫 `release_tabs`，將要保留開啟的分頁 ID 放入 `keep`，要關閉的自有分頁 ID 放入 `close`。回報完成前先檢查 `failed`。未列出的分頁仍屬於該工作階段。
 
 `close_session` 會取消工作階段仍在執行或等待的指令，關閉工作階段開啟的分頁，並釋放借用的分頁，這些分頁會保持開啟。它會移除工作階段的瀏覽器綁定，並清除工作階段在借用分頁上記錄的內容：框架選擇、網路項目、主控台輸出與 `@e` 參照。你自己關閉分頁時，該分頁會從工作階段中移除；工作階段只會由 `close_session` 結束。工作階段的目前分頁以 `close_tab` 以外的方式關閉時，工作階段就沒有目前分頁：沒有 `tabId` 的頁面動作會以 `no_tab` 失敗，指定已關閉分頁的指令會以 `tab_missing` 失敗。`close_tab` 之後，工作階段改在它最後開啟的分頁繼續，沒有的話則是它最後借用的分頁。
 
@@ -2023,7 +2050,7 @@ omw call research find_tab '{"url":"example.com","active":true}'
 
 ## 逾時與結果不確定 [#timeouts-and-uncertain-results]
 
-`timeoutMs` 涵蓋整個請求，包括在工作階段佇列中等待的時間。時間用完、`close_session` 取消了指令，或指令執行到一半時瀏覽器中斷連線，呼叫會回傳 `outcome_unknown`，訊息會指出原因。此時動作可能已經送達頁面：點擊可能已經發生，表單可能已經送出。條件未成立的 `wait` 則會在期限前稍早以 `wait_timeout` 失敗，它不會變更頁面。
+`timeoutMs` 涵蓋整個請求，包括在工作階段佇列中等待的時間。請求在傳輸寫入開始之前逾時或取消時，會回傳 `command_not_sent`。寫入之後逾時、取消或瀏覽器中斷連線時，可能回傳 `outcome_unknown`，訊息會指出原因。此時動作可能已經送達頁面：點擊可能已經發生，表單可能已經送出。條件未成立的 `wait` 則會在期限前稍早以 `wait_timeout` 失敗，它不會變更頁面。
 
 <Callout type="warn" title="收到 outcome_unknown 後重試">
   重新使用指令之前，請先觀察頁面。`snapshot`、`read_page`、分頁 URL、`get`
@@ -2032,4 +2059,4 @@ omw call research find_tab '{"url":"example.com","active":true}'
 
 ## 登入狀態來自你的設定檔 [#logins-come-from-your-profile]
 
-任務分頁與借用的分頁都在你的瀏覽器設定檔中執行，使用其中的 cookie、工作階段與登入狀態。工作階段與分頁群組是用來整理分頁，不是用來區分帳號：每個工作階段看到的登入狀態都相同，為某項任務清除 cookie 或網站儲存空間，等於為整個設定檔清除。下一項任務需要從未登入開始時，請先登出該網站。
+任務分頁與借用的分頁都使用其瀏覽器設定檔的網站資料。使用同一 cookie 儲存區的兩個工作階段會共用該網站的登入狀態。清除網站 cookie 或登出時，兩項任務都可能受到影響。在 Firefox 中，借用的分頁可能屬於具有獨立 cookie 儲存區的容器。
