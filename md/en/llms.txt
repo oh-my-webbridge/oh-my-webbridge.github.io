@@ -22,6 +22,7 @@ A page has the same path in every language: change the language code in its link
 - [Agent activity](https://oh-my-webbridge.github.io/md/en/activity/content.md): What the toolbar icon, the popup and the activity layer show while an agent controls a tab, and how to turn the layer off.
 - [Page presets](https://oh-my-webbridge.github.io/md/en/presets/content.md): Control which network requests the tabs a session owns may make with the anti-ad, zen and none presets.
 - [Firefox](https://oh-my-webbridge.github.io/md/en/firefox/content.md): Install the Firefox extension, pair it with the daemon, and see how its actions differ from Chrome.
+- [Windows](https://oh-my-webbridge.github.io/md/en/windows/content.md): Install and run oh-my-webbridge on Windows, and choose a shell that passes JSON and paths to omw without damage.
 - [Migrate to oh-my-webbridge](https://oh-my-webbridge.github.io/md/en/migration/content.md): Map the commands of the Kimi browser extension, MCP browser servers, browser CLIs and Playwright or Puppeteer scripts to oh-my-webbridge actions.
 
 - **Reference**

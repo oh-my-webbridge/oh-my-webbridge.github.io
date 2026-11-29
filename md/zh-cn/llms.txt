@@ -22,6 +22,7 @@ A page has the same path in every language: change the language code in its link
 - [Agent 活动](https://oh-my-webbridge.github.io/md/zh-cn/activity/content.md): Agent 控制标签页时，工具栏图标、弹出式窗口与活动层会显示什么，以及如何关闭活动层。
 - [页面预设](https://oh-my-webbridge.github.io/md/zh-cn/presets/content.md): 以 anti-ad、zen 与 none 预设，控制会话所拥有的标签页可以发出哪些网络请求。
 - [Firefox](https://oh-my-webbridge.github.io/md/zh-cn/firefox/content.md): 安装 Firefox 扩展程序，与 daemon 配对，并了解它的动作与 Chrome 有何不同。
+- [Windows](https://oh-my-webbridge.github.io/md/zh-cn/windows/content.md): 在 Windows 上安装并运行 oh-my-webbridge，并选择能完整传递 JSON 与路径给 omw 的 shell。
 - [迁移到 oh-my-webbridge](https://oh-my-webbridge.github.io/md/zh-cn/migration/content.md): 把 Kimi 浏览器扩展程序、MCP 浏览器服务器、浏览器 CLI 与 Playwright 或 Puppeteer 脚本的命令对应到 oh-my-webbridge 的动作。
 
 - **参考**
