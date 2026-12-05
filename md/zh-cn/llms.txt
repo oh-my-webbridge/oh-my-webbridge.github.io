@@ -32,7 +32,7 @@ A page has the same path in every language: change the language code in its link
 - [CDP](https://oh-my-webbridge.github.io/md/zh-cn/reference/cdp/content.md): 通过 daemon 访问 Chrome DevTools Protocol，分为扩展程序模式与原生模式。
 
 - **项目**
-- [与其他工具比较](https://oh-my-webbridge.github.io/md/zh-cn/comparison/content.md): oh-my-webbridge 与其他让 Agent 使用浏览器的工具有哪些差异，以及哪些任务更适合用其他工具。
+- [与其他工具比较](https://oh-my-webbridge.github.io/md/zh-cn/comparison/content.md): oh-my-webbridge 与其他让 Agent 使用浏览器的工具有哪些差异，以及 v0.6.0 Track A 实测数据与选型说明。
 - [架构](https://oh-my-webbridge.github.io/md/zh-cn/architecture/content.md): omw daemon 与浏览器扩展程序如何分工，以及一个命令如何抵达标签页。
 - [开发](https://oh-my-webbridge.github.io/md/zh-cn/development/content.md): 仓库结构、工具链、构建输出、测试命令与发布流程。
 - [隐私权](https://oh-my-webbridge.github.io/md/zh-cn/privacy/content.md): 扩展程序与 daemon 读取哪些数据、数据送往何处，以及在磁盘上保存哪些内容。
