@@ -80,6 +80,14 @@ Agent 在你自己浏览器的标签页中工作，所以扩展程序会标示�
 
 oh-my-webbridge 由两个进程组成。daemon `omw` 是 Go 二进制文件，监听 `127.0.0.1:17373`。扩展程序在 Chrome 或 Firefox 内运行，通过浏览器 API 操作标签页。Agent、CLI 与 SDK 通过 HTTP 调用 daemon；daemon 通过 WebSocket 调用扩展程序。
 
+<Figure
+  src="/media/diagrams/architecture-overview.png"
+  alt="系统架构图：CLI 与 SDK 通过本机回环 HTTP 调用 Go daemon，daemon 经由加密的 omw.v2 WebSocket 路由至 Chrome 与 Firefox MV3 扩展程序，并与个人标签页隔离。"
+  caption="本机架构与信任边界：回环 HTTP 验证、加密的 omw.v2 扩展程序通道，以及任务标签页、借用标签页与个人标签页之间的隔离。"
+  width={1280}
+  height={520}
+/>
+
 ## 组件 [#components]
 
 ### Daemon [#daemon]
@@ -197,6 +205,32 @@ daemon 仍接受加密功能推出前的扩展程序版本以 `omw.v1` 连接，
 {/* Generated from comparison.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
 
 本页比较 oh-my-webbridge 0.2.0 与其他让 Agent 使用浏览器的工具。内容取自各项目的文档、发布页面与源代码，读取日期为 2026 年 11 月 12 日，版本以第一张表为准。“文档未说明”表示该项目的文档没有提到。发现错误或新版本时，请开一个 [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues)。要搬移现有设置，请见[迁移到 oh-my-webbridge](https://oh-my-webbridge.github.io/md/zh-cn/migration/content.md)。
+
+## 性能与消融基准测试 [#performance-and-ablation-benchmarks]
+
+<Figure
+  src="/media/benchmarks/03-layer-waterfall-summary.png"
+  alt="OMW Bridge 从 Raw CDP、MV3 debugger 到完整链路的延迟拆解，以及新版在延迟、吞吐量、内存、Snapshot Token 与隐藏陷阱过滤上的实测提升。"
+  caption="端对端 eval 分层开销（L0 → L1 → L2）与最新性能及安全性改进的实测总览。"
+  width={1360}
+  height={520}
+/>
+
+<Figure
+  src="/media/benchmarks/01-latency-throughput.png"
+  alt="逐项消融测试对比 eval 延迟、表单填写点击延迟，以及 c16 与 c32 并发吞吐量。"
+  caption="2 轮顺序轮转（14 次 Chromium 156 实测）的 Leave-One-Out 延迟与并发吞吐对比。"
+  width={1360}
+  height={640}
+/>
+
+<Figure
+  src="/media/benchmarks/02-memory-tokens-security.png"
+  alt="逐项消融测试对比 daemon 峰值 PSS、页面 V8 JS 堆积变化、2,000 列稠密快照 Token 与召回率，以及隐藏提示词注入外泄率。"
+  caption="内存占用（Linux smaps_rollup PSS 与 V8 JS 堆积增量）、2,000 列稠密快照压缩与隐藏陷阱过滤实测。"
+  width={1360}
+  height={600}
+/>
 
 ## 全部工具定位比较 [#overview-of-all-tools]
 
@@ -467,6 +501,14 @@ zh-CN 的转换先套用 OpenCC 的词汇表（`twp` 转 `cn`），再套用 `sc
 
 Firefox 版本是适用于 Firefox 153 以上的 MV3 扩展程序。它与同一个 daemon 配对，并提供与 Chrome 扩展程序相同的动作，差异列于[动作](#actions)。Chrome 扩展程序使用 CDP 之处，Firefox 扩展程序改用 WebExtension API：页面动作在内容脚本中运行；预设、网络提取与额外的请求标头使用会阻挡的 `webRequest` 监听器；屏幕截图使用 `tabs.captureTab`；`evaluate` 使用 `userScripts`。
 
+<Figure
+  src="/media/diagrams/firefox-setup-steps.png"
+  alt="Firefox 扩展程序三步设置流程：从 AMO 或 about:debugging 安装、输入 omw token 配对，并使用 --browser firefox 指定会话。"
+  caption="三个步骤完成 Firefox 安装、配对与多浏览器路由，可单独使用或与 Chrome 并行。"
+  width={1280}
+  height={360}
+/>
+
 ## 安装 [#install]
 
 <Card
@@ -603,6 +645,14 @@ Firefox 预设使用与 Chrome 相同的模式、过滤清单、引擎与会话�
 {/* Generated from getting-started.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
 
 Chrome 与 Firefox 可以并行使用，且各自独立配对。
+
+<Figure
+  src="/media/diagrams/getting-started-steps.png"
+  alt="四步骤快速开始流程：安装 omw daemon、加载并配对扩展程序、打开任务会话、运行操作并清理标签页。"
+  caption="从安装本机 daemon 到运行第一个隔离会话的四步流程总览。"
+  width={1280}
+  height={360}
+/>
 
 ## 系统需求 [#requirements]
 
@@ -1306,7 +1356,7 @@ daemon 启动 30 秒后与之后每六小时会向 `api.github.com` 查找公开
 | --------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `snapshot`      | `interactive`、`compact`、`maxDepth`、`maxLines`、`maxChars`、`selector` | 带有 `@e` 引用的无障碍树，另含 `url`、`title`、`truncated`。深度上限为 64。输出在 `maxLines`（默认 4000）个节点或 `maxChars`（默认 192000）个字符时停止。 |
 | `find`          | `query`、快照字段                                                        | 对快照各行做不分大小写的搜索。最多 100 笔符合。                                                                                                           |
-| `read_page`     | `offset`、`pageSize`                                                     | 返回 `url`、`title`、从 `document.body.innerText` 读出的 `text` 片段、`complete` 与 `nextOffset`。                                                        |
+| `read_page`     | `offset`、`pageSize`                                                     | 返回 `url`、`title`、页面可见 `text` 片段（略过隐藏的 CSS/ARIA 元素）、`complete` 与 `nextOffset`。                                                       |
 | `evaluate`      | `code`、`contextId`                                                      | 运行一个表达式，并返回 `{ type: "value", value }`。需要 `await` 时，使用异步 IIFE。                                                                       |
 | `get`           | `selector`、`property`、`attribute`                                      | `text`、`html`、`value`、`attr`、`count`、`box`、`styles`、`title`、`url`。                                                                               |
 | `is`            | `selector`、`property`                                                   | `visible`、`enabled`、`checked`、`editable`。返回布尔值 `value`。                                                                                         |
@@ -2151,6 +2201,14 @@ const box = await task.call<{ x: number; y: number }>("get", {
 
 ## 每项任务一个会话 [#one-session-per-task]
 
+<Figure
+  src="/media/diagrams/sessions-lifecycle.png"
+  alt="比较任务自有标签页与借用用户标签页的生命周期、单一会话顺序运行与复原保留通道。"
+  caption="任务标签页会自动创建并于结束时清理；借用的用户标签页则只会解除接管，不会被关闭。"
+  width={1280}
+  height={440}
+/>
+
 为每项任务取一个专属的会话名称，并在该任务的所有操作中沿用。同时运行的任务使用不同的名称。每个会话各自保有自己的标签页、标签页分组、目前标签页、预设与框架选择。浏览器会同时运行来自不同会话的命令。
 
 ```sh
@@ -2245,6 +2303,14 @@ omw call research find_tab '{"url":"example.com","active":true}'
 {/* Generated from windows.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
 
 oh-my-webbridge 在 Windows 上使用与 macOS、Linux 相同的 daemon、扩展程序与命令。daemon `omw.exe` 与浏览器都在 Windows 上运行。Agent 可以从 WSL2、Git Bash 或 Python 3 调用 `omw`。Agent 不得在 PowerShell 中以 JSON 参数运行 `omw`，请见[为 Agent 选择 shell](#choose-a-shell-for-agents)。
+
+<Figure
+  src="/media/diagrams/windows-paths-flow.png"
+  alt="Windows 架构图：PowerShell、Git Bash 与 WSL2 通过回环界面共用原生 omw.exe daemon，并连接 Windows Chrome 或 Firefox。"
+  caption="单一原生 omw.exe daemon 同时服务 PowerShell、Git Bash 与 WSL2。"
+  width={1280}
+  height={360}
+/>
 
 ## 系统需求 [#requirements]
 

@@ -76,6 +76,14 @@ The layer follows the system's reduced motion and reduced transparency settings:
 
 Two processes make up oh-my-webbridge. The daemon `omw` is a Go binary that listens on `127.0.0.1:17373`. The extension runs inside Chrome or Firefox and drives tabs through browser APIs. Agents, the CLI and the SDK call the daemon over HTTP; the daemon calls the extension over a WebSocket.
 
+<Figure
+  src="/media/diagrams/architecture-overview.png"
+  alt="Architecture overview showing CLI/SDK clients talking to the local Go daemon over loopback HTTP, the daemon routing encrypted omw.v2 WebSockets to Chrome and Firefox MV3 extensions, and isolated task tabs."
+  caption="Local-only architecture: loopback HTTP admission, encrypted omw.v2 extension channels, and strict isolation between owned task tabs, borrowed tabs, and personal tabs."
+  width={1280}
+  height={520}
+/>
+
 ## Components [#components]
 
 ### Daemon [#daemon]
@@ -191,6 +199,32 @@ These are capacity guards, not a bound on RSS: concurrent screenshots and Chrome
 > omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
 
 This page compares oh-my-webbridge 0.2.0 with other tools that give an agent a browser. The facts come from the documentation, release pages and source code of each project, read on 12 November 2026 for the versions in the first table. "Not documented" means that the documentation of the project does not say. To report an error or a newer release, open a [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues). To move an existing setup, see [Migrate to oh-my-webbridge](https://oh-my-webbridge.github.io/md/en/migration/content.md).
+
+## Performance and ablation benchmarks [#performance-and-ablation-benchmarks]
+
+<Figure
+  src="/media/benchmarks/03-layer-waterfall-summary.png"
+  alt="OMW bridge stack latency breakdown from Raw CDP to MV3 debugger to full bridge, alongside KPI improvements across eval latency, throughput, memory, snapshot tokens, and canary filtering."
+  caption="End-to-end eval stack overhead (L0 → L1 → L2) and verified improvements from the latest performance and security release."
+  width={1360}
+  height={520}
+/>
+
+<Figure
+  src="/media/benchmarks/01-latency-throughput.png"
+  alt="Leave-one-out ablation comparing eval latency, form fill and click latency, and c16/c32 concurrent throughput across full stack, per-PR ablations, and baseline."
+  caption="Leave-one-out latency and concurrent burst throughput across 2 rotated rounds (14 Chromium 156 runs)."
+  width={1360}
+  height={640}
+/>
+
+<Figure
+  src="/media/benchmarks/02-memory-tokens-security.png"
+  alt="Leave-one-out ablation comparing daemon peak PSS, page V8 JS heap delta, dense 2,000-row snapshot wire tokens with recall, and hidden prompt-injection canary exposure."
+  caption="Memory footprint (Linux smaps_rollup PSS & V8 JS heap delta), 2,000-row dense snapshot compression, and hidden canary filtering."
+  width={1360}
+  height={600}
+/>
 
 ## Overview of all tools [#overview-of-all-tools]
 
@@ -457,6 +491,14 @@ The project is licensed under Apache-2.0. `NOTICE` holds the notices, and `THIRD
 
 The Firefox build is an MV3 extension for Firefox 153 and later. It pairs with the same daemon and exposes the same actions as the Chrome extension, with the differences listed under [Actions](#actions). Where the Chrome extension uses CDP, the Firefox extension uses WebExtension APIs: page actions run in a content script, presets, network capture and extra request headers use blocking `webRequest` listeners, screenshots use `tabs.captureTab`, and `evaluate` uses `userScripts`.
 
+<Figure
+  src="/media/diagrams/firefox-setup-steps.png"
+  alt="Three-step Firefox extension setup: install from AMO or about:debugging, pair with the omw daemon token, and route sessions with --browser firefox."
+  caption="Install, pair, and route sessions to Firefox standalone or alongside Chrome."
+  width={1280}
+  height={360}
+/>
+
 ## Install [#install]
 
 <Card
@@ -591,6 +633,14 @@ Firefox presets use the same modes, filter lists, engine and session settings as
 > omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
 
 Chrome and Firefox can run side by side, and each browser is paired on its own.
+
+<Figure
+  src="/media/diagrams/getting-started-steps.png"
+  alt="Four-step quick start workflow: install the omw daemon, load and pair the extension, open a task session, and run actions or close the session."
+  caption="Four-step setup overview from installing the local daemon to running your first isolated browser session."
+  width={1280}
+  height={360}
+/>
 
 ## Requirements [#requirements]
 
@@ -1287,7 +1337,7 @@ Pass `selector` to `snapshot` to read the subtree rooted at a matching element, 
 | --------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `snapshot`      | `interactive`, `compact`, `maxDepth`, `maxLines`, `maxChars`, `selector` | Accessibility tree with `@e` references, plus `url`, `title`, `truncated`. Depth is capped at 64. Output stops at `maxLines` (default 4000) nodes or `maxChars` (default 192000) characters. |
 | `find`          | `query`, snapshot fields                                                 | Case-insensitive search over snapshot lines. At most 100 matches.                                                                                                                            |
-| `read_page`     | `offset`, `pageSize`                                                     | Returns `url`, `title`, a `text` chunk of `document.body.innerText`, `complete` and `nextOffset`.                                                                                            |
+| `read_page`     | `offset`, `pageSize`                                                     | Returns `url`, `title`, a visible `text` chunk (skipping hidden CSS/ARIA elements), `complete` and `nextOffset`.                                                                             |
 | `evaluate`      | `code`, `contextId`                                                      | Runs an expression and returns `{ type: "value", value }`. Use an async IIFE for `await`.                                                                                                    |
 | `get`           | `selector`, `property`, `attribute`                                      | `text`, `html`, `value`, `attr`, `count`, `box`, `styles`, `title`, `url`.                                                                                                                   |
 | `is`            | `selector`, `property`                                                   | `visible`, `enabled`, `checked`, `editable`. Returns a boolean `value`.                                                                                                                      |
@@ -2124,6 +2174,14 @@ A session is the unit of work in oh-my-webbridge. Every command names a session,
 
 ## One session per task [#one-session-per-task]
 
+<Figure
+  src="/media/diagrams/sessions-lifecycle.png"
+  alt="Comparison of owned task tabs versus borrowed user tabs, showing FIFO per-session execution, recovery reserve, and non-destructive release."
+  caption="Owned task tabs open and clean up automatically; borrowed user tabs stay open and are released back untouched."
+  width={1280}
+  height={440}
+/>
+
 Give each task its own session name and reuse it for everything the task does. Tasks that run at the same time use different names. Each session keeps its own tabs, tab group, current tab, presets and frame selection. The browser runs commands from different sessions at the same time.
 
 ```sh
@@ -2217,6 +2275,14 @@ Task tabs and borrowed tabs use their browser profile's site data. Two sessions 
 > omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
 
 oh-my-webbridge runs on Windows with the same daemon, extensions and commands as macOS and Linux. The daemon `omw.exe` and the browser run on Windows. Agents can call `omw` from WSL2, Git Bash or Python 3. Agents must not pass JSON arguments to `omw` from PowerShell; see [Choose a shell for agents](#choose-a-shell-for-agents).
+
+<Figure
+  src="/media/diagrams/windows-paths-flow.png"
+  alt="Windows setup architecture showing PowerShell, Git Bash, and WSL2 connecting to the native Windows omw.exe daemon and Windows Chrome or Firefox."
+  caption="One native omw.exe daemon serves PowerShell, Git Bash, and WSL2 over loopback."
+  width={1280}
+  height={360}
+/>
 
 ## Requirements [#requirements]
 
