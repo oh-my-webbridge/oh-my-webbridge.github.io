@@ -173,27 +173,27 @@ daemon 仍接受加密功能推出前的扩展程序版本以 `omw.v1` 连接，
 
 这些是容量防护，不是 RSS 的上限：同时进行的屏幕截图，以及 Chrome 自己的标签页与网络缓存，仍会增加内存用量。
 
-| 资源                                                                              | 限制                                                          |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| HTTP 请求本文                                                                     | 2 MiB                                                         |
-| 正在读取或处理的 HTTP 请求                                                        | 288                                                           |
-| 每个浏览器的一般命令                                                              | 128                                                           |
-| 每个浏览器为 `close_session`、`dialog`、`cdp_detach`、`artifact_close` 保留的名额 | 16                                                            |
-| 扩展程序中每个会话的等待命令                                                      | 32                                                            |
-| 每个浏览器的会话                                                                  | 128                                                           |
-| 每个会话的标签页                                                                  | 32                                                            |
-| WebSocket 消息                                                                    | 32 MiB                                                        |
-| daemon 中缓冲的响应                                                               | 64 MiB，超过后命令返回 `outcome_unknown`                      |
-| 扩展程序发送缓冲区                                                                | 超过 4 MiB 后帧开始排队，排队上限 64 MiB，30 秒无法发送即关闭 |
-| 屏幕截图与 PDF 工作                                                               | 同时 2 个                                                     |
-| 命令超时                                                                          | 默认 30 秒，上限 120 秒                                       |
-| `snapshot` 输出                                                                   | 4000 个节点或 192000 个字符，并设置 `truncated`               |
-| 页面 CDP 订阅队列                                                                 | 32 个事件，每个事件 256 KiB                                   |
-| 网络提取                                                                          | 每个标签页 500 笔项目，Chrome 中缓冲的本文共 8 MiB            |
-| Firefox 网络响应本文                                                              | 每个响应 1 MiB，每个标签页 8 MiB                              |
-| Firefox 上传                                                                      | 每个命令 16 MiB，进行中的所有命令合计 64 MiB                  |
-| PDF 输出                                                                          | 100 MiB                                                       |
-| 成品文件                                                                          | 先写入暂存盘，再以 0600 权限写成，绝不覆写既有路径            |
+| 资源                                                                              | 限制                                                                    |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| HTTP 请求本文                                                                     | 2 MiB                                                                   |
+| 正在读取或处理的 HTTP 请求                                                        | 288                                                                     |
+| 每个浏览器的一般命令                                                              | 128                                                                     |
+| 每个浏览器为 `close_session`、`dialog`、`cdp_detach`、`artifact_close` 保留的名额 | 16                                                                      |
+| 扩展程序中每个会话的等待命令                                                      | 32                                                                      |
+| 每个浏览器的会话                                                                  | 128                                                                     |
+| 每个会话的标签页                                                                  | 32                                                                      |
+| WebSocket 消息                                                                    | 32 MiB                                                                  |
+| daemon 中缓冲的响应                                                               | 64 MiB，超过后命令返回 `outcome_unknown`                                |
+| 扩展程序发送缓冲区                                                                | 超过 4 MiB 后帧开始排队，排队上限 64 MiB，30 秒无法发送即关闭           |
+| 屏幕截图与 PDF 工作                                                               | 同时 2 个                                                               |
+| 命令超时                                                                          | 默认 30 秒，上限 120 秒                                                 |
+| `snapshot` 输出                                                                   | 默认 24000 个字符，最多 4000 个节点或 192000 个字符，并设置 `truncated` |
+| 页面 CDP 订阅队列                                                                 | 32 个事件，每个事件 256 KiB                                             |
+| 网络提取                                                                          | 每个标签页 500 笔项目，Chrome 中缓冲的本文共 8 MiB                      |
+| Firefox 网络响应本文                                                              | 每个响应 1 MiB，每个标签页 8 MiB                                        |
+| Firefox 上传                                                                      | 每个命令 16 MiB，进行中的所有命令合计 64 MiB                            |
+| PDF 输出                                                                          | 100 MiB                                                                 |
+| 成品文件                                                                          | 先写入暂存盘，再以 0600 权限写成，绝不覆写既有路径                      |
 
 
 # 与其他工具比较 (https://oh-my-webbridge.github.io/zh-cn/comparison/)
@@ -1332,18 +1332,20 @@ daemon 启动 30 秒后与之后每六小时会向 `api.github.com` 查找公开
 
 `read_page` 接受 UTF-16 的 `offset` 与 `pageSize`（2 至 192000，默认 192000）。用返回的 `nextOffset` 继续读取，直到 `complete` 为 true、`nextOffset` 为 null。返回的分段不会拆开代理字符对。每次调用都读取所选帧的目前文档；编辑可能改变偏移量。导航或更换帧后，从零开始读取新页面。若起始偏移落在代理字符对中间，会从该字符对的开头读取。
 
-传入 `selector` 可读取符合元素的无障碍子树，也可用 `@e` 引用指定元素。`compact: true` 会略过未命名的容器与重复文字。`interactive: true` 会列出控制项，包括 ARIA 选项、开关与树状清单项目。
+传入 `selector` 可读取符合元素的无障碍子树，也可用 `@e` 引用指定元素。除非 `compact` 为 `false`，`snapshot` 会略过未命名的容器与重复文字。`interactive: true` 会列出控制项，包括 ARIA 选项、开关与树状清单项目。
 
-| 动作            | 参数                                                                     | 备注                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `snapshot`      | `interactive`、`compact`、`maxDepth`、`maxLines`、`maxChars`、`selector` | 带有 `@e` 引用的无障碍树，另含 `url`、`title`、`truncated`。深度上限为 64。输出在 `maxLines`（默认 4000）个节点或 `maxChars`（默认 192000）个字符时停止。 |
-| `find`          | `query`、快照字段                                                        | 对快照各行做不分大小写的搜索。最多 100 笔符合。                                                                                                           |
-| `read_page`     | `offset`、`pageSize`                                                     | 返回 `url`、`title`、页面可见 `text` 片段（略过隐藏的 CSS/ARIA 元素）、`complete` 与 `nextOffset`。                                                       |
-| `evaluate`      | `code`、`contextId`                                                      | 运行一个表达式，并返回 `{ type: "value", value }`。需要 `await` 时，使用异步 IIFE。                                                                       |
-| `get`           | `selector`、`property`、`attribute`                                      | `text`、`html`、`value`、`attr`、`count`、`box`、`styles`、`title`、`url`。                                                                               |
-| `is`            | `selector`、`property`                                                   | `visible`、`enabled`、`checked`、`editable`。返回布尔值 `value`。                                                                                         |
-| `locate`        | `by`、`value`、`name`、`nth`、`cmd`、`text`、`property`                  | 依 `by`（`role`、`text`、`label`、`placeholder`、`alt`、`title`、`testid`、`css`、`xpath`）创建选择器，并运行 `cmd`，这是一个元素动作，默认为 `get`。     |
-| `dialog_status` | 无                                                                       | 以 `dialog` 返回待处理的 JavaScript 对话框，或返回 `null`。                                                                                               |
+不带参数的 `snapshot` 在树状文字达 24000 个字符时停止。此时 JSON 结果通常不超过 Claude Code 默认直接显示的 30,000 个字符。结果中的 `truncated` 位于 `tree` 之前。`truncated` 为 true 时，可用 `selector`、`maxDepth` 或 `interactive` 缩小范围，用 `find` 搜索，或把 `maxChars` 提高到 192000。
+
+| 动作            | 参数                                                                     | 备注                                                                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snapshot`      | `interactive`、`compact`、`maxDepth`、`maxLines`、`maxChars`、`selector` | 带有 `@e` 引用的无障碍树，另含 `url`、`title`、`truncated`。深度上限为 64。输出在 `maxLines`（默认 4000）个节点或 `maxChars`（默认 24000，最多 192000）个字符时停止。 |
+| `find`          | `query`、快照字段                                                        | 对快照各行做不分大小写的搜索。未指定时搜索完整的树（`compact` 为 false，`maxChars` 为 192000）。最多 100 笔符合。                                                     |
+| `read_page`     | `offset`、`pageSize`                                                     | 返回 `url`、`title`、页面可见 `text` 片段（略过隐藏的 CSS/ARIA 元素）、`complete` 与 `nextOffset`。                                                                   |
+| `evaluate`      | `code`、`contextId`                                                      | 运行一个表达式，并返回 `{ type: "value", value }`。需要 `await` 时，使用异步 IIFE。                                                                                   |
+| `get`           | `selector`、`property`、`attribute`                                      | `text`、`html`、`value`、`attr`、`count`、`box`、`styles`、`title`、`url`。                                                                                           |
+| `is`            | `selector`、`property`                                                   | `visible`、`enabled`、`checked`、`editable`。返回布尔值 `value`。                                                                                                     |
+| `locate`        | `by`、`value`、`name`、`nth`、`cmd`、`text`、`property`                  | 依 `by`（`role`、`text`、`label`、`placeholder`、`alt`、`title`、`testid`、`css`、`xpath`）创建选择器，并运行 `cmd`，这是一个元素动作，默认为 `get`。                 |
+| `dialog_status` | 无                                                                       | 以 `dialog` 返回待处理的 JavaScript 对话框，或返回 `null`。                                                                                                           |
 
 ## 输入 [#input]
 
@@ -2020,17 +2022,17 @@ const task = await connect("research", { browser: "firefox" });
 
 ## Task 方法 [#task-methods]
 
-| 方法                              | 发送                    | 解析为                                                                              |
-| --------------------------------- | ----------------------- | ----------------------------------------------------------------------------------- |
-| `call(action, args, options)`     | 带有 `args` 的 `action` | 命令结果；除非传入类型参数，否则没有类型。                                          |
-| `navigate(url, newTab = false)`   | `navigate`              | `{ success, tabId, url }`                                                           |
-| `preset(preset, options)`         | `preset`                | `{ config, tabs }`，含每个任务标签页的状态。`options` 接受 `zen` 与 `environment`。 |
-| `snapshot()`                      | `snapshot`              | `{ tree, truncated, url, title }`                                                   |
-| `click(selector)`                 | `click`                 | `{ success: true }`                                                                 |
-| `fill(selector, value)`           | `fill`                  | `{ success: true }`                                                                 |
-| `evaluate(code)`                  | `evaluate`              | 表达式的值，而不是包装对象。                                                        |
-| `cdp(method, params, sessionId?)` | `cdp`                   | CDP 命令的结果。                                                                    |
-| `close()`                         | `close_session`         | `{ success, closed }`，`closed` 为已关闭的标签页数量。                              |
+| 方法                              | 发送                    | 解析为                                                                                 |
+| --------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| `call(action, args, options)`     | 带有 `args` 的 `action` | 命令结果；除非传入类型参数，否则没有类型。                                             |
+| `navigate(url, newTab = false)`   | `navigate`              | `{ success, tabId, url }`                                                              |
+| `preset(preset, options)`         | `preset`                | `{ config, tabs }`，含每个任务标签页的状态。`options` 接受 `zen` 与 `environment`。    |
+| `snapshot(options)`               | `snapshot`              | `{ url, title, truncated, tree }`。`options` 接受 `snapshot` 的参数，例如 `maxChars`。 |
+| `click(selector)`                 | `click`                 | `{ success: true }`                                                                    |
+| `fill(selector, value)`           | `fill`                  | `{ success: true }`                                                                    |
+| `evaluate(code)`                  | `evaluate`              | 表达式的值，而不是包装对象。                                                           |
+| `cdp(method, params, sessionId?)` | `cdp`                   | CDP 命令的结果。                                                                       |
+| `close()`                         | `close_session`         | `{ success, closed }`，`closed` 为已关闭的标签页数量。                                 |
 
 `evaluate` 在页面中运行 JavaScript 表达式。把异步代码包在 IIFE 中：
 

@@ -173,27 +173,27 @@ daemon 仍接受加密功能推出前的擴充功能版本以 `omw.v1` 連線，
 
 這些是容量防護，不是 RSS 的上限：同時進行的螢幕截圖，以及 Chrome 自己的分頁與網路快取，仍會增加記憶體用量。
 
-| 資源                                                                              | 限制                                                            |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| HTTP 請求本文                                                                     | 2 MiB                                                           |
-| 正在讀取或處理的 HTTP 請求                                                        | 288                                                             |
-| 每個瀏覽器的一般指令                                                              | 128                                                             |
-| 每個瀏覽器為 `close_session`、`dialog`、`cdp_detach`、`artifact_close` 保留的名額 | 16                                                              |
-| 擴充功能中每個工作階段的等待指令                                                  | 32                                                              |
-| 每個瀏覽器的工作階段                                                              | 128                                                             |
-| 每個工作階段的分頁                                                                | 32                                                              |
-| WebSocket 訊息                                                                    | 32 MiB                                                          |
-| daemon 中緩衝的回應                                                               | 64 MiB，超過後指令回傳 `outcome_unknown`                        |
-| 擴充功能傳送緩衝區                                                                | 超過 4 MiB 後訊框開始排隊，排隊上限 64 MiB，30 秒無法傳送即關閉 |
-| 螢幕截圖與 PDF 工作                                                               | 同時 2 個                                                       |
-| 指令逾時                                                                          | 預設 30 秒，上限 120 秒                                         |
-| `snapshot` 輸出                                                                   | 4000 個節點或 192000 個字元，並設定 `truncated`                 |
-| 頁面 CDP 訂閲佇列                                                                 | 32 個事件，每個事件 256 KiB                                     |
-| 網路擷取                                                                          | 每個分頁 500 筆項目，Chrome 中緩衝的本文共 8 MiB                |
-| Firefox 網路回應本文                                                              | 每個回應 1 MiB，每個分頁 8 MiB                                  |
-| Firefox 上傳                                                                      | 每個指令 16 MiB，進行中的所有指令合計 64 MiB                    |
-| PDF 輸出                                                                          | 100 MiB                                                         |
-| 成品檔案                                                                          | 先寫入暫存檔，再以 0600 權限寫成，絕不覆寫既有路徑              |
+| 資源                                                                              | 限制                                                                    |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| HTTP 請求本文                                                                     | 2 MiB                                                                   |
+| 正在讀取或處理的 HTTP 請求                                                        | 288                                                                     |
+| 每個瀏覽器的一般指令                                                              | 128                                                                     |
+| 每個瀏覽器為 `close_session`、`dialog`、`cdp_detach`、`artifact_close` 保留的名額 | 16                                                                      |
+| 擴充功能中每個工作階段的等待指令                                                  | 32                                                                      |
+| 每個瀏覽器的工作階段                                                              | 128                                                                     |
+| 每個工作階段的分頁                                                                | 32                                                                      |
+| WebSocket 訊息                                                                    | 32 MiB                                                                  |
+| daemon 中緩衝的回應                                                               | 64 MiB，超過後指令回傳 `outcome_unknown`                                |
+| 擴充功能傳送緩衝區                                                                | 超過 4 MiB 後訊框開始排隊，排隊上限 64 MiB，30 秒無法傳送即關閉         |
+| 螢幕截圖與 PDF 工作                                                               | 同時 2 個                                                               |
+| 指令逾時                                                                          | 預設 30 秒，上限 120 秒                                                 |
+| `snapshot` 輸出                                                                   | 預設 24000 個字元，最多 4000 個節點或 192000 個字元，並設定 `truncated` |
+| 頁面 CDP 訂閲佇列                                                                 | 32 個事件，每個事件 256 KiB                                             |
+| 網路擷取                                                                          | 每個分頁 500 筆項目，Chrome 中緩衝的本文共 8 MiB                        |
+| Firefox 網路回應本文                                                              | 每個回應 1 MiB，每個分頁 8 MiB                                          |
+| Firefox 上傳                                                                      | 每個指令 16 MiB，進行中的所有指令合計 64 MiB                            |
+| PDF 輸出                                                                          | 100 MiB                                                                 |
+| 成品檔案                                                                          | 先寫入暫存檔，再以 0600 權限寫成，絕不覆寫既有路徑                      |
 
 
 # 與其他工具比較 (https://oh-my-webbridge.github.io/zh-hk/comparison/)
@@ -1332,18 +1332,20 @@ daemon 啓動 30 秒後與之後每六小時會向 `api.github.com` 查詢公開
 
 `read_page` 接受 UTF-16 的 `offset` 與 `pageSize`（2 至 192000，預設 192000）。用回傳的 `nextOffset` 繼續讀取，直到 `complete` 為 true、`nextOffset` 為 null。回傳的分段不會拆開代理字元對。每次呼叫都讀取所選訊框的目前文件；編輯可能改變偏移量。導覽或更換訊框後，從零開始讀取新頁面。若起始偏移落在代理字元對中間，會從該字元對的開頭讀取。
 
-傳入 `selector` 可讀取符合元素的無障礙子樹，也可用 `@e` 參照指定元素。`compact: true` 會略過未命名的容器與重複文字。`interactive: true` 會列出控制項，包括 ARIA 選項、開關與樹狀清單項目。
+傳入 `selector` 可讀取符合元素的無障礙子樹，也可用 `@e` 參照指定元素。除非 `compact` 為 `false`，`snapshot` 會略過未命名的容器與重複文字。`interactive: true` 會列出控制項，包括 ARIA 選項、開關與樹狀清單項目。
 
-| 動作            | 引數                                                                     | 備註                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `snapshot`      | `interactive`、`compact`、`maxDepth`、`maxLines`、`maxChars`、`selector` | 帶有 `@e` 參照的無障礙樹，另含 `url`、`title`、`truncated`。深度上限為 64。輸出在 `maxLines`（預設 4000）個節點或 `maxChars`（預設 192000）個字元時停止。 |
-| `find`          | `query`、快照欄位                                                        | 對快照各行做不分大小寫的搜尋。最多 100 筆符合。                                                                                                           |
-| `read_page`     | `offset`、`pageSize`                                                     | 回傳 `url`、`title`、頁面可見 `text` 片段（略過隱藏的 CSS/ARIA 元素）、`complete` 與 `nextOffset`。                                                       |
-| `evaluate`      | `code`、`contextId`                                                      | 執行一個運算式，並回傳 `{ type: "value", value }`。需要 `await` 時，使用非同步 IIFE。                                                                     |
-| `get`           | `selector`、`property`、`attribute`                                      | `text`、`html`、`value`、`attr`、`count`、`box`、`styles`、`title`、`url`。                                                                               |
-| `is`            | `selector`、`property`                                                   | `visible`、`enabled`、`checked`、`editable`。回傳布林值 `value`。                                                                                         |
-| `locate`        | `by`、`value`、`name`、`nth`、`cmd`、`text`、`property`                  | 依 `by`（`role`、`text`、`label`、`placeholder`、`alt`、`title`、`testid`、`css`、`xpath`）建立選擇器，並執行 `cmd`，這是一個元素動作，預設為 `get`。     |
-| `dialog_status` | 無                                                                       | 以 `dialog` 回傳待處理的 JavaScript 對話框，或回傳 `null`。                                                                                               |
+不帶參數的 `snapshot` 在樹狀文字達 24000 個字元時停止。此時 JSON 結果通常不超過 Claude Code 預設直接顯示的 30,000 個字元。結果中的 `truncated` 位於 `tree` 之前。`truncated` 為 true 時，可用 `selector`、`maxDepth` 或 `interactive` 縮小範圍，用 `find` 搜尋，或把 `maxChars` 提高到 192000。
+
+| 動作            | 引數                                                                     | 備註                                                                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `snapshot`      | `interactive`、`compact`、`maxDepth`、`maxLines`、`maxChars`、`selector` | 帶有 `@e` 參照的無障礙樹，另含 `url`、`title`、`truncated`。深度上限為 64。輸出在 `maxLines`（預設 4000）個節點或 `maxChars`（預設 24000，最多 192000）個字元時停止。 |
+| `find`          | `query`、快照欄位                                                        | 對快照各行做不分大小寫的搜尋。未指定時搜尋完整的樹（`compact` 為 false，`maxChars` 為 192000）。最多 100 筆符合。                                                     |
+| `read_page`     | `offset`、`pageSize`                                                     | 回傳 `url`、`title`、頁面可見 `text` 片段（略過隱藏的 CSS/ARIA 元素）、`complete` 與 `nextOffset`。                                                                   |
+| `evaluate`      | `code`、`contextId`                                                      | 執行一個運算式，並回傳 `{ type: "value", value }`。需要 `await` 時，使用非同步 IIFE。                                                                                 |
+| `get`           | `selector`、`property`、`attribute`                                      | `text`、`html`、`value`、`attr`、`count`、`box`、`styles`、`title`、`url`。                                                                                           |
+| `is`            | `selector`、`property`                                                   | `visible`、`enabled`、`checked`、`editable`。回傳布林值 `value`。                                                                                                     |
+| `locate`        | `by`、`value`、`name`、`nth`、`cmd`、`text`、`property`                  | 依 `by`（`role`、`text`、`label`、`placeholder`、`alt`、`title`、`testid`、`css`、`xpath`）建立選擇器，並執行 `cmd`，這是一個元素動作，預設為 `get`。                 |
+| `dialog_status` | 無                                                                       | 以 `dialog` 回傳待處理的 JavaScript 對話框，或回傳 `null`。                                                                                                           |
 
 ## 輸入 [#input]
 
@@ -2020,17 +2022,17 @@ const task = await connect("research", { browser: "firefox" });
 
 ## Task 方法 [#task-methods]
 
-| 方法                              | 送出                    | 解析為                                                                            |
-| --------------------------------- | ----------------------- | --------------------------------------------------------------------------------- |
-| `call(action, args, options)`     | 帶有 `args` 的 `action` | 指令結果；除非傳入型別引數，否則沒有型別。                                        |
-| `navigate(url, newTab = false)`   | `navigate`              | `{ success, tabId, url }`                                                         |
-| `preset(preset, options)`         | `preset`                | `{ config, tabs }`，含每個任務分頁的狀態。`options` 接受 `zen` 與 `environment`。 |
-| `snapshot()`                      | `snapshot`              | `{ tree, truncated, url, title }`                                                 |
-| `click(selector)`                 | `click`                 | `{ success: true }`                                                               |
-| `fill(selector, value)`           | `fill`                  | `{ success: true }`                                                               |
-| `evaluate(code)`                  | `evaluate`              | 運算式的值，而不是包裝物件。                                                      |
-| `cdp(method, params, sessionId?)` | `cdp`                   | CDP 指令的結果。                                                                  |
-| `close()`                         | `close_session`         | `{ success, closed }`，`closed` 為已關閉的分頁數量。                              |
+| 方法                              | 送出                    | 解析為                                                                                 |
+| --------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| `call(action, args, options)`     | 帶有 `args` 的 `action` | 指令結果；除非傳入型別引數，否則沒有型別。                                             |
+| `navigate(url, newTab = false)`   | `navigate`              | `{ success, tabId, url }`                                                              |
+| `preset(preset, options)`         | `preset`                | `{ config, tabs }`，含每個任務分頁的狀態。`options` 接受 `zen` 與 `environment`。      |
+| `snapshot(options)`               | `snapshot`              | `{ url, title, truncated, tree }`。`options` 接受 `snapshot` 的參數，例如 `maxChars`。 |
+| `click(selector)`                 | `click`                 | `{ success: true }`                                                                    |
+| `fill(selector, value)`           | `fill`                  | `{ success: true }`                                                                    |
+| `evaluate(code)`                  | `evaluate`              | 運算式的值，而不是包裝物件。                                                           |
+| `cdp(method, params, sessionId?)` | `cdp`                   | CDP 指令的結果。                                                                       |
+| `close()`                         | `close_session`         | `{ success, closed }`，`closed` 為已關閉的分頁數量。                                   |
 
 `evaluate` 在頁面中執行 JavaScript 運算式。把非同步程式碼包在 IIFE 中：
 
