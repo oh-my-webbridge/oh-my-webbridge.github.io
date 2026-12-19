@@ -4,9 +4,9 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from cli.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
+`omw` 是 Go daemon，也是它的命令列用户端。它只監聽 `127.0.0.1:17373`。使用 `serve` 或 `start` 啓動 daemon 後，即可執行 `stop`、`status`、`doctor`、`pair`、`profiles`、`capabilities` 與 `call`。
 
-`omw` 是 Go daemon，也是它的命令列用户端。它監聽 `127.0.0.1:17373`，沒有選項可以綁定其他位址或網路介面。`serve` 與 `start` 執行 daemon。`stop`、`status`、`doctor`、`pair` 與 `call` 需要已在執行中的 daemon。`connection`、`skill`、`install-skill`、`service install`、`service uninstall`、`update`、`version` 與 `help` 不需要 daemon。
+即使 daemon 已停止，仍可使用 `contributor`、`stats` 與 `report-issue` 管理本機統計。
 
 | 指令                    | 用途                                               |
 | ----------------------- | -------------------------------------------------- |
@@ -18,6 +18,11 @@
 | `omw pair`              | 印出瀏覽器擴充功能的配對碼。                       |
 | `omw connection`        | 印出 token、金鑰指紋與連線的加密狀態。             |
 | `omw call`              | 對工作階段送出一個動作。                           |
+| `omw profiles`          | 列出已配對的設定檔、設定別名或確認工作階段綁定。   |
+| `omw capabilities`      | 在開啓工作階段前查詢動作和權限。                   |
+| `omw contributor`       | 管理本機的 CLI 動作統計。                          |
+| `omw stats`             | 查看動作耗時與失敗次數。                           |
+| `omw report-issue`      | 記錄一次問題並印出 Issue 草稿。                    |
 | `omw service install`   | 登入時啓動 daemon，並立即啓動。                    |
 | `omw service uninstall` | 移除登入項目並停止 daemon。                        |
 | `omw update`            | 安裝最新發行版本並重新啓動 daemon。                |
@@ -145,10 +150,33 @@ token 是以十六進位表示的 32 個隨機位元組，與 `config.json` 保�
 
 `channel` 描述加密的擴充功能連線。`daemon_key` 是 daemon 金鑰的指紋，`extension_keys` 依瀏覽器列出已配對擴充功能所登記金鑰的指紋。daemon 執行時，`connections` 列出已連線的瀏覽器：`omw.v2` 為加密連線，`omw.v1` 則是加密功能推出前、daemon 以 token 接受的擴充功能版本。請將這些指紋與擴充功能中**設定**、**連線**下的指紋比對。交握細節請見[加密的擴充功能連線](https://oh-my-webbridge.github.io/md/zh-mo/architecture/content.md#encrypted-extension-connection)。
 
+## profiles [#profiles]
+
+```sh
+omw profiles list
+omw profiles rename ID research
+omw profiles bind ID reading
+```
+
+`list` 會列出各配對的 `id`、`alias`、`browser` 和 `connected`。將範例中的 `ID` 換成清單中的 ID。別名須以小寫英文字母開頭，可用小寫英文字母、數字、連字號和底線，最多 48 個字元。更改別名會保留現有工作階段。
+
+舊版工作階段只記錄了瀏覽器，無法確認所屬的設定檔時，請用 `bind` 指定。所選設定檔須已連線，並且已回報該工作階段。daemon 寫入第 2 版 `bindings.json` 後，舊版 daemon 須另行指定 `OMW_HOME`。
+
+## capabilities [#capabilities]
+
+```sh
+omw capabilities --browser firefox
+omw capabilities --profile research wait
+```
+
+指定瀏覽器或設定檔。省略動作名稱會列出所有動作和狀態。指定動作後還能查詢適用範圍、引數格式、批次支援、權限與子指令。在 Firefox 的 `wait` 中執行指令碼前，請先檢查 `argumentPermissions.expression`。等待選擇器符合條件時不需要這項權限。
+
+`needs_permission` 表示需要瀏覽器授權，`disabled` 表示該設定檔已關閉此功能，`unsupported` 表示擴充功能不支援此動作。舊版擴充功能可能傳回 `unknown`。查詢會保留現有分頁、設定和工作階段綁定。
+
 ## call [#call]
 
 ```sh
-omw call [--browser chrome|firefox] [--timeout-ms N] SESSION ACTION [JSON|-]
+omw call [--browser chrome|firefox | --profile ID_OR_ALIAS] [--timeout-ms N] SESSION ACTION [JSON|-]
 ```
 
 對 daemon 送出一個動作，並印出它的 JSON 回覆。工作階段名稱由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。`ACTION` 是[動作參考](https://oh-my-webbridge.github.io/md/zh-mo/reference/actions/content.md)中的其中一個動作。
@@ -160,7 +188,7 @@ omw call research navigate '{"url":"https://example.com/"}'
 echo '{"selector":"#submit"}' | omw call --browser firefox form click -
 ```
 
-`--browser` 把動作送往指定的瀏覽器。省略時，daemon 依序依據工作階段綁定、唯一已連線的瀏覽器、Chrome 來路由。
+`--profile` 指定配對的設定檔，`--browser` 指定瀏覽器。兩者都省略時，daemon 優先使用工作階段的綁定。尚未綁定時優先使用已連線的 Chrome。收到 `ambiguous_profile` 時，請用 `--profile` 指定已連線的設定檔。
 
 `--timeout-ms` 設定指令的期限，範圍 1 到 120000 毫秒，與請求本文中的 `timeoutMs` 相同。省略時期限為 30 秒。
 
@@ -171,6 +199,27 @@ omw call --timeout-ms 5000 research wait '{"selector":"#done"}'
 旗標放在工作階段名稱之前。工作階段名稱以 `-` 開頭時，在它前面加上 `--`。
 
 用户端最多等待 125 秒。回覆照 daemon 送出的內容印出。HTTP 狀態碼為 400 或以上時，指令在印出回覆後以狀態碼 1 結束。
+
+## 貢獻者模式 [#contributor-mode]
+
+貢獻者模式預設關閉。要追查反覆發生的問題時，可先開啓記錄。設定適用於共用此組態目錄的 `omw call` 指令，直接透過 SDK 或 HTTP 送出的請求不計入統計。
+
+```sh
+omw contributor status
+omw contributor on
+omw stats
+omw report-issue --command click --symptom hidden_trap
+omw contributor off
+omw contributor clear
+```
+
+`on` 開啓記錄，重新啓動後仍有效。`off` 停止記錄並保留資料。`clear` 清除歷史記錄，保持原有設定。即使已開啓記錄，也可設定 `OMW_TELEMETRY=0` 暫停該程序的記錄。
+
+`stats` 按 CLI 版本、瀏覽器與動作統計最近 512 次呼叫。`auto` 表示無法確認瀏覽器。`successRate` 介於 0 與 1 之間。耗時以毫秒為單位，列出中位數與第 95 百分位數。批次指令中途失敗算一次失敗。`failedThenEvaluate` 計算失敗後下一筆記錄是同一瀏覽器與版本的 `evaluate` 的次數。多個工作階段的記錄可能交錯，不能只憑次數判斷兩次呼叫是否相關。
+
+`report-issue` 記錄一次觀察結果並印出本機草稿。請指定動作名稱，並選用 `selector_stale`、`hidden_trap`、`timeout`、`cdp_detached`、`extension_disconnected`、`outcome_unknown`、`action_failed`、`truncated`、`silent_miss`、`evaluate_fallback` 或 `other`。同一版本、動作與問題類別共用一個計數器，手動回報不影響成功率。分享前請先檢閲草稿。累積 128 種組合後，需先清除記錄才能新增其他組合。
+
+組態目錄包含 `contributor.enabled` 開啓標記、`contributor.lock` 鎖定檔與儲存樣本及次數的 `contributor.json`。CLI 不會上傳這些檔案，也不會將指令引數、頁面內容、工作階段名稱或錯誤訊息原文寫入其中。
 
 ## service install 與 uninstall [#service-install-and-uninstall]
 

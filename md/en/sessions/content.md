@@ -6,20 +6,11 @@
 
 A session is the unit of work in oh-my-webbridge. Every command names a session, and the daemon routes it to the tabs that session holds. Tabs opened by a session sit in a tab group titled with the session name or the title the agent passed, so a task's pages stay together and apart from the pages you use.
 
-<Demo
-  name="activity-read"
-  alt="Session demo reads an article in the tab it opened: the page scrolls from section to section, and the chip in the corner names the session."
-/>
+<Demo name="activity-read" alt="Session demo reads an article in the tab it opened: the page scrolls from section to section, and the chip in the corner names the session." />
 
 ## One session per task [#one-session-per-task]
 
-<Figure
-  src="/media/diagrams/sessions-lifecycle.png"
-  alt="Comparison of owned task tabs versus borrowed user tabs, showing FIFO per-session execution, recovery reserve, and non-destructive release."
-  caption="Owned task tabs open and clean up automatically; borrowed user tabs stay open and are released back untouched."
-  width={1280}
-  height={440}
-/>
+<Figure src="/media/diagrams/sessions-lifecycle.png" alt="Comparison of owned task tabs versus borrowed user tabs, showing FIFO per-session execution, recovery reserve, and non-destructive release." caption="Owned task tabs open and clean up automatically; borrowed user tabs stay open and are released back untouched." width={1280} height={440} />
 
 Give each task its own session name and reuse it for everything the task does. Tasks that run at the same time use different names. Each session keeps its own tabs, tab group, current tab, presets and frame selection. The browser runs commands from different sessions at the same time.
 
@@ -32,7 +23,9 @@ A session starts with its first command. Its name is 1 to 96 letters (including 
 
 ## A session stays in one browser [#a-session-stays-in-one-browser]
 
-A session's first command decides the browser it stays in: the browser named by `browser`, the only connected browser, or Chrome when both are connected. Later commands for that session go there, even after the other browser connects. `close_session` removes the binding. A command that asks for the other browser fails with `session_browser`.
+The first dispatch binds the session to the selected profile. Use `--profile ID` to choose a [pairing](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#profiles) or `--browser firefox` to choose a browser. Without an explicit choice, an unbound session prefers Chrome when connected. If the chosen browser has multiple profiles online, the daemon returns `ambiguous_profile`.
+
+Later calls follow the same pairing after renames and restarts. A different profile returns `session_profile`, a different browser returns `session_browser`, and a disconnected owner returns `browser_offline`. A successful `close_session` releases the binding. Reusing the name starts a new session.
 
 ## Commands run in arrival order [#commands-run-in-arrival-order]
 
@@ -97,9 +90,9 @@ When a limit is reached the command fails with `busy` and HTTP 429 instead of wa
 `timeoutMs` covers the whole request, including time spent waiting in the session queue. A request that expires or is cancelled before the transport write starts returns `command_not_sent`. After the write, a timeout, cancellation, or browser disconnect can return `outcome_unknown`; the message names the cause. The action may already have reached the page: a click may have happened, a form may be submitted. A `wait` whose condition does not hold fails with `wait_timeout` just before the deadline instead; it does not change the page.
 
 <Callout type="warn" title="Retrying after outcome_unknown">
-  Observe the page before reusing a command. `snapshot`, `read_page`, the tab URL, `get` and the
-  network log show what the page did. Send a command again only when the state shows the action did
-  not happen, and never replay a payment, publish or submit automatically.
+Observe the page before reusing a command. `snapshot`, `read_page`, the tab URL, `get` and the
+network log show what the page did. Send a command again only when the state shows the action did
+not happen, and never replay a payment, publish or submit automatically.
 </Callout>
 
 ## Logins come from your profile [#logins-come-from-your-profile]

@@ -4,8 +4,6 @@
 >
 > omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
 
-{/* Generated from presets.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 预设是会话配置的一部分。它套用在会话拥有的任务标签页上，包括之后才打开的标签页。
 
 | 模式      | 网络                       | 环境                       | 用途                               |
@@ -14,21 +12,14 @@
 | `zen`     | `anti-ad` 加上资源类型限制 | 选用，`zen` 拦截脚本时略过 | 静态页面或封存页面、大量阅读       |
 | `none`    | 不做预设拦截               | 关闭                       | 被预设弄坏的页面，或不要过滤的运行 |
 
-<Tabs items={["anti-ad", "none"]}>
-  <Tab value="anti-ad">
-    <Demo
-      name="presets"
-      still
-      alt="任务标签页中的新闻首页套用 anti-ad 预设：报导占满页面，广告版位都不见了。"
-    />
-  </Tab>
-  <Tab value="none">
-    <Demo
-      name="presets-none"
-      still
-      alt="同一个新闻首页，预设设为 none：横幅广告、侧栏方块与信息流中的方块都显示广告。"
-    />
-  </Tab>
+<Tabs items={["anti-ad","none"]}>
+<Tab value="anti-ad">
+<Demo name="presets" still alt="任务标签页中的新闻首页套用 anti-ad 预设：报导占满页面，广告版位都不见了。" />
+</Tab>
+
+<Tab value="none">
+<Demo name="presets-none" still alt="同一个新闻首页，预设设为 none：横幅广告、侧栏方块与信息流中的方块都显示广告。" />
+</Tab>
 </Tabs>
 
 ## 设置预设 [#set-a-preset]

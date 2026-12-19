@@ -4,8 +4,6 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from privacy.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 瀏覽器擴充功能與 omw daemon 都在你的電腦上執行。本專案不經營任何伺服器，也不從兩者接收任何資料。
 
 ## 擴充功能讀取的資料 [#data-the-extension-reads]
@@ -32,10 +30,11 @@ daemon 啓動 30 秒後與之後每六小時會向 `api.github.com` 查詢公開
 - 擴充功能把 daemon token、設定與版本檢查快取保存在瀏覽器的擴充功能儲存空間。工作階段狀態保存在工作階段儲存空間，瀏覽器重新啓動時會清除。
 - daemon 把設定（包括 token）、工作階段綁定與上次更新檢查的結果保存在設定目錄：macOS 為 `~/Library/Application Support/oh-my-webbridge`，Linux 為 `~/.config/oh-my-webbridge`，Windows 為 `%AppData%\oh-my-webbridge`，或 `OMW_HOME` 指定的目錄。螢幕截圖與 PDF 寫入指令指定的路徑，未指定時寫入該目錄下的 `artifacts`。
 - `download` 動作儲存的檔案位於瀏覽器的下載資料夾。
+- [貢獻者模式](https://oh-my-webbridge.github.io/md/zh-hk/reference/cli/content.md#contributor-mode)預設關閉。開啓後，CLI 會在設定目錄中儲存動作統計與手動回報的問題次數。記錄不含指令引數、頁面內容、工作階段名稱或錯誤訊息原文。`omw contributor off` 停止記錄，`omw contributor clear` 清除記錄。
 
 ## 分析 [#analytics]
 
-擴充功能與 daemon 都不含分析、遙測、崩潰報告或廣告。[頁面預設集](https://oh-my-webbridge.github.io/md/zh-hk/presets/content.md)使用的過濾清單隨擴充功能一起提供。
+CLI 不會上傳統計資料或提交 Issue。`omw report-issue` 會印出草稿，供你檢閲。擴充功能與 daemon 都不會傳送使用情況或崩潰報告。[頁面預設集](https://oh-my-webbridge.github.io/md/zh-hk/presets/content.md)使用的過濾清單隨擴充功能一起提供。
 
 ## 問題 [#questions]
 

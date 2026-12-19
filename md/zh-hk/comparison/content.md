@@ -4,100 +4,66 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from comparison.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 本頁比較 oh-my-webbridge `0.6.0` 與其他讓 Agent 使用瀏覽器的工具。效能數據來自 GitHub Actions 上的 Chrome for Testing `158.0.8127.107` 實測（Linux 4-vCPU、3 輪順序輪轉的新瀏覽器實例，commit `45c0ef5`）。功能與架構項目取自各專案的公開文件、發布頁面與原始碼；只能靠在頁面執行任意程式碼繞過的功能記為不支援。發現錯誤或新版本時，請開一個 [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues)。要搬移現有設定，請見[遷移到 oh-my-webbridge](https://oh-my-webbridge.github.io/md/zh-hk/migration/content.md)。
 
 <Cards>
-  <Card title="預設重用且僅限工作階段分頁" href="#access-isolation-and-local-security">
-    直接透過 Chrome（`chrome.debugger`）與 Firefox（WebExtension
-    API）驅動分頁，無須啓動獨立偵錯瀏覽器，並將操作嚴格隔離在工作階段與借用分頁內。
-  </Card>
-  <Card title="1.97 ms Eval · 1,055 req/s c16" href="#performance-and-ablation-benchmarks">
-    在 Track A Agent Bridge 實測中領先延遲與並發吞吐，Bridge 進程峯值 PSS 僅 18.3
-    MiB，且不帶固定計時等待開銷。
-  </Card>
-  <Card title="100% 召回率 · 0% 陷阱外泄" href="#performance-and-ablation-benchmarks">
-    將 2,000 列稠密網頁快照壓縮為 36,443 wire tokens 同時維持 100% 召回率，並在 `read_page` 與
-    `snapshot` 中完全過濾隱藏的 CSS/ARIA 提示詞注入陷阱。
-  </Card>
-  <Card title="何時改用其他工具" href="#ecosystem-landscape-and-tool-chooser">
-    需要純 MCP 伺服器介面、Playwright/DevTools 效能追蹤、按工作階段隔離的無頭 Cookie、Edge
-    支援或工具內建模型時，依對應場景選擇合適工具。
-  </Card>
+<Card title="預設重用且僅限工作階段分頁" href="#access-isolation-and-local-security">
+直接透過 Chrome（`chrome.debugger`）與 Firefox（WebExtension
+API）驅動分頁，無須啓動獨立偵錯瀏覽器，並將操作嚴格隔離在工作階段與借用分頁內。
+</Card>
+
+<Card title="1.97 ms Eval · 1,055 req/s c16" href="#performance-and-ablation-benchmarks">
+在 Track A Agent Bridge 實測中領先延遲與並發吞吐，Bridge 進程峯值 PSS 僅 18.3
+MiB，且不帶固定計時等待開銷。
+</Card>
+
+<Card title="100% 召回率 · 0% 陷阱外泄" href="#performance-and-ablation-benchmarks">
+將 2,000 列稠密網頁快照壓縮為 36,443 wire tokens 同時維持 100% 召回率，並在 `read_page` 與
+`snapshot` 中完全過濾隱藏的 CSS/ARIA 提示詞注入陷阱。
+</Card>
+
+<Card title="何時改用其他工具" href="#ecosystem-landscape-and-tool-chooser">
+需要純 MCP 伺服器介面、Playwright/DevTools 效能追蹤、按工作階段隔離的無頭 Cookie、Edge
+支援或工具內建模型時，依對應場景選擇合適工具。
+</Card>
 </Cards>
 
 ## 效能與消融基準測試 [#performance-and-ablation-benchmarks]
 
 基準測試依執行介面分為三條軌道，避免把 Agent Bridge（Track A）與裸引擎程式庫（Track B）或雲端/登入相依的相容層（Track C）混為一談。各專案預設內建的動作穩定等待（如 `playwright-mcp` 預設 `500 ms` `--timeout-settle`、`chrome-devtools-mcp` `100 ms` 導覽檢查、`kimi-webbridge` 與 `opencode-browse` 約 `1,000 ms` 點擊穩定等待）皆維持原樣實測。
 
-<Figure
-  src="/media/diagrams/comparison-track-a-metrics.png"
-  alt="Track A 四面板基準對比圖：對比 oh-my-webbridge、open-browser-use、kimi-webbridge、agent-browser、opencode-browse、chrome-devtools-mcp 與 playwright-mcp 的延遲、並發吞吐、記憶體佔用與注入防禦率。"
-  caption="Track A Agent Bridge 在 Chrome 158（v0.6.0，3 輪輪轉，N=120 匯總 eval）的實測：動作延遲、c1–c32 並發擴展、Linux smaps_rollup 記憶體與防注入隔離。"
-  width={1360}
-  height={840}
-/>
+<Figure src="/media/diagrams/comparison-track-a-metrics.png" alt="Track A 四面板基準對比圖：對比 oh-my-webbridge、open-browser-use、kimi-webbridge、agent-browser、opencode-browse、chrome-devtools-mcp 與 playwright-mcp 的延遲、並發吞吐、記憶體佔用與注入防禦率。" caption="Track A Agent Bridge 在 Chrome 158（v0.6.0，3 輪輪轉，N=120 匯總 eval）的實測：動作延遲、c1–c32 並發擴展、Linux smaps_rollup 記憶體與防注入隔離。" width={1360} height={840} />
 
-<Figure
-  src="/media/benchmarks/03-layer-waterfall-summary.png"
-  alt="OMW Bridge 從 Raw CDP、MV3 debugger 到完整鏈路的延遲拆解，以及新版在延遲、吞吐量、記憶體、Snapshot Token 與隱藏陷阱過濾上的實測提升。"
-  caption="端對端 eval 分層開銷（L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 通道）與 PR #99–#104 實測改進總覽。"
-  width={1360}
-  height={520}
-/>
+<Figure src="/media/benchmarks/03-layer-waterfall-summary.png" alt="OMW Bridge 從 Raw CDP、MV3 debugger 到完整鏈路的延遲拆解，以及新版在延遲、吞吐量、記憶體、Snapshot Token 與隱藏陷阱過濾上的實測提升。" caption="端對端 eval 分層開銷（L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 通道）與 PR #99–#104 實測改進總覽。" width={1360} height={520} />
 
-<Tabs items={["延遲與吞吐消融", "記憶體、Token 與安全消融"]}>
-  <Tab value="延遲與吞吐消融">
-    <Figure
-      src="/media/benchmarks/01-latency-throughput.png"
-      alt="逐項消融測試對比 eval 延遲、表單填寫點擊延遲，以及 c16 與 c32 並發吞吐量。"
-      caption="2 輪順序輪轉（14 次 Chromium 156 實測）的 Leave-One-Out 延遲與並發吞吐對比。"
-      width={1360}
-      height={640}
-    />
-  </Tab>
-  <Tab value="記憶體、Token 與安全消融">
-    <Figure
-      src="/media/benchmarks/02-memory-tokens-security.png"
-      alt="逐項消融測試對比 daemon 峯值 PSS、頁面 V8 JS 堆積變化、2,000 列稠密快照 Token 與召回率，以及隱藏提示詞注入外泄率。"
-      caption="記憶體佔用（Linux smaps_rollup PSS 與 V8 JS 堆積增量）、2,000 列稠密快照壓縮與隱藏陷阱過濾實測。"
-      width={1360}
-      height={600}
-    />
-  </Tab>
+<Tabs items={["延遲與吞吐消融","記憶體、Token 與安全消融"]}>
+<Tab value="延遲與吞吐消融">
+<Figure src="/media/benchmarks/01-latency-throughput.png" alt="逐項消融測試對比 eval 延遲、表單填寫點擊延遲，以及 c16 與 c32 並發吞吐量。" caption="2 輪順序輪轉（14 次 Chromium 156 實測）的 Leave-One-Out 延遲與並發吞吐對比。" width={1360} height={640} />
+</Tab>
+
+<Tab value="記憶體、Token 與安全消融">
+<Figure src="/media/benchmarks/02-memory-tokens-security.png" alt="逐項消融測試對比 daemon 峯值 PSS、頁面 V8 JS 堆積變化、2,000 列稠密快照 Token 與召回率，以及隱藏提示詞注入外泄率。" caption="記憶體佔用（Linux smaps_rollup PSS 與 V8 JS 堆積增量）、2,000 列稠密快照壓縮與隱藏陷阱過濾實測。" width={1360} height={600} />
+</Tab>
 </Tabs>
 
 ## 工具生態定位與選型指南 [#ecosystem-landscape-and-tool-chooser]
 
 現有工具大致分為三類執行架構：在日常桌面瀏覽器內運行的**已登入擴充功能橋接**、主打獨立設定檔或除錯追蹤的**雙模與無頭 CDP 引擎**，以及將模型迴圈包在工具內的**模型綁定或雲端執行器**。
 
-<Figure
-  src="/media/diagrams/comparison-tool-chooser.png"
-  alt="12 款瀏覽器自動化工具的三軌生態全覽圖與 8 種常見開發情境選型指引。"
-  caption="12 款比較工具的架構分羣與依任務需求的快速選型對照。"
-  width={1360}
-  height={860}
-/>
+<Figure src="/media/diagrams/comparison-tool-chooser.png" alt="12 款瀏覽器自動化工具的三軌生態全覽圖與 8 種常見開發情境選型指引。" caption="12 款比較工具的架構分羣與依任務需求的快速選型對照。" width={1360} height={860} />
 
 <Callout type="info" title="擴充功能商店與本機 Daemon 更新">
-  oh-my-webbridge 已在 Chrome 線上應用程式商店與 Firefox
-  附加元件商店上架，擴充功能會隨商店自動更新；`omw` Go daemon（`8.34 MiB` 執行檔）則需透過
-  `install.sh`、`install.ps1` 或 `omw update`
-  獨立更新。詳見[開始使用](https://oh-my-webbridge.github.io/md/zh-hk/getting-started/content.md#install-the-extension)。
+oh-my-webbridge 已在 Chrome 線上應用程式商店與 Firefox
+附加元件商店上架，擴充功能會隨商店自動更新；`omw` Go daemon（`8.34 MiB` 執行檔）則需透過
+`install.sh`、`install.ps1` 或 `omw update`
+獨立更新。詳見[開始使用](https://oh-my-webbridge.github.io/md/zh-hk/getting-started/content.md#install-the-extension)。
 </Callout>
 
 ## 最接近的 6 款工具核心功能比較 [#core-capabilities-of-the-six-closest-tools]
 
 下圖依各專案的文件、發布頁面與原始碼，對 oh-my-webbridge 及 5 款最相近的 CLI/MCP 工具逐項核對 21 項核心功能。
 
-<Figure
-  src="/media/diagrams/comparison-capability-matrix.png"
-  alt="6 款核心工具分組功能熱力矩陣：涵蓋已登入安全邊界、平台與呼叫介面，以及網頁動作與除錯能力。"
-  caption="6 款最接近工具的分組核心能力矩陣：已登入範圍與安全、支援平台與介面、網頁操作與 DevTools 原語。"
-  width={1360}
-  height={920}
-/>
+<Figure src="/media/diagrams/comparison-capability-matrix.png" alt="6 款核心工具分組功能熱力矩陣：涵蓋已登入安全邊界、平台與呼叫介面，以及網頁動作與除錯能力。" caption="6 款最接近工具的分組核心能力矩陣：已登入範圍與安全、支援平台與介面、網頁操作與 DevTools 原語。" width={1360} height={920} />
 
 - **無供應鏈鎖定**：不綁定特定瀏覽器廠商或特定 AI Harness；可透過 Agent 技能、`omw call`、Node SDK 或帶本機 Bearer token 的 HTTP 用户端呼叫。
 - **任意程式碼邊界**：僅列舉各工具的原生協定能力；必須在頁面注入任意 JavaScript 才能繞過實現的功能一律標為不支援。
@@ -106,13 +72,7 @@
 
 工具取得你正在使用的瀏覽器登入狀態主要分兩條路：**擴充功能模式**透過瀏覽器 API 操作指定分頁，不需特殊啓動旗標；**遠端偵錯**則開放整個瀏覽器介面。從 Chrome 144 起，在運行中的瀏覽器必須於 `chrome://inspect/#remote-debugging` 手動允許連線，而 `--remote-debugging-port` 則強制要求使用預設目錄以外的設定檔（[遠端偵錯的變更](https://developer.chrome.com/blog/remote-debugging-port)）。
 
-<Figure
-  src="/media/diagrams/comparison-access-isolation.png"
-  alt="擴充功能隔離式橋接與遠端偵錯全瀏覽器存取架構對比：標註機制、分頁作用域、可見標示與本機驗證。"
-  caption="11 款工具的瀏覽器取用機制、分頁隔離單位、頁面可見標示與本機存取控制邊界。"
-  width={1360}
-  height={820}
-/>
+<Figure src="/media/diagrams/comparison-access-isolation.png" alt="擴充功能隔離式橋接與遠端偵錯全瀏覽器存取架構對比：標註機制、分頁作用域、可見標示與本機驗證。" caption="11 款工具的瀏覽器取用機制、分頁隔離單位、頁面可見標示與本機存取控制邊界。" width={1360} height={820} />
 
 ## 來源 [#sources]
 

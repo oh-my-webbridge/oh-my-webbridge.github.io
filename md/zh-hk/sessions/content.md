@@ -4,24 +4,13 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from sessions.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 工作階段是 oh-my-webbridge 的工作單位。每個指令都會指定一個工作階段，daemon 再把指令送往該工作階段持有的分頁。工作階段開啓的分頁會放進一個分頁羣組，羣組標題為工作階段名稱，或 Agent 傳入的標題。因此任務的頁面會聚在一起，並與你自己使用的頁面分開。
 
-<Demo
-  name="activity-read"
-  alt="工作階段示範在它開啓的分頁中閲讀文章：頁面一節一節捲動，角落的標籤顯示工作階段名稱。"
-/>
+<Demo name="activity-read" alt="工作階段示範在它開啓的分頁中閲讀文章：頁面一節一節捲動，角落的標籤顯示工作階段名稱。" />
 
 ## 每項任務一個工作階段 [#one-session-per-task]
 
-<Figure
-  src="/media/diagrams/sessions-lifecycle.png"
-  alt="比較任務自有分頁與借用使用者分頁的生命週期、單一工作階段順序執行與復原保留通道。"
-  caption="任務分頁會自動建立並於結束時清理；借用的使用者分頁則只會解除接管，不會被關閉。"
-  width={1280}
-  height={440}
-/>
+<Figure src="/media/diagrams/sessions-lifecycle.png" alt="比較任務自有分頁與借用使用者分頁的生命週期、單一工作階段順序執行與復原保留通道。" caption="任務分頁會自動建立並於結束時清理；借用的使用者分頁則只會解除接管，不會被關閉。" width={1280} height={440} />
 
 為每項任務取一個專屬的工作階段名稱，並在該任務的所有操作中沿用。同時執行的任務使用不同的名稱。每個工作階段各自保有自己的分頁、分頁羣組、目前分頁、預設集與框架選擇。瀏覽器會同時執行來自不同工作階段的指令。
 
@@ -34,7 +23,9 @@ omw call billing navigate '{"url":"https://example.com/pricing","group_title":"B
 
 ## 工作階段固定在同一個瀏覽器 [#a-session-stays-in-one-browser]
 
-工作階段的第一個指令決定它所在的瀏覽器：由 `browser` 指定的瀏覽器、唯一已連線的瀏覽器，或兩個瀏覽器都已連線時的 Chrome。該工作階段之後的指令都送往同一處，即使另一個瀏覽器之後才連線也一樣。`close_session` 會移除這個綁定。要求使用另一個瀏覽器的指令會以 `session_browser` 失敗。
+第一次送出指令時，工作階段會綁定到所選的設定檔。用 `--profile ID` 選擇[已配對的設定檔](https://oh-my-webbridge.github.io/md/zh-hk/reference/cli/content.md#profiles)，或用 `--browser firefox` 指定瀏覽器。兩者都省略時，尚未綁定的工作階段優先使用已連線的 Chrome。所選瀏覽器有多個設定檔在線時，daemon 會回傳 `ambiguous_profile`。
+
+更改別名或重新啓動 daemon 後，工作階段仍會使用原設定檔。指定其他設定檔時會收到 `session_profile`，指定其他瀏覽器時會收到 `session_browser`，原設定檔離線時則會收到 `browser_offline`。`close_session` 成功後會解除綁定。再次使用同一個名稱會建立新的工作階段。
 
 ## 指令依抵達順序執行 [#commands-run-in-arrival-order]
 
@@ -99,8 +90,8 @@ omw call research find_tab '{"url":"example.com","active":true}'
 `timeoutMs` 涵蓋整個請求，包括在工作階段佇列中等待的時間。請求在傳輸寫入開始之前逾時或取消時，會回傳 `command_not_sent`。寫入之後逾時、取消或瀏覽器中斷連線時，可能回傳 `outcome_unknown`，訊息會指出原因。此時動作可能已經送達頁面：點擊可能已經發生，表單可能已經送出。條件未成立的 `wait` 則會在期限前稍早以 `wait_timeout` 失敗，它不會變更頁面。
 
 <Callout type="warn" title="收到 outcome_unknown 後重試">
-  重新使用指令之前，請先觀察頁面。`snapshot`、`read_page`、分頁 URL、`get`
-  與網路記錄會顯示頁面做了什麼。只有在狀態顯示動作沒有發生時，才再次送出指令；付款、發布或提交，絕不可自動重送。
+重新使用指令之前，請先觀察頁面。`snapshot`、`read_page`、分頁 URL、`get`
+與網路記錄會顯示頁面做了什麼。只有在狀態顯示動作沒有發生時，才再次送出指令；付款、發布或提交，絕不可自動重送。
 </Callout>
 
 ## 登入狀態來自你的設定檔 [#logins-come-from-your-profile]

@@ -4,32 +4,18 @@
 >
 > omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
 
-{/* Generated from firefox.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 Firefox 版本是适用于 Firefox 153 以上的 MV3 扩展程序。它与同一个 daemon 配对，并提供与 Chrome 扩展程序相同的动作，差异列于[动作](#actions)。Chrome 扩展程序使用 CDP 之处，Firefox 扩展程序改用 WebExtension API：页面动作在内容脚本中运行；预设、网络提取与额外的请求标头使用会阻挡的 `webRequest` 监听器；屏幕截图使用 `tabs.captureTab`；`evaluate` 使用 `userScripts`。
 
-<Figure
-  src="/media/diagrams/firefox-setup-steps.png"
-  alt="Firefox 扩展程序三步设置流程：从 AMO 或 about:debugging 安装、输入 omw token 配对，并使用 --browser firefox 指定会话。"
-  caption="三个步骤完成 Firefox 安装、配对与多浏览器路由，可单独使用或与 Chrome 并行。"
-  width={1280}
-  height={360}
-/>
+<Figure src="/media/diagrams/firefox-setup-steps.png" alt="Firefox 扩展程序三步设置流程：从 AMO 或 about:debugging 安装、输入 omw token 配对，并使用 --browser firefox 指定会话。" caption="三个步骤完成 Firefox 安装、配对与多浏览器路由，可单独使用或与 Chrome 并行。" width={1280} height={360} />
 
 ## 安装 [#install]
 
-<Card
-  title="从 Firefox 附加组件商店安装"
-  description="将已签章的扩展程序加到 Firefox。"
-  href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/"
-  external
-/>
+<Card title="从 Firefox 附加组件商店安装" description="将已签章的扩展程序加到 Firefox。" href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/" external />
 
 Firefox 打开初始设置页面后，请[与本机 daemon 配对](#pairing-and-permissions)。
 
 <Accordions>
 <Accordion title="开发或自行发布时手动安装" id="manual-installation">
-
 每个发布版本有两个 Firefox 文件。请都以 `SHA256SUMS` 核对。
 
 - `omw-<version>-firefox-mv3.tar.zst` 内含扩展程序目录。以 `zstd -dc archive.tar.zst | tar -xf - -C <directory>` 解开。
@@ -55,7 +41,6 @@ Firefox 正式版与 Beta 版只安装由 Mozilla 签章的扩展程序。已签
 AMO 会在签章前验证每次提交。签章最多可能需要 24 小时，而且每个版本都需要各自的签章。
 
 Firefox ESR、Developer Edition、Nightly 与未加品牌的构建版本，在 `about:config` 中 `xpinstall.signatures.required` 为 `false` 时，可安装未签章的 `.xpi`。
-
 </Accordion>
 </Accordions>
 

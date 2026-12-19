@@ -4,24 +4,13 @@
 >
 > omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
 
-{/* Generated from sessions.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 会话是 oh-my-webbridge 的工作单位。每个命令都会指定一个会话，daemon 再把命令送往该会话持有的标签页。会话打开的标签页会放进一个标签页分组，分组标题为会话名称，或 Agent 传入的标题。因此任务的页面会聚在一起，并与你自己使用的页面分开。
 
-<Demo
-  name="activity-read"
-  alt="会话示范在它打开的标签页中阅读文章：页面一节一节滚动，角落的标签显示会话名称。"
-/>
+<Demo name="activity-read" alt="会话示范在它打开的标签页中阅读文章：页面一节一节滚动，角落的标签显示会话名称。" />
 
 ## 每项任务一个会话 [#one-session-per-task]
 
-<Figure
-  src="/media/diagrams/sessions-lifecycle.png"
-  alt="比较任务自有标签页与借用用户标签页的生命周期、单一会话顺序运行与复原保留通道。"
-  caption="任务标签页会自动创建并于结束时清理；借用的用户标签页则只会解除接管，不会被关闭。"
-  width={1280}
-  height={440}
-/>
+<Figure src="/media/diagrams/sessions-lifecycle.png" alt="比较任务自有标签页与借用用户标签页的生命周期、单一会话顺序运行与复原保留通道。" caption="任务标签页会自动创建并于结束时清理；借用的用户标签页则只会解除接管，不会被关闭。" width={1280} height={440} />
 
 为每项任务取一个专属的会话名称，并在该任务的所有操作中沿用。同时运行的任务使用不同的名称。每个会话各自保有自己的标签页、标签页分组、目前标签页、预设与框架选择。浏览器会同时运行来自不同会话的命令。
 
@@ -34,7 +23,9 @@ omw call billing navigate '{"url":"https://example.com/pricing","group_title":"B
 
 ## 会话固定在同一个浏览器 [#a-session-stays-in-one-browser]
 
-会话的第一个命令决定它所在的浏览器：由 `browser` 指定的浏览器、唯一已连接的浏览器，或两个浏览器都已连接时的 Chrome。该会话之后的命令都送往同一处，即使另一个浏览器之后才连接也一样。`close_session` 会移除这个绑定。要求使用另一个浏览器的命令会以 `session_browser` 失败。
+第一次发送命令时，会话会绑定到所选的个人资料。用 `--profile ID` 选择[已配对的个人资料](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#profiles)，或用 `--browser firefox` 指定浏览器。两者都省略时，尚未绑定的会话优先使用已连接的 Chrome。所选浏览器有多个个人资料在线时，daemon 会返回 `ambiguous_profile`。
+
+更改别名或重新启动 daemon 后，会话仍会使用原个人资料。指定其他个人资料时会收到 `session_profile`，指定其他浏览器时会收到 `session_browser`，原个人资料脱机时则会收到 `browser_offline`。`close_session` 成功后会解除绑定。再次使用同一个名称会创建新的会话。
 
 ## 命令依抵达顺序运行 [#commands-run-in-arrival-order]
 
@@ -99,8 +90,8 @@ omw call research find_tab '{"url":"example.com","active":true}'
 `timeoutMs` 涵盖整个请求，包括在会话队列中等待的时间。请求在传输写入开始之前超时或取消时，会返回 `command_not_sent`。写入之后超时、取消或浏览器中断连接时，可能返回 `outcome_unknown`，消息会指出原因。此时动作可能已经送达页面：点击可能已经发生，表单可能已经发送。条件未成立的 `wait` 则会在期限前稍早以 `wait_timeout` 失败，它不会变更页面。
 
 <Callout type="warn" title="收到 outcome_unknown 后重试">
-  重新使用命令之前，请先观察页面。`snapshot`、`read_page`、标签页 URL、`get`
-  与网络记录会显示页面做了什么。只有在状态显示动作没有发生时，才再次发送命令；付款、发布或提交，绝不可自动重送。
+重新使用命令之前，请先观察页面。`snapshot`、`read_page`、标签页 URL、`get`
+与网络记录会显示页面做了什么。只有在状态显示动作没有发生时，才再次发送命令；付款、发布或提交，绝不可自动重送。
 </Callout>
 
 ## 登录状态来自你的个人资料 [#logins-come-from-your-profile]

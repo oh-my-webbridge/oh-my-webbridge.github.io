@@ -4,8 +4,6 @@
 >
 > omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
 
-{/* Generated from privacy.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 浏览器扩展程序与 omw daemon 都在你的电脑上运行。本项目不经营任何服务器，也不从两者接收任何数据。
 
 ## 扩展程序读取的数据 [#data-the-extension-reads]
@@ -32,10 +30,11 @@ daemon 启动 30 秒后与之后每六小时会向 `api.github.com` 查找公开
 - 扩展程序把 daemon token、设置与版本检查缓存保存在浏览器的扩展程序保存空间。会话状态保存在会话保存空间，浏览器重新启动时会清除。
 - daemon 把设置（包括 token）、会话绑定与上次更新检查的结果保存在设置目录：macOS 为 `~/Library/Application Support/oh-my-webbridge`，Linux 为 `~/.config/oh-my-webbridge`，Windows 为 `%AppData%\oh-my-webbridge`，或 `OMW_HOME` 指定的目录。屏幕截图与 PDF 写入命令指定的路径，未指定时写入该目录下的 `artifacts`。
 - `download` 动作保存的文件位于浏览器的下载文件夹。
+- [贡献者模式](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#contributor-mode)默认关闭。打开后，CLI 会在设置目录中保存动作统计与手动回报的问题次数。记录不含命令参数、页面内容、会话名称或错误消息原文。`omw contributor off` 停止记录，`omw contributor clear` 清除记录。
 
 ## 分析 [#analytics]
 
-扩展程序与 daemon 都不含分析、遥测、崩溃报告或广告。[页面预设](https://oh-my-webbridge.github.io/md/zh-cn/presets/content.md)使用的过滤清单随扩展程序一起提供。
+CLI 不会上传统计数据或提交 Issue。`omw report-issue` 会输出草稿，供你检阅。扩展程序与 daemon 都不会发送使用情况或崩溃报告。[页面预设](https://oh-my-webbridge.github.io/md/zh-cn/presets/content.md)使用的过滤清单随扩展程序一起提供。
 
 ## 问题 [#questions]
 

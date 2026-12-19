@@ -10,11 +10,14 @@ Every browser action goes through `POST /command` on the daemon at `http://127.0
 
 | Field       | Type   | Meaning                                                                                                                                           |
 | ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `session`   | string | Session name, 1 to 96 letters (including CJK), digits, `_`, `.` or `-`. Required.                                                                 |
+| `session`   | string | Session name, 1 to 96 letters (including CJK), digits, `_`, `.` or `-`. Required except for `capabilities`.                                       |
 | `action`    | string | Action name from the tables below. Required.                                                                                                      |
 | `args`      | object | Action arguments. Defaults to `{}`.                                                                                                               |
 | `timeoutMs` | number | Deadline in milliseconds, 1 to 120000, default 30000. It covers queueing and execution. Another value, including 0, fails with `invalid_request`. |
-| `browser`   | string | `chrome` or `firefox`. Omit to use the browser already bound to the session, or the only connected one, or Chrome.                                |
+| `browser`   | string | `chrome` or `firefox`. Ordinary calls default to the session binding, then Chrome if connected, then Firefox.                                     |
+| `profile`   | string | Paired profile ID or alias from [profiles](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#profiles).                                                                                   |
+
+To query [capabilities](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#capabilities), send `{"browser":"firefox","action":"capabilities","args":{"action":"wait"}}`. Use either `browser` or `profile` and omit `session`. Send this query separately from a batch.
 
 The body is one JSON object of at most 2 MiB with no unknown fields. A session name that repeats a binding is routed by the rules on [Sessions and tabs](https://oh-my-webbridge.github.io/md/en/sessions/content.md).
 
@@ -47,6 +50,195 @@ A failed call returns the id and a fault instead of a result, with an HTTP statu
 
 Page actions run in the session's current tab. Pass `tabId` (or `tab`) to address another tab the session holds without switching to it.
 
+## Search browser records [#search-browser-records]
+
+Enable each source in the selected profile's extension settings. `search` accepts `tabs`, `bookmarks`, `history`, `downloads` and, in Chrome, `reading_list`.
+
+```sh
+omw call reading search '{"query":"orchards","sources":["bookmarks","tabs","history"],"limit":10}'
+omw call reading bookmark_suggestions '{"days":7,"minDays":3}'
+```
+
+Set `host` to an exact hostname. For history, `start` and `end` are UTC timestamps ending in `Z`. The interval includes the start and excludes the end. It defaults to the last seven days and can span up to 90 days. Check `sources` when `partial` is true. For the next page, repeat the same query with `cursor` set to `nextCursor` within 60 seconds.
+
+Each result groups identical URLs. A shortened address hides the query and fragment. Use a match's `source` and its `id` as `searchRef` with `search_detail` to recheck the record. Bookmark suggestions require access to history and bookmarks. They count complete local days before today and skip saved URLs.
+
+## Review bookmark changes [#review-bookmark-changes]
+
+Grant bookmark access in the extension settings. Editing and two-way sync have separate switches. Replace the sample folder IDs and the `research` alias with values from your profiles.
+
+```sh
+omw call library bookmarks '{"cmd":"roots"}'
+omw call library bookmarks '{"cmd":"children","parentId":"42"}'
+omw call library bookmarks '{"cmd":"sync_preview","parentId":"42","peerProfile":"research","peerFolderId":"f3"}'
+```
+
+For one profile, pass `cmd: "preview"` and an `edits` array of up to 25 operations. A move uses the zero-based position after removing the item. An `update` takes a link ID and URL and can change its title in the same edit. Check the before and after values in the extension, approve the preview and send `cmd: "apply"` with its `previewId` within two minutes.
+
+For two profiles, choose one folder below a browser root in each. Sync covers direct HTTP(S) links, with up to 25 edits per side. Review and approve both lists, including an empty list. Send `cmd: "sync_apply"` with the `previewId` in the original session. If the reply is lost, use `sync_status` with the same ID. After a successful sync, pass the `pairId` to `sync_preview` to compare both folders with their last agreed state.
+
+Each preview shows the other profile’s alias and ID. If either alias changes before you apply the plan, request new previews and check both names again.
+
+For sync, each profile checks the selected folder’s path and up to 2,000 direct entries, including subfolders and skipped links. Moving the folder or changing those entries invalidates the review. Other folders can hold more bookmarks. A manual `preview` checks up to 2,000 entries across the entire tree. Each scan must fit in 2 MiB.
+
+Closing the original task or disconnecting either profile cancels a pending sync. Once both profiles reconnect, request two new previews.
+
+If a sync stops during a write, read `sync_status` in the original task. The daemon keeps the receipt for up to 24 hours while it runs. `confirmed` lists the IDs acknowledged by each profile. If `uncertain` is present, its two zero-based positions identify the profile and the edit to check. Inspect the affected folder before starting another sync.
+
+## Send a page to a task [#send-a-page-to-a-task]
+
+Use **Send to OMW** in the main page’s context menu or choose up to ten tabs in extension settings. Check the destination task and the content before sending. The preview omits URL parameters and fragments by default. The task receives a copy and the source tab stays under its current owner’s control.
+
+```sh
+omw call reading inbox '{"cmd":"list","limit":10}'
+omw call reading inbox '{"cmd":"get","id":"ITEM_ID"}'
+omw call reading inbox '{"cmd":"ack","id":"ITEM_ID"}'
+```
+
+Replace `ITEM_ID` with an ID from `list`. The response separates readable `items` from acknowledged `receipts`. Each list defaults to ten entries and accepts a `limit` of up to 50. Only `get` returns content. After reading, `ack` removes the content and keeps the receipt. Use `status` with the same ID to check it.
+
+Items expire after 30 minutes or when the task ends, whichever comes first. A profile holds up to 50 items including receipts, subject to a 256 KiB limit. If a selection does not fit, the entire selection stays in review. Deselect pages or revoke earlier items, then send again.
+
+## Save and reopen task tabs [#save-and-reopen-task-tabs]
+
+Enable workspaces in extension settings. Pass the IDs of tabs the task owns in the order to save. Approve the addresses in the extension between `preview` and `save`. Use the returned ID and revision to plan a restore in an empty task. Choose which pages to open and approve the plan before calling `restore`.
+
+```sh
+omw call research workspace '{"cmd":"preview","name":"Field notes","tabIds":[12,15,18]}'
+omw call research workspace '{"cmd":"save","previewId":"PREVIEW_ID"}'
+omw call monday workspace '{"cmd":"plan","id":"WORKSPACE_ID","revision":1}'
+omw call monday workspace '{"cmd":"restore","planId":"PLAN_ID"}'
+omw call monday workspace '{"cmd":"status","planId":"PLAN_ID"}'
+```
+
+Each profile holds up to 20 workspaces. A workspace stores up to 32 pages within 64 KiB. Each approved position opens a separate background tab. Check `status` after dispatch. The receipt lists tab IDs in `created` and records completed navigations in `opened`. The `ordinals` array maps each selected page to its original zero-based position. For example, `[2]` means only the third page was selected.
+
+After an interruption, check the existing task tabs and the last receipt. If the task still holds the confirmed tabs and the browser recorded every attempted tab ID, pass the last plan ID to `plan` with the same workspace and revision.
+
+```sh
+omw call monday workspace '{"cmd":"plan","id":"WORKSPACE_ID","revision":1,"planId":"PLAN_ID"}'
+```
+
+The review lists pages the browser has yet to try. Check any page marked `uncertain` separately. Confirm the existing tabs and approve the selection in Settings, then call `restore` with the new plan ID. OMW checks the task’s tab IDs and their order at preview, at restore and before each open. You can still look up the current receipt and up to 32 earlier receipts by plan ID.
+
+## Trace a download or mute task tabs [#trace-a-download-or-mute-task-tabs]
+
+Download records and task tab controls have separate switches in Settings. List up to 25 downloads and choose an ID by name, time and size. If download search is also enabled, find the entry in `matches` with `source: "downloads"`. Pass its `id` as `searchRef` and omit the inventory `id`.
+
+```sh
+omw call reading downloads '{"cmd":"list","limit":5}'
+omw call reading downloads '{"cmd":"source","id":"DOWNLOAD_ID","includeHistory":true}'
+omw call reading tabs '{"cmd":"inspect"}'
+omw call reading tabs '{"cmd":"preview","operation":"mute","tabIds":[14,18],"muted":true}'
+omw call reading tabs '{"cmd":"apply","previewId":"PREVIEW_ID"}'
+```
+
+`transfer` is the origin of the recorded URL. `finalOrigin` gives the origin after redirects when available. `referrer` is the origin of the recorded referring page. Missing origins are `null`. With history access, `includeHistory` adds up to three possible matches in the ten minutes before the download. A second visit after the download leaves the earlier visit eligible.
+
+To find background tabs last accessed before a cutoff, use `omw call reading tabs '{"cmd":"inspect","lastAccessedBefore":1767225600000}'`. The cutoff is a positive Unix timestamp in milliseconds. Each window’s selected tab stays out of the results. `unknownLastAccessed` counts background tabs omitted for missing or invalid times. Duplicate groups include only matching tabs.
+
+For audio, select task-owned tab IDs from `inspect`. Approve the preview in Settings before calling `apply`. Check each result for skipped tabs. To unmute, preview `muted: false` and approve the new list.
+
+Reconnecting clears pending audio approvals. If the connection drops during `apply`, use `inspect` to check which tabs changed. Request another preview with the same target state and approve the remaining tabs.
+
+## Extract records from the selected frame [#extract-records-from-the-selected-frame]
+
+Choose one type per request. A selector must match exactly one element in the current frame. Set `external: true` on links or images to keep only addresses outside the page’s origin. Relative links follow the document base URL. An empty `href` points at the base URL. An anchor with no `href` contributes no link.
+
+```sh
+omw call research extract '{"type":"links","selector":"article","external":true,"limit":20}'
+omw call research extract '{"cursor":"NEXT_CURSOR"}'
+omw call research extract '{"type":"tables","selector":"#results"}'
+omw call research extract '{"type":"citation","selector":"head"}'
+```
+
+Read `nextCursor` from the first page. Send it alone as `cursor` within one minute. Each page contains up to 64 KiB of JSON. The cursor reads a saved copy of the records, so edits to the page appear on the next fresh extraction. Changing frames, navigating or starting another extraction invalidates the cursor. If `complete` is false and `nextCursor` is null, check `warnings` and choose a smaller section.
+
+For `tables`, each row lists the `headers` and `spans` carried over from earlier rows. A span ends before the row numbered `until` and stays within the same row group, even across pages. A cell with `rowSpan: 0` covers the rest of its group.
+
+Other types include `outline`, `images`, `code_blocks`, `selection`, `metadata`, `feeds`, `structured_data` and `article`. A selection must lie inside the chosen root and outside editable fields.
+
+## Watch part of a page [#watch-part-of-a-page]
+
+Enable scheduled checks in Settings. Start from a task tab on the exact page to revisit. The target and readiness marker must each match one visible element. Review the URL, content and schedule in the extension before calling `add`. Each visit contacts the site using that profile’s current login.
+
+Choose a read-only target outside form controls. If the site adds an editor or form field inside the target, the watch pauses with `needs_review` and keeps the previous revision. An input of type `hidden` inside the target does not pause the watch.
+
+```sh
+omw call reading watch '{"cmd":"preview","url":"https://example.org/news","selector":"main","ready":"h1","intervalMinutes":60}'
+omw call reading watch '{"cmd":"add","previewId":"PREVIEW_ID"}'
+omw call reading watch '{"cmd":"events","id":"WATCH_ID"}'
+omw call reading watch '{"cmd":"diff","id":"WATCH_ID","fromRevision":1,"toRevision":2}'
+omw call reading watch '{"cmd":"ack","id":"WATCH_ID","revision":2}'
+omw call reading watch '{"cmd":"pause","id":"WATCH_ID"}'
+```
+
+The first successful scheduled visit sets revision 1. Only changes inside the target create events. Compare two retained revisions, then acknowledge the latest one you read. A watch keeps five versions by default and up to 20 pending events. A gap means an older event was evicted.
+
+Each profile holds up to ten watches. A schedule lasts seven days and requires at least 15 minutes between visits. Use `list` to check the reason for a pause. If `cleanupPending` is true, wait for the temporary tab to close before calling `resume`. A changed target or lost permission requires a fresh review. Use `remove` to delete the watch and its records.
+
+## Inspect a clipped or covered element [#inspect-a-clipped-or-covered-element]
+
+Select a frame, then use a CSS selector that matches one element in it. For comparisons, choose a visible `marker` that identifies the record, such as the heading of an order.
+
+```sh
+omw call layout diagnose '{"selector":"#buy","marker":"h1","checks":["layout","styles","accessibility"]}'
+```
+
+`viewportFraction` measures how much of the bounding rectangle is inside the frame viewport. `visibleFraction` also accounts for visibility and clipping by ancestors. Check `clippedBy` for the affected ancestors. Each point in `samples` reports the hit element’s tag. If `within` is false, the target and its descendants missed that point. Even a transparent overlay can receive the hit.
+
+`transformed` covers `transform`, `translate`, `rotate` and `scale` on the target or its ancestors. For a scaled HTML container, OMW adjusts the clipping edges in each direction before testing points. On rotated or skewed content, the fractions describe bounding rectangles and can overestimate the visible area.
+
+`compareDiagnostics` in the SDK checks the page URL, both selectors, the marker text and the locale. A hidden marker yields `marker_missing`. The response includes a digest of the marker identity and omits the text.
+
+## Repair a local file bookmark [#repair-a-local-file-bookmark]
+
+On macOS or Linux, enable bookmark access, editing and local file review in Settings. Pass a folder ID to `prepare`. Enter the original directory and the directory to search in Settings. Approve the directories before calling `inspect`.
+
+```sh
+omw call manuals local_bookmarks '{"cmd":"prepare","folderId":"FOLDER_ID"}'
+omw call manuals local_bookmarks '{"cmd":"inspect","inspectionId":"REVIEW_ID"}'
+omw call manuals local_bookmarks '{"cmd":"selection","inspectionId":"REVIEW_ID"}'
+omw call manuals local_bookmarks '{"cmd":"preview","inspectionId":"REVIEW_ID","bookmarkId":"BOOKMARK_ID","candidateId":"FILE_ID"}'
+omw call manuals local_bookmarks '{"cmd":"apply","inspectionId":"REVIEW_ID","bookmarkId":"BOOKMARK_ID","candidateId":"FILE_ID"}'
+```
+
+Check the folder path and ID in Settings. Use the `inspectionId` from `prepare` throughout the review. Choose a file, then call `selection` for the two IDs to use in `preview`. Review the new address and approve it before `apply`. Moving the bookmark folder requires a new review.
+
+The review expires after ten minutes. It covers up to 2,000 direct entries, including up to 100 file bookmarks. The folder path and entries must fit in 2 MiB. The search covers up to 5,000 directory entries and returns up to five candidates per missing file.
+
+A same-name match still needs review. `address_verified` means the browser saved the selected address and preserved the bookmark title, folder and position. The file stays closed. If the link points to a page in a PDF, its fragment stays with the new address.
+
+A profile has one active inspection. A successful `prepare` replaces its previous inspection. Changing access settings or browser permissions dismisses the review. Check the permissions and start with `prepare` again.
+
+## Compare bookmark folders [#compare-bookmark-folders]
+
+Enable bookmark access and comparison in both profiles. In each profile, choose a folder inside the bookmarks bar or another built-in folder. Replace `c4` and `f9` with the source and destination folder IDs. Run `compare`, then check the profile aliases, IDs and bookmark folder path in each extension. Approve both sides before requesting a page.
+
+```sh
+omw call --profile desk move migration '{"cmd":"compare","source":"desk","destination":"travel","categories":["bookmarks"],"folders":[{"from":"c4","to":"f9"}]}'
+omw call --profile desk move migration '{"cmd":"page","reportId":"REPORT_ID"}'
+omw call --profile desk move migration '{"cmd":"cancel","reportId":"REPORT_ID"}'
+```
+
+Each extension requests the full folder tree twice from its browser. It selects up to 64 levels and 5,000 entries from each tree for comparison. Each extension sends at most 8 MiB to the daemon. For `result_too_large`, choose a smaller folder.
+
+If `coverage` is `incomplete`, check `partial` and `unstable`. The totals are unknown. Duplicate folder names under the same parent can leave entire branches unresolved.
+
+Pages contain up to 50 rows and 64 KiB. Pass `next` as the next page’s `offset` until the field disappears. Pages reflect the first comparison. Start again to see later edits. The report expires after five minutes. Use `cancel` to discard it earlier.
+
+If a profile disconnects, start a new comparison when it reconnects. The temporary task stays out of the inbox recipient list. It ends when the destination reconnects.
+
+### Recognize an edited address [#recognize-an-edited-address]
+
+If the folders have already synced, pass the `pairId` from `sync_apply`. In each profile, allow the comparison to use the last sync and approve the folder. This permission applies only to that report.
+
+```sh
+omw call --profile desk move migration '{"cmd":"compare","source":"desk","destination":"travel","categories":["bookmarks"],"folders":[{"from":"c4","to":"f9"}],"pairId":"PAIR_ID"}'
+```
+
+A row with `via: "sync"` identifies both bookmarks by their saved IDs. If the address changed, `fields` includes `url`. The report omits both addresses. A changed or forgotten pairing requires a fresh comparison.
+
 ## Navigation and tabs [#navigation-and-tabs]
 
 | Action          | Arguments                                                         | Notes                                                                                                                                                                                                                                                             |
@@ -70,6 +262,8 @@ A session holds at most 32 tabs across task and borrowed ones.
 `read_page` accepts a UTF-16 `offset` and a `pageSize` from 2 to 192000 code units (default 192000). Continue with the returned `nextOffset` until `complete` is true and `nextOffset` is null. Returned boundaries preserve surrogate pairs. Each call reads the current document in the selected frame. Edits can shift offsets; after navigation or frame replacement, restart at zero for the new page. An offset inside a surrogate pair starts at the beginning of that pair.
 
 Pass `selector` to `snapshot` to read the subtree rooted at a matching element, including one named by an `@e` reference. `snapshot` collapses unnamed wrappers and omits repeated text unless `compact` is `false`. Set `interactive: true` to list controls, including ARIA options, switches and tree items.
+
+In Chrome, a `StaticText` reference can point to a text node. For a label inside an option, prefer the option's own reference. If the label shares a container with other elements, select the intended control explicitly.
 
 A bare `snapshot` stops at 24000 characters of tree text. Its JSON result then typically stays under the 30,000 characters that Claude Code shows inline by default. The result lists `truncated` before `tree`. When `truncated` is true, narrow the tree with `selector`, `maxDepth` or `interactive`, search it with `find`, or raise `maxChars` up to 192000.
 
@@ -115,6 +309,8 @@ A bare `snapshot` stops at 24000 characters of tree text. Its JSON result then t
 | `state`      | `visible` (default) or `hidden`, which inverts the condition.                                               |
 
 For an asynchronously rendered panel, `wait {"idle":true}` waits for a complete document and a quiet period in both observed network activity and DOM mutations. The default quiet period is 300 ms. Pass `idle` as a number from 50 to 5000 to choose another duration. You can combine `idle` with a visible selector, text, URL, expression or load condition. When the final content is known, wait for that content directly.
+
+In a background Chrome tab, the URL can change while the previous panel is still visible. Wait for a marker in the new panel, for example `wait {"selector":"main #settings"}`. In background tabs opened by the session, waits for text, a selector or an idle page temporarily emulate focus so animation frames can run. The page can observe this change even though the browser keeps the active tab selected. Borrowed tabs and waits that include `expression` keep their original visibility.
 
 ## Frames [#frames]
 

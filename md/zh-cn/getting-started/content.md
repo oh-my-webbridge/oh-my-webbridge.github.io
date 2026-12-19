@@ -4,17 +4,9 @@
 >
 > omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
 
-{/* Generated from getting-started.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 Chrome 与 Firefox 可以并行使用，且各自独立配对。
 
-<Figure
-  src="/media/diagrams/getting-started-steps.png"
-  alt="四步骤快速开始流程：安装 omw daemon、加载并配对扩展程序、打开任务会话、运行操作并清理标签页。"
-  caption="从安装本机 daemon 到运行第一个隔离会话的四步流程总览。"
-  width={1280}
-  height={360}
-/>
+<Figure src="/media/diagrams/getting-started-steps.png" alt="四步骤快速开始流程：安装 omw daemon、加载并配对扩展程序、打开任务会话、运行操作并清理标签页。" caption="从安装本机 daemon 到运行第一个隔离会话的四步流程总览。" width={1280} height={360} />
 
 ## 系统需求 [#requirements]
 
@@ -25,13 +17,12 @@ Chrome 与 Firefox 可以并行使用，且各自独立配对。
 - Chrome 156 或更新版本，或 Firefox 153 或更新版本。
 - macOS、Linux、Windows 10 22H2 以上版本或 Windows 11（见 [Windows](https://oh-my-webbridge.github.io/md/zh-cn/windows/content.md)），且与浏览器在同一台电脑上。
 - 安装脚本需要 `curl` 与 `tar`，或 Windows PowerShell 5.1 以上版本。解开 `.tar.zst` 发布版本封存盘需要 `zstd`。
-- 从源代码构建需要 Go 1.27.3、Node 24 与 pnpm 11。
+- 从源代码构建需要 Go 1.27.3、Node 24 与 pnpm 12。
 
 ## 安装 daemon [#install-the-daemon]
 
-<Tabs items={["安装脚本", "发布版本封存盘", "从源代码构建"]}>
+<Tabs items={["安装脚本","发布版本封存盘","从源代码构建"]}>
 <Tab value="安装脚本">
-
 在 macOS、Linux、WSL 与 Git Bash 中：
 
 ```sh
@@ -65,10 +56,9 @@ curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash -s -- --service
 ```
 
 两个脚本都以 `OMW_VERSION` 与 `OMW_INSTALL_DIR` 设置版本与目录。从 Git Bash 与 WSL 运行时，`install.sh` 会安装 Windows 版的 `omw.exe`，因为浏览器在 Windows 上运行；WSL 另外会把 `~/.local/bin/omw` 链接到它。[Windows](https://oh-my-webbridge.github.io/md/zh-cn/windows/content.md) 说明 shell、路径与登录项目。
-
 </Tab>
-<Tab value="发布版本封存盘">
 
+<Tab value="发布版本封存盘">
 从[发布版本页面](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)下载适用于你平台的封存盘，并以同一个发布版本中的 `SHA256SUMS` 文件核对：macOS 与 Linux 为 `omw-<version>-<os>-<arch>.tar.gz` 或 `.tar.zst`，Windows 为 `omw-<version>-windows-<arch>.zip`。接着解开封存盘：
 
 ```sh
@@ -76,10 +66,9 @@ tar -xzf omw-<version>-darwin-arm64.tar.gz -C "$HOME/.local"
 ```
 
 封存盘内含 `bin/omw`（Windows 为 `bin/omw.exe`）、`README.md` 与授权档。请把可执行文件放在 `PATH` 内；登录时启动的服务会记录该路径。
-
 </Tab>
-<Tab value="从源代码构建">
 
+<Tab value="从源代码构建">
 在仓库根目录运行构建：
 
 ```sh
@@ -89,54 +78,38 @@ go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
 ```
 
 `pnpm run build` 会把 Chrome 扩展程序写入 `dist/extension`，把 Firefox 扩展程序写入 `dist/extension-firefox`，并把 SDK 写入 `dist/sdk.mjs`。
-
 </Tab>
 </Tabs>
 
 ## 安装扩展程序 [#install-the-extension]
 
 <Cards>
-  <Card
-    title="Chrome 在线应用程序商店"
-    description="将 oh-my-webbridge 加到 Chrome。"
-    href="https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi"
-    external
-  />
-  <Card
-    title="Firefox 附加组件"
-    description="将 oh-my-webbridge 加到 Firefox。"
-    href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/"
-    external
-  />
+<Card title="Chrome 在线应用程序商店" description="将 oh-my-webbridge 加到 Chrome。" href="https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi" external />
+
+<Card title="Firefox 附加组件" description="将 oh-my-webbridge 加到 Firefox。" href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/" external />
 </Cards>
 
 从商店安装的扩展程序由浏览器更新。本机的 `omw` daemon 请另外从 [GitHub 发布版本](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)更新。
 
 <Accordions>
 <Accordion title="手动加载 Chrome 版本">
-
 <Steps>
 <Step>
-
 #### 准备扩展程序文件夹 [#准备扩展程序文件夹]
 
 用 `SHA256SUMS` 核对并解开 `omw-<version>-chrome-mv3.tar.zst`，或使用从源代码构建的 `dist/extension`。文件夹根目录包含 `manifest.json`。
-
 </Step>
-<Step>
 
+<Step>
 #### 在 Chrome 加载文件夹 [#在-chrome-加载文件夹]
 
 打开 `chrome://extensions`，打开**开发人员模式**，选择**加载未封装项目**，再选取扩展程序文件夹。
-
 </Step>
 </Steps>
-
 </Accordion>
+
 <Accordion title="手动加载 Firefox 版本">
-
 请依照[暂时加载或自行发布的安装步骤](https://oh-my-webbridge.github.io/md/zh-cn/firefox/content.md#manual-installation)操作。Firefox 结束时会移除暂时性附加组件。
-
 </Accordion>
 </Accordions>
 
@@ -149,19 +122,18 @@ go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
 ### 启动 daemon [#start-the-daemon]
 
 运行 `omw start`。它会在背景启动 daemon，并输出 `started`；若已有 daemon 在运行，则输出 `already running`。页面连上 daemon 后，这个步骤会自动完成；在此之前，页面显示“正在等待 127.0.0.1:17373 上的 daemon”。
-
 </Step>
+
 <Step>
 ### 配对这个浏览器 [#pair-this-browser]
 
 运行 `omw pair`。它会输出六位数的配对码，例如 `482 913`，有效时间为 5 分钟，可尝试 5 次。把配对码输入配对码字段。扩展程序会保存 daemon 的 token，并显示“这个浏览器已配对。”
-
 </Step>
+
 <Step>
 ### 和 Agent 试试看 [#try-it-with-an-agent]
 
 以 `omw install-skill ~/.agents/skills` 安装 Agent 技能，再请 Agent 运行浏览器任务，例如读取当前的标签页。
-
 </Step>
 </Steps>
 
@@ -231,7 +203,5 @@ firefox: not connected
 `omw status` 会输出相同的状态 JSON 与浏览器行，但不印配置文件路径。daemon 没有响应时，两者都以非零状态码结束。
 
 <Callout type="warn" title="token 就是浏览器的凭证">
-
 `omw connection` 会输出 daemon 端点与 token。任何持有 token 的人都能操控两个已配对的浏览器，因此请不要让它出现在日志文件或聊天中。若要不使用六位数配对码来配对，请到**设置**，再到**高级**，再到 **daemon token**，粘贴 64 个十六进制字符。
-
 </Callout>

@@ -12,10 +12,7 @@ A command from an agent or a script runs in your ordinary Chrome or Firefox prof
 
 One daemon serves Chrome and Firefox at the same time. Each browser is paired once, and its extension stores the token.
 
-<Demo
-  name="activity-form"
-  alt="An agent plays The Password Game in a borrowed tab: its pointer and a focus frame mark the password field, the password appears one character at a time, and the rules turn green one after another."
-/>
+<Demo name="activity-form" alt="An agent plays The Password Game in a borrowed tab: its pointer and a focus frame mark the password field, the password appears one character at a time, and the rules turn green one after another." />
 
 ## What an agent can do [#what-an-agent-can-do]
 

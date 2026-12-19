@@ -4,8 +4,6 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from index.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 Agent 或指令碼送出的指令，會在你日常使用的 Chrome 或 Firefox 設定檔中執行，因此頁面保有該設定檔的登入狀態、cookie 與擴充功能。daemon 與瀏覽器在同一台電腦上執行，只監聽 `127.0.0.1:17373`。
 
 1. Agent 或指令碼透過 `omw call` 或 SDK 送出指令。
@@ -14,10 +12,7 @@ Agent 或指令碼送出的指令，會在你日常使用的 Chrome 或 Firefox 
 
 一個 daemon 可同時服務 Chrome 與 Firefox。每個瀏覽器只需配對一次，token 由其擴充功能保存。
 
-<Demo
-  name="activity-form"
-  alt="Agent 在借用的分頁中玩 The Password Game：指標與焦點框標出密碼欄位，密碼逐字出現，規則一條接一條變成綠色。"
-/>
+<Demo name="activity-form" alt="Agent 在借用的分頁中玩 The Password Game：指標與焦點框標出密碼欄位，密碼逐字出現，規則一條接一條變成綠色。" />
 
 ## Agent 能做什麼 [#what-an-agent-can-do]
 

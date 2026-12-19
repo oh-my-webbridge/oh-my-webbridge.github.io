@@ -4,26 +4,33 @@
 >
 > omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
 
-`omw` is the Go daemon and its command line client. It listens on `127.0.0.1:17373` and has no option to bind another address or a network interface. `serve` and `start` run the daemon. `stop`, `status`, `doctor`, `pair` and `call` need one already running. `connection`, `skill`, `install-skill`, `service install`, `service uninstall`, `update`, `version` and `help` work without it.
+`omw` is the Go daemon and its command line client. It listens on `127.0.0.1:17373` and has no option to bind another address or a network interface. `serve` and `start` run the daemon. `stop`, `status`, `doctor`, `pair`, `profiles`, `capabilities` and `call` need one already running.
 
-| Command                 | Purpose                                                      |
-| ----------------------- | ------------------------------------------------------------ |
-| `omw serve`             | Run the daemon in the foreground.                            |
-| `omw start`             | Start a background daemon; safe to run when one is running.  |
-| `omw stop`              | Stop the daemon and leave tabs open.                         |
-| `omw status`            | Print the daemon status and one line per browser.            |
-| `omw doctor`            | Same as `status`, plus the configuration path.               |
-| `omw pair`              | Print a pairing code for a browser extension.                |
-| `omw connection`        | Print the token, key fingerprints and connection encryption. |
-| `omw call`              | Send one action to a session.                                |
-| `omw service install`   | Start the daemon at login and start it now.                  |
-| `omw service uninstall` | Remove the login entry and stop the daemon.                  |
-| `omw update`            | Install the latest release and restart the daemon.           |
-| `omw filters`           | Inspect or hot-reload cached adblock filter lists.           |
-| `omw install-skill`     | Write the bundled agent guide below a directory.             |
-| `omw skill`             | Print the bundled agent guide.                               |
-| `omw version`           | Print the daemon version.                                    |
-| `omw help`              | Print the command list.                                      |
+You can use `contributor`, `stats` and `report-issue` to manage local statistics while the daemon is stopped.
+
+| Command                 | Purpose                                                          |
+| ----------------------- | ---------------------------------------------------------------- |
+| `omw serve`             | Run the daemon in the foreground.                                |
+| `omw start`             | Start a background daemon; safe to run when one is running.      |
+| `omw stop`              | Stop the daemon and leave tabs open.                             |
+| `omw status`            | Print the daemon status and one line per browser.                |
+| `omw doctor`            | Same as `status`, plus the configuration path.                   |
+| `omw pair`              | Print a pairing code for a browser extension.                    |
+| `omw connection`        | Print the token, key fingerprints and connection encryption.     |
+| `omw call`              | Send one action to a session.                                    |
+| `omw profiles`          | List paired profiles, set an alias or confirm a session binding. |
+| `omw capabilities`      | Inspect actions and permissions before opening a session.        |
+| `omw contributor`       | Control local recording of CLI action statistics.                |
+| `omw stats`             | Show local action timings and failures.                          |
+| `omw report-issue`      | Count a symptom and print a draft issue.                         |
+| `omw service install`   | Start the daemon at login and start it now.                      |
+| `omw service uninstall` | Remove the login entry and stop the daemon.                      |
+| `omw update`            | Install the latest release and restart the daemon.               |
+| `omw filters`           | Inspect or hot-reload cached adblock filter lists.               |
+| `omw install-skill`     | Write the bundled agent guide below a directory.                 |
+| `omw skill`             | Print the bundled agent guide.                                   |
+| `omw version`           | Print the daemon version.                                        |
+| `omw help`              | Print the command list.                                          |
 
 Every command exits with status 0 on success. On failure it prints `omw: ` and the error to stderr, then exits with status 1. Every command except `serve` first prints an update reminder on stderr when one applies; see [update](#update).
 
@@ -143,10 +150,33 @@ The token is 32 random bytes in hex, the same value that `config.json` holds. It
 
 `channel` describes the encrypted extension connection. `daemon_key` is the fingerprint of the daemon key, and `extension_keys` lists the fingerprints of the keys that paired extensions enrolled, per browser. `connections` lists the connected browsers while the daemon runs: `omw.v2` is encrypted, and `omw.v1` is an extension release before encryption, which the daemon accepts with the token. Compare the fingerprints with the ones under **Settings**, **Connection** in the extension. See [Encrypted extension connection](https://oh-my-webbridge.github.io/md/en/architecture/content.md#encrypted-extension-connection) for the handshake.
 
+## profiles [#profiles]
+
+```sh
+omw profiles list
+omw profiles rename ID research
+omw profiles bind ID reading
+```
+
+`list` returns each pairing's `id`, `alias`, `browser` and `connected` state. Replace `ID` with the ID from that list. An alias starts with a lowercase letter and accepts lowercase letters, digits, hyphens and underscores, up to 48 characters. Renaming preserves existing sessions.
+
+Use `bind` only to resolve an older browser-only binding. The selected profile must be online and must have reported that session. Older daemons need a separate `OMW_HOME` after the daemon writes version 2 of `bindings.json`.
+
+## capabilities [#capabilities]
+
+```sh
+omw capabilities --browser firefox
+omw capabilities --profile research wait
+```
+
+Choose one browser or profile. Omit the action for a list of names and states. An action query also reports its scope, argument schema, batch support, permissions and any subcommands. In Firefox, check `argumentPermissions.expression` before using a script in `wait`. Selector waits work without that grant.
+
+`needs_permission` calls for a browser grant. `disabled` refers to the profile setting. `unsupported` means the worker cannot run that action. An older worker can return `unknown`. A query leaves tabs, settings and session bindings unchanged.
+
 ## call [#call]
 
 ```sh
-omw call [--browser chrome|firefox] [--timeout-ms N] SESSION ACTION [JSON|-]
+omw call [--browser chrome|firefox | --profile ID_OR_ALIAS] [--timeout-ms N] SESSION ACTION [JSON|-]
 ```
 
 Sends one action to the daemon and prints its JSON reply. The session name is 1 to 96 letters (including CJK), digits, `_`, `.` or `-`. `ACTION` is one of the actions in the [action reference](https://oh-my-webbridge.github.io/md/en/reference/actions/content.md).
@@ -158,7 +188,7 @@ omw call research navigate '{"url":"https://example.com/"}'
 echo '{"selector":"#submit"}' | omw call --browser firefox form click -
 ```
 
-`--browser` sends the action to the named browser. Without it the daemon routes by the session binding, then the only connected browser, then Chrome.
+`--profile` selects a pairing. `--browser` selects a browser. With neither flag, the daemon uses the session binding or prefers Chrome if connected. On `ambiguous_profile`, select a connected profile with `--profile`.
 
 `--timeout-ms` sets the command deadline, 1 to 120000 milliseconds, as `timeoutMs` does in the request body. Without it the deadline is 30 seconds.
 
@@ -169,6 +199,27 @@ omw call --timeout-ms 5000 research wait '{"selector":"#done"}'
 Flags come before the session name. Put `--` before a session name that starts with `-`.
 
 The client waits up to 125 seconds. The reply is printed as the daemon sends it. An HTTP status of 400 or above makes the command exit with status 1 after printing the reply.
+
+## Contributor mode [#contributor-mode]
+
+Contributor mode is off by default. Turn it on before investigating a recurring problem. The setting applies to `omw call` processes that share this configuration directory. Direct SDK and HTTP requests are outside this sample.
+
+```sh
+omw contributor status
+omw contributor on
+omw stats
+omw report-issue --command click --symptom hidden_trap
+omw contributor off
+omw contributor clear
+```
+
+`on` persists across restarts. `off` stops recording and keeps existing data. `clear` deletes the history without changing the setting. Set `OMW_TELEMETRY=0` to disable recording for a process even when the saved setting is on.
+
+`stats` summarizes the last 512 calls by CLI version, browser and action. `auto` means the browser was unresolved. `successRate` ranges from 0 to 1. Timings are the median and 95th percentile in milliseconds. A failed batch counts as one failure, even if earlier steps ran. `failedThenEvaluate` counts failures immediately followed by `evaluate` in the same browser and version. Concurrent sessions can interleave, so this count alone cannot establish a workaround.
+
+`report-issue` records one observation and prints a local draft. Choose an action name and one of `selector_stale`, `hidden_trap`, `timeout`, `cdp_detached`, `extension_disconnected`, `outcome_unknown`, `action_failed`, `truncated`, `silent_miss`, `evaluate_fallback` or `other`. Reports with the same version, action and symptom share a counter and do not affect success rates. Review the draft before sharing it. At 128 distinct counters, clear the history before adding a new combination.
+
+The configuration directory holds the `contributor.enabled` marker, `contributor.lock` and `contributor.json` (samples and counters). The CLI never uploads these files or stores command arguments, page content, session names or raw errors in them.
 
 ## service install and uninstall [#service-install-and-uninstall]
 

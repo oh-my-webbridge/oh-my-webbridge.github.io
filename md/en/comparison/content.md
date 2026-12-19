@@ -7,95 +7,63 @@
 This page compares oh-my-webbridge `0.6.0` with other tools that give an agent a browser. Benchmark numbers come from GitHub Actions runs on Chrome for Testing `158.0.8127.107` (Linux 4-vCPU, three rotated fresh-browser rounds, commit `45c0ef5`). Feature entries reflect each project's public documentation, releases, and source code; capabilities reached only by executing arbitrary code count as unsupported. To report a correction or a new release, open a [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues). To move an existing setup, see [Migrate to oh-my-webbridge](https://oh-my-webbridge.github.io/md/en/migration/content.md).
 
 <Cards>
-  <Card title="Default signed-in scope" href="#access-isolation-and-local-security">
-    Drives Chrome (`chrome.debugger`) and Firefox (WebExtension APIs) without launching a separate
-    debug browser, isolating agent tabs from personal tabs.
-  </Card>
-  <Card title="1.97 ms Eval · 1,055 req/s c16" href="#performance-and-ablation-benchmarks">
-    Leads Track A agent bridges on action latency and concurrent throughput at 18.3 MiB Peak PSS,
-    with zero chunked-HTTP or timer settle penalties.
-  </Card>
-  <Card title="100% 2k recall · 0% canary leak" href="#performance-and-ablation-benchmarks">
-    Compacts 2,000-row dense snapshots to 36,443 wire tokens at 100% row recall while filtering
-    hidden CSS/ARIA prompt-injection traps in `read_page` and `snapshot`.
-  </Card>
-  <Card title="When to pick another tool" href="#ecosystem-landscape-and-tool-chooser">
-    Choose MCP-native runners, Playwright/DevTools traces, isolated headless CI cookie jars,
-    Edge-specific setups, or model-bundled browsers where they fit better.
-  </Card>
+<Card title="Default signed-in scope" href="#access-isolation-and-local-security">
+Drives Chrome (`chrome.debugger`) and Firefox (WebExtension APIs) without launching a separate
+debug browser, isolating agent tabs from personal tabs.
+</Card>
+
+<Card title="1.97 ms Eval · 1,055 req/s c16" href="#performance-and-ablation-benchmarks">
+Leads Track A agent bridges on action latency and concurrent throughput at 18.3 MiB Peak PSS,
+with zero chunked-HTTP or timer settle penalties.
+</Card>
+
+<Card title="100% 2k recall · 0% canary leak" href="#performance-and-ablation-benchmarks">
+Compacts 2,000-row dense snapshots to 36,443 wire tokens at 100% row recall while filtering
+hidden CSS/ARIA prompt-injection traps in `read_page` and `snapshot`.
+</Card>
+
+<Card title="When to pick another tool" href="#ecosystem-landscape-and-tool-chooser">
+Choose MCP-native runners, Playwright/DevTools traces, isolated headless CI cookie jars,
+Edge-specific setups, or model-bundled browsers where they fit better.
+</Card>
 </Cards>
 
 ## Performance and ablation benchmarks [#performance-and-ablation-benchmarks]
 
 Comparators are partitioned by execution surface so CLI/HTTP/MCP agent bridges (Track A) never mix with raw CDP/WebDriver libraries (Track B) or cloud/login shims (Track C). Upstream action-settle waits (`playwright-mcp` 500 ms default `--timeout-settle`, `chrome-devtools-mcp` 100 ms navigation helper wait, and `kimi-webbridge`/`opencode-browse` 1,000 ms click settles) are preserved as shipped.
 
-<Figure
-  src="/media/diagrams/comparison-track-a-metrics.png"
-  alt="Four-panel Track A benchmark comparing oh-my-webbridge, open-browser-use, kimi-webbridge, agent-browser, opencode-browse, chrome-devtools-mcp, and playwright-mcp across action latency, concurrent scaling, daemon PSS/USS memory, and dense recall with hidden canary exposure."
-  caption="Track A Agent Bridge benchmarks on Chrome 158 (v0.6.0, 3 rotated rounds, N=120 pooled evals): latency, c1–c32 concurrency scaling, Linux smaps_rollup memory, and prompt-injection canary filtering."
-  width={1360}
-  height={840}
-/>
+<Figure src="/media/diagrams/comparison-track-a-metrics.png" alt="Four-panel Track A benchmark comparing oh-my-webbridge, open-browser-use, kimi-webbridge, agent-browser, opencode-browse, chrome-devtools-mcp, and playwright-mcp across action latency, concurrent scaling, daemon PSS/USS memory, and dense recall with hidden canary exposure." caption="Track A Agent Bridge benchmarks on Chrome 158 (v0.6.0, 3 rotated rounds, N=120 pooled evals): latency, c1–c32 concurrency scaling, Linux smaps_rollup memory, and prompt-injection canary filtering." width={1360} height={840} />
 
-<Figure
-  src="/media/benchmarks/03-layer-waterfall-summary.png"
-  alt="OMW bridge stack latency breakdown from Raw CDP to MV3 debugger to full bridge, alongside KPI improvements across eval latency, throughput, memory, snapshot tokens, and canary filtering."
-  caption="End-to-end eval stack decomposition (L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 channel) and verified v0.6.0 improvements across PRs #99–#104."
-  width={1360}
-  height={520}
-/>
+<Figure src="/media/benchmarks/03-layer-waterfall-summary.png" alt="OMW bridge stack latency breakdown from Raw CDP to MV3 debugger to full bridge, alongside KPI improvements across eval latency, throughput, memory, snapshot tokens, and canary filtering." caption="End-to-end eval stack decomposition (L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 channel) and verified v0.6.0 improvements across PRs #99–#104." width={1360} height={520} />
 
-<Tabs items={["Latency & Throughput Ablation", "Memory, Tokens & Security Ablation"]}>
-  <Tab value="Latency & Throughput Ablation">
-    <Figure
-      src="/media/benchmarks/01-latency-throughput.png"
-      alt="Leave-one-out ablation comparing eval latency, form fill and click latency, and c16/c32 concurrent throughput across full stack, per-PR ablations, and baseline."
-      caption="Leave-one-out latency and burst throughput isolation across 2 rotated rounds (14 Chromium 156 builds)."
-      width={1360}
-      height={640}
-    />
-  </Tab>
-  <Tab value="Memory, Tokens & Security Ablation">
-    <Figure
-      src="/media/benchmarks/02-memory-tokens-security.png"
-      alt="Leave-one-out ablation comparing daemon peak PSS, page V8 JS heap delta, dense 2,000-row snapshot wire tokens with recall, and hidden prompt-injection canary exposure."
-      caption="Leave-one-out daemon Peak PSS, V8 JS heap churn, 2,000-row dense snapshot compression, and hidden canary filtering."
-      width={1360}
-      height={600}
-    />
-  </Tab>
+<Tabs items={["Latency & Throughput Ablation","Memory, Tokens & Security Ablation"]}>
+<Tab value="Latency & Throughput Ablation">
+<Figure src="/media/benchmarks/01-latency-throughput.png" alt="Leave-one-out ablation comparing eval latency, form fill and click latency, and c16/c32 concurrent throughput across full stack, per-PR ablations, and baseline." caption="Leave-one-out latency and burst throughput isolation across 2 rotated rounds (14 Chromium 156 builds)." width={1360} height={640} />
+</Tab>
+
+<Tab value="Memory, Tokens & Security Ablation">
+<Figure src="/media/benchmarks/02-memory-tokens-security.png" alt="Leave-one-out ablation comparing daemon peak PSS, page V8 JS heap delta, dense 2,000-row snapshot wire tokens with recall, and hidden prompt-injection canary exposure." caption="Leave-one-out daemon Peak PSS, V8 JS heap churn, 2,000-row dense snapshot compression, and hidden canary filtering." width={1360} height={600} />
+</Tab>
 </Tabs>
 
 ## Ecosystem landscape and tool chooser [#ecosystem-landscape-and-tool-chooser]
 
 Tools in this space fall into three runtime models: **signed-in extension bridges** operating inside your daily browser, **dual-mode or headless CDP engines** geared toward isolated profiles or DevTools profiling, and **model-coupled or cloud runners** that bundle an LLM loop.
 
-<Figure
-  src="/media/diagrams/comparison-tool-chooser.png"
-  alt="12-tool ecosystem map across Signed-In Extension Bridges, Dual-Mode CDP Engines, and Model-Coupled Runners, paired with an 8-card task selection guide."
-  caption="Ecosystem map of 12 browser automation tools (grouped by runtime model) and scenario-based selection triggers."
-  width={1360}
-  height={860}
-/>
+<Figure src="/media/diagrams/comparison-tool-chooser.png" alt="12-tool ecosystem map across Signed-In Extension Bridges, Dual-Mode CDP Engines, and Model-Coupled Runners, paired with an 8-card task selection guide." caption="Ecosystem map of 12 browser automation tools (grouped by runtime model) and scenario-based selection triggers." width={1360} height={860} />
 
 <Callout type="info" title="Extension store updates and daemon lifecycle">
-  oh-my-webbridge distributes updates for the browser extension through both the Chrome Web Store
-  and Firefox Add-ons, while the `omw` Go daemon (`8.34 MiB` binary) installs and updates
-  independently via `install.sh`, `install.ps1`, or `omw update`. See [Getting
-  started](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#install-the-extension).
+oh-my-webbridge distributes updates for the browser extension through both the Chrome Web Store
+and Firefox Add-ons, while the `omw` Go daemon (`8.34 MiB` binary) installs and updates
+independently via `install.sh`, `install.ps1`, or `omw update`. See [Getting
+started](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#install-the-extension).
 </Callout>
 
 ## Core capabilities of the six closest tools [#core-capabilities-of-the-six-closest-tools]
 
 Capabilities below are verified directly against documentation, releases, and source trees across oh-my-webbridge and its five closest CLI/MCP peers.
 
-<Figure
-  src="/media/diagrams/comparison-capability-matrix.png"
-  alt="21-row grouped capability matrix comparing oh-my-webbridge, Kimi WebBridge, Browser MCP, Playwright MCP, Chrome DevTools MCP, and agent-browser across signed-in scope, platform support, interfaces, and browser actions."
-  caption="Grouped capability comparison across the six closest tools: signed-in safety, platform coverage, agent call surfaces, and browser primitives."
-  width={1360}
-  height={920}
-/>
+<Figure src="/media/diagrams/comparison-capability-matrix.png" alt="21-row grouped capability matrix comparing oh-my-webbridge, Kimi WebBridge, Browser MCP, Playwright MCP, Chrome DevTools MCP, and agent-browser across signed-in scope, platform support, interfaces, and browser actions." caption="Grouped capability comparison across the six closest tools: signed-in safety, platform coverage, agent call surfaces, and browser primitives." width={1360} height={920} />
 
 - **No supply-chain lock-in**: not tied to a specific browser vendor or AI harness tool; commands work from shell skills, `omw call`, Node SDK scripts, or any HTTP client with the local bearer token.
 - **Arbitrary code boundary**: capabilities marked unsupported above reflect native protocol primitives rather than workarounds achieved by evaluating raw JavaScript in the page.
@@ -104,13 +72,7 @@ Capabilities below are verified directly against documentation, releases, and so
 
 A tool reaches a signed-in browser in one of two ways: **extension APIs** drive selected tabs without special startup flags, whereas **remote debugging** exposes browser-wide targets. Since Chrome 144, enabling debugging on a running browser requires `chrome://inspect/#remote-debugging` confirmation, while `--remote-debugging-port` requires a non-default profile directory ([remote debugging changes](https://developer.chrome.com/blog/remote-debugging-port)).
 
-<Figure
-  src="/media/diagrams/comparison-access-isolation.png"
-  alt="Architecture and security boundary comparison dividing Extension-Scoped Bridges from Remote Debugging whole-browser tools, listing mechanism, scope, visibility marks, and localhost authentication."
-  caption="Signed-in access mechanisms, tab scoping, visible on-page marks, and localhost authentication boundaries across 11 tools."
-  width={1360}
-  height={820}
-/>
+<Figure src="/media/diagrams/comparison-access-isolation.png" alt="Architecture and security boundary comparison dividing Extension-Scoped Bridges from Remote Debugging whole-browser tools, listing mechanism, scope, visibility marks, and localhost authentication." caption="Signed-in access mechanisms, tab scoping, visible on-page marks, and localhost authentication boundaries across 11 tools." width={1360} height={820} />
 
 ## Sources [#sources]
 

@@ -4,8 +4,6 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from sdk.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 SDK 是單一模組 `sdk/index.ts`，由 `pnpm run build` 建置為 `dist/sdk.mjs`。它是供 Node.js 24 及更新版本使用的 ESM 模組。它從[組態目錄](https://oh-my-webbridge.github.io/md/zh-mo/reference/cli/content.md#configuration-directory)讀取 `config.json`，並把動作送到 `POST /command`。
 
 `connect` 回傳一個綁定到單一工作階段名稱的 task 物件。如同 `omw call`，擴充功能會依需求開啓該工作階段的分頁與分頁羣組。
@@ -29,7 +27,8 @@ const task = await connect("research", { browser: "firefox" });
 | 引數              | 型別                    | 意義                                                                                               |
 | ----------------- | ----------------------- | -------------------------------------------------------------------------------------------------- |
 | `session`         | `string`                | 工作階段名稱：由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。由 daemon 驗證。 |
-| `options.browser` | `"chrome" \| "firefox"` | 把每個指令送往這個瀏覽器。省略時，daemon 依序依據工作階段綁定、唯一已連線的瀏覽器、Chrome 來路由。 |
+| `options.browser` | `"chrome" \| "firefox"` | 指定瀏覽器。兩項選項都省略時，一般指令會使用現有綁定或預設瀏覽器。                                 |
+| `options.profile` | `string`                | 以 [profiles](https://oh-my-webbridge.github.io/md/zh-mo/reference/cli/content.md#profiles) 列出的 ID 或別名指定配對。設定檔和瀏覽器只能指定其中一項。       |
 
 在下列情況，`connect` 會被拒絕：
 
@@ -37,13 +36,20 @@ const task = await connect("research", { browser: "firefox" });
 - 檔案中的 `address` 不是 `127.0.0.1:17373`；訊息為 `unsupported daemon address`。
 - `browser` 是其他字串；訊息為 `unsupported browser: safari`。
 
-回傳的物件含有 `session`、`browser`（未指定瀏覽器時為 undefined），以及下列方法。
+回傳的物件含有 `session`、`browser`、`profile` 和下列方法。省略的選項為 `undefined`。呼叫 `capabilities` 前須先指定瀏覽器或設定檔。查詢時會省略工作階段名稱，因此可以在開啓第一個分頁前查詢。
+
+```js
+const reading = await connect("reading", { profile: "research" });
+const wait = await reading.capabilities("wait");
+console.log(wait.state, wait.argumentPermissions?.expression);
+```
 
 ## Task 方法 [#task-methods]
 
 | 方法                              | 送出                    | 解析為                                                                                 |
 | --------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
 | `call(action, args, options)`     | 帶有 `args` 的 `action` | 指令結果；除非傳入型別引數，否則沒有型別。                                             |
+| `capabilities(action?)`           | `capabilities`          | [動作清單或詳細資料](https://oh-my-webbridge.github.io/md/zh-mo/reference/cli/content.md#capabilities)。                                         |
 | `navigate(url, newTab = false)`   | `navigate`              | `{ success, tabId, url }`                                                              |
 | `preset(preset, options)`         | `preset`                | `{ config, tabs }`，含每個任務分頁的狀態。`options` 接受 `zen` 與 `environment`。      |
 | `snapshot(options)`               | `snapshot`              | `{ url, title, truncated, tree }`。`options` 接受 `snapshot` 的參數，例如 `maxChars`。 |

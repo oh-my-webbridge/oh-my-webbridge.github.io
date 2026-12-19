@@ -4,8 +4,6 @@
 >
 > omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
 
-{/* Generated from migration.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 oh-my-webbridge 的每个命令都指定一个会话、一个动作，以及一个参数 JSON 对象。本页的表格把其他工具的常用命令对应到这些动作。搬移任务之前，请先在[与其他工具比较](https://oh-my-webbridge.github.io/md/zh-cn/comparison/content.md)中确认 oh-my-webbridge 没有提供的功能。
 
 ## 开始之前 [#before-you-start]

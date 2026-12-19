@@ -12,10 +12,7 @@ Agent 或指令碼送出的指令，會在你日常使用的 Chrome 或 Firefox 
 
 一個 daemon 可同時服務 Chrome 與 Firefox。每個瀏覽器只需配對一次，token 由其擴充功能保存。
 
-<Demo
-  name="activity-form"
-  alt="Agent 在借用的分頁中玩 The Password Game：指標與焦點框標出密碼欄位，密碼逐字出現，規則一條接一條變成綠色。"
-/>
+<Demo name="activity-form" alt="Agent 在借用的分頁中玩 The Password Game：指標與焦點框標出密碼欄位，密碼逐字出現，規則一條接一條變成綠色。" />
 
 ## Agent 能做什麼 [#what-an-agent-can-do]
 

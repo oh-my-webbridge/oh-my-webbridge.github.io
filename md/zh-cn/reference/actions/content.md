@@ -4,19 +4,20 @@
 >
 > omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
 
-{/* Generated from actions.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 每个浏览器动作都经由 daemon 的 `POST /command`，地址为 `http://127.0.0.1:17373`。请求带有 `omw connection` 输出的 Bearer token。CLI 以 `omw call` 包装它，SDK 以 `call` 包装它（请见 [CLI](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md) 与 [SDK](https://oh-my-webbridge.github.io/md/zh-cn/reference/sdk/content.md)）。
 
 ## 请求 [#requests]
 
 | 字段        | 类型   | 意义                                                                                                            |
 | ----------- | ------ | --------------------------------------------------------------------------------------------------------------- |
-| `session`   | string | 会话名称，由 1 到 96 个字符组成，可用字母（包括 CJK）、数字、`_`、`.` 或 `-`。必填。                            |
+| `session`   | string | 会话名称，由 1 到 96 个字符组成，可用字母（包括 CJK）、数字、`_`、`.` 或 `-`。除了 `capabilities` 以外皆必填。  |
 | `action`    | string | 下列表格中的动作名称。必填。                                                                                    |
 | `args`      | object | 动作参数。默认为 `{}`。                                                                                         |
 | `timeoutMs` | number | 期限，单位为毫秒，范围 1 到 120000，默认 30000。它涵盖排队与运行。其他值（包括 0）会以 `invalid_request` 失败。 |
-| `browser`   | string | `chrome` 或 `firefox`。省略时，依序使用已绑定到该会话的浏览器、唯一已连接的浏览器，或 Chrome。                  |
+| `browser`   | string | `chrome` 或 `firefox`。一般命令优先使用原有绑定。尚未绑定时优先使用已连接的 Chrome，其次是 Firefox。            |
+| `profile`   | string | [profiles](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#profiles) 列出的个人资料 ID 或别名。                                                       |
+
+查找[动作与权限](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#capabilities)时可发送 `{"browser":"firefox","action":"capabilities","args":{"action":"wait"}}`。请指定 `browser` 或 `profile`，省略 `session`。这项查找须单独发送。
 
 本文是一个 JSON 对象，上限 2 MiB，不可含有未知字段。名称与既有绑定重复的会话，依 [会话与标签页](https://oh-my-webbridge.github.io/md/zh-cn/sessions/content.md) 的规则路由。
 
@@ -49,6 +50,195 @@
 
 页面动作在会话目前的标签页中运行。传入 `tabId`（或 `tab`），即可操作该会话持有的另一个标签页，而不必切换过去。
 
+## 搜索浏览器记录 [#search-browser-records]
+
+在所选个人资料的扩展程序设置中，逐一打开要查找的来源。`search` 支持 `tabs`、`bookmarks`、`history` 与 `downloads`，Chrome 另支持 `reading_list`。
+
+```sh
+omw call reading search '{"query":"orchards","sources":["bookmarks","tabs","history"],"limit":10}'
+omw call reading bookmark_suggestions '{"days":7,"minDays":3}'
+```
+
+用 `host` 指定完整主机名称。历史记录默认涵盖最近 7 天，最多 90 天。`start` 和 `end` 须为以 `Z` 结尾的 UTC 时间。只计入从 `start` 起至 `end` 之前的造访。若 `partial` 为真，可从 `sources` 查看各来源的状态。要读取下一页，请在 60 秒内将 `cursor` 设为 `nextCursor` 的值，保留其他参数再发送。
+
+相同网址会合并为一笔结果。缩短的网址会省略 `?` 或 `#` 起的内容。调用 `search_detail` 时，传入该笔记录的 `source`，并将 `id` 填入 `searchRef`，即可重新核对记录。书签建议需要历史记录与书签的访问权。计算造访天数时以当地日期为准，略过今天和已收藏的网址。
+
+## 检阅书签变更 [#review-bookmark-changes]
+
+先在扩展程序设置中打开书签访问权。编辑与双向同步各有独立的开关。请将示例中的文件夹 ID 和个人资料别名 `research` 换成实际的值。
+
+```sh
+omw call library bookmarks '{"cmd":"roots"}'
+omw call library bookmarks '{"cmd":"children","parentId":"42"}'
+omw call library bookmarks '{"cmd":"sync_preview","parentId":"42","peerProfile":"research","peerFolderId":"f3"}'
+```
+
+在单一个人资料中编辑书签时，请传入 `cmd: "preview"` 和 `edits` 数组，每次最多 25 项。移动书签时，先从原位置移出该书签，再从 0 开始计算新位置。`update` 需要书签 ID 和网址，也可一并更改标题。在扩展程序中核对变更前后的内容并确认，两分钟内传入 `cmd: "apply"` 和这次的 `previewId`。
+
+双向同步时，请在两端的书签根目录下各选一个文件夹。同步只处理直接存放在所选文件夹内的 HTTP(S) 链接，每端最多变更 25 项。请分别确认两份清单，即使其中一份是空的也要确认。接着在原会话传入 `cmd: "sync_apply"` 和 `previewId`。若未收到回复，可用相同的 ID 调用 `sync_status`。同步成功后，将 `pairId` 传给 `sync_preview`，即可比对两端自上次同步以来的变更。
+
+每份预览都会显示另一端的个人资料别名和 ID。若在同步前变更任一别名，请重新预览并核对两端的名称。
+
+同步时，OMW 会核对两端所选文件夹的路径，以及直接存放在其中的项目。每端最多 2,000 项，包含子文件夹和略过的链接。移动所选文件夹或变更其中的项目后，请重新预览。其他文件夹内的书签不计入上限。单独调用 `preview` 编辑书签时，OMW 会检查整棵书签树，最多 2,000 项。每次检查的数据量上限为 2 MiB。
+
+关闭原任务或任一端中断连接时，本机服务会取消尚未开始的同步。两端都连接后，请重新预览并分别确认。
+
+若写入中断，请在原任务中调用 `sync_status`。本机服务在运行期间最多保留 24 小时的同步结果。`confirmed` 列出两端各自确认的书签 ID。`uncertain` 的两个数字分别表示要检查哪一端的哪一项变更，都从 0 开始计算。若有这个字段，请先核对该端的文件夹，再重新同步。
+
+## 将网页发送给任务 [#send-a-page-to-a-task]
+
+在主页面的右键菜单选择 **发送到 OMW**，或从扩展程序设置选取最多 10 个标签页。发送前请核对任务名称与预览内容。默认会省略网址参数和片段。任务会收到一份副本，原标签页的控制权维持不变。
+
+```sh
+omw call reading inbox '{"cmd":"list","limit":10}'
+omw call reading inbox '{"cmd":"get","id":"ITEM_ID"}'
+omw call reading inbox '{"cmd":"ack","id":"ITEM_ID"}'
+```
+
+将 `ITEM_ID` 换成 `list` 返回的 ID。可读取的项目列在 `items`，已确认的回执列在 `receipts`。两份清单默认各列出 10 笔，`limit` 最多可设为 50。使用 `get` 读取内容，调用 `ack` 移除内容并保留回执。之后可用相同的 ID 调用 `status` 查看回执。
+
+项目会在 30 分钟后或任务结束时到期，以较早者为准。每个个人资料连同回执最多保留 50 笔，合计上限为 256 KiB。若剩余空间不足，整批项目会留在预览中。请减少选取的标签页或撤销先前的项目，再次发送。
+
+## 保存并重新打开任务标签页 [#save-and-reopen-task-tabs]
+
+在扩展程序设置中打开工作区功能，将任务标签页的 ID 填入 `tabIds`。还原时会依清单顺序打开标签页。调用 `preview` 后，先在扩展程序中确认网址，再调用 `save`。使用返回的 ID 与版本号，在空白任务中调用 `plan`。勾选要打开的页面并确认后，再调用 `restore`。
+
+```sh
+omw call research workspace '{"cmd":"preview","name":"Field notes","tabIds":[12,15,18]}'
+omw call research workspace '{"cmd":"save","previewId":"PREVIEW_ID"}'
+omw call monday workspace '{"cmd":"plan","id":"WORKSPACE_ID","revision":1}'
+omw call monday workspace '{"cmd":"restore","planId":"PLAN_ID"}'
+omw call monday workspace '{"cmd":"status","planId":"PLAN_ID"}'
+```
+
+同一份个人资料最多可保存 20 个工作区。每个工作区最多包含 32 个页面，合计上限为 64 KiB。浏览器会为每个勾选的页面打开新标签页，并保留目前显示的标签页。调用 `status` 查看进度。`created` 列出已创建的标签页 ID，`opened` 列出已完成导航的标签页 ID。`ordinals` 会保留每个页面在原清单中的位置，从 0 开始计算。例如，`[2]` 表示只选取第三页。
+
+若打开网页时断线，请先核对原任务的标签页和上次的回执。若已确认打开的标签页都还在，且浏览器已记下每次尝试创建的标签页 ID，请用相同的工作区 ID 和版本调用 `plan`，并传入前一次的计划 ID。
+
+```sh
+omw call monday workspace '{"cmd":"plan","id":"WORKSPACE_ID","revision":1,"planId":"PLAN_ID"}'
+```
+
+这次预览只列出尚未尝试打开的网页。请另行检查标记为 `uncertain` 的网页。在设置中确认现有标签页并核准所选网页后，请用新的计划 ID 调用 `restore`。OMW 会在预览时、开始还原时以及每次打开网页前，核对任务的标签页 ID 和顺序。您可以用计划 ID 查找本次回执和先前最多 32 份回执。
+
+## 查找下载来源或将任务标签页静音 [#trace-a-download-or-mute-task-tabs]
+
+在设置中分别打开下载记录与任务标签页控制。一次最多列出 25 笔下载记录。依文件名、时间与大小选择 ID。若也已打开下载搜索，请在搜索结果的 `matches` 中找出 `source` 为 `downloads` 的项目。将该项目的 `id` 填入 `searchRef`，省略下载清单的 `id`。
+
+```sh
+omw call reading downloads '{"cmd":"list","limit":5}'
+omw call reading downloads '{"cmd":"source","id":"DOWNLOAD_ID","includeHistory":true}'
+omw call reading tabs '{"cmd":"inspect"}'
+omw call reading tabs '{"cmd":"preview","operation":"mute","tabIds":[14,18],"muted":true}'
+omw call reading tabs '{"cmd":"apply","previewId":"PREVIEW_ID"}'
+```
+
+`transfer` 显示下载记录中的来源，`finalOrigin` 显示重新导向后的来源，`referrer` 显示引荐页的来源。各栏只列出通信协议、主机与连接端口。浏览器未提供的字段会返回 `null`。取得浏览记录权限后，将 `includeHistory` 设为 `true` 可查找下载前十分钟内可能相关的页面，最多列出三笔。下载后再次造访同一页面，仍可查到先前的造访记录。
+
+要找出上次造访时间早于指定时间的背景标签页，请运行 `omw call reading tabs '{"cmd":"inspect","lastAccessedBefore":1767225600000}'`。请填入大于零的 Unix 时间戳记，单位为毫秒。结果会略过各窗口目前选取的标签页。`unknownLastAccessed` 会列出因时间缺漏或无效而略过的背景标签页数量。重复网址只计入符合条件的标签页。
+
+要将标签页静音，请从 `inspect` 的结果选取任务标签页 ID。在设置中确认预览后，调用 `apply` 并逐一检查结果。若要解除静音，请使用 `muted: false` 重新预览并确认。
+
+重新连接后，先前的静音授权会失效。若在运行 `apply` 时断线，请用 `inspect` 查看哪些标签页的静音状态已变更。以相同的目标状态重新预览，再确认其余标签页。
+
+## 从选取的框架提取记录 [#extract-records-from-the-selected-frame]
+
+每次选择一种记录。指定选择器时，必须在目前框架内恰好选到一个元素。提取链接或图片时，可用 `external: true` 只保留与页面不同来源的网址。浏览器会依文档的基准网址解析相对链接。`href` 为空字符串时会指向基准网址，缺少 `href` 的元素则会略过。
+
+```sh
+omw call research extract '{"type":"links","selector":"article","external":true,"limit":20}'
+omw call research extract '{"cursor":"NEXT_CURSOR"}'
+omw call research extract '{"type":"tables","selector":"#results"}'
+omw call research extract '{"type":"citation","selector":"head"}'
+```
+
+将第一页的 `nextCursor` 填入 `cursor`，在一分钟内单独发送这个参数。每页的 JSON 上限为 64 KiB。读取后续页面时会沿用第一次提取的记录。若要查看网页上的新内容，请重新提取。切换框架、前往其他页面或重新提取后，原来的 `cursor` 会失效。若 `complete` 为 `false` 且 `nextCursor` 为 `null`，请查看 `warnings` 并缩小范围。
+
+提取 `tables` 时，每笔记录对应一个 `<tr>`。`headers` 保留先前的表头，`spans` 列出从前面的 `<tr>` 延伸至此的 `<th>` 和 `<td>`。换页时也会保留这些数据。当 `row` 达到 `until` 或进入另一个 `thead`、`tbody` 或 `tfoot` 时，该项目便会从 `spans` 中移除。`rowSpan: 0` 表示延伸至目前区段的末尾。
+
+其他类型包括 `outline`、`images`、`code_blocks`、`selection`、`metadata`、`feeds`、`structured_data` 与 `article`。选取的文字必须完全位于指定元素内，且不能包含可编辑字段。
+
+## 追踪网页中指定区域的变化 [#watch-part-of-a-page]
+
+在设置中勾选“允许定期检查网页”，再用任务标签页打开要追踪的网址。`selector` 指定要读取的区域，`ready` 指定用来判断页面是否就绪的标记。两个选择器各自只能选到一个可见元素。在扩展程序中确认网址、内容和检查间隔后，再调用 `add`。每次检查都会沿用这份个人资料目前的登录状态。
+
+请选取无法编辑且不含表单字段的区域。若网站在该区域内加入编辑器或表单字段，检查会暂停并返回 `needs_review`，保留上次的版本。区域内的 `<input type="hidden">` 不会触发暂停。
+
+```sh
+omw call reading watch '{"cmd":"preview","url":"https://example.org/news","selector":"main","ready":"h1","intervalMinutes":60}'
+omw call reading watch '{"cmd":"add","previewId":"PREVIEW_ID"}'
+omw call reading watch '{"cmd":"events","id":"WATCH_ID"}'
+omw call reading watch '{"cmd":"diff","id":"WATCH_ID","fromRevision":1,"toRevision":2}'
+omw call reading watch '{"cmd":"ack","id":"WATCH_ID","revision":2}'
+omw call reading watch '{"cmd":"pause","id":"WATCH_ID"}'
+```
+
+第一次成功的定期检查会创建第 1 版。只有目标区域的内容变更时才会产生事件。用 `diff` 比对两个版本，再用 `ack` 标记读到哪一版。每个追踪项目默认保留五个版本，最多保留 20 笔待确认的事件。若 `gap` 为 `true`，表示事件数量超出上限，部分较早的事件已被移除。
+
+每份个人资料最多可保存十个追踪项目。每个项目有效七天，检查间隔至少 15 分钟。调用 `list` 可查看暂停原因。若 `cleanupPending` 为 `true`，请等暂时打开的标签页关闭后再调用 `resume`。变更目标或失去权限后需要重新确认。调用 `remove` 可删除追踪项目与记录。
+
+## 检查元素是否被裁切或遮住 [#inspect-a-clipped-or-covered-element]
+
+选取框架后，用 CSS 选择器指定其中一个元素。若要比对两次结果，请用 `marker` 指定能辨识该笔记录的可见元素，例如订单标题。
+
+```sh
+omw call layout diagnose '{"selector":"#buy","marker":"h1","checks":["layout","styles","accessibility"]}'
+```
+
+`viewportFraction` 表示元素的外框有多少位于框架的可见范围内。`visibleFraction` 另计入元素的可见状态与上层元素的裁切范围。`clippedBy` 列出造成裁切的上层元素。`samples` 会列出各采样点命中的元素标签。若 `within` 为 `false`，该点就没有命中目标或其子元素。透明的遮罩也可能接收到点击。
+
+目标或上层元素使用 `transform`、`translate`、`rotate` 或 `scale` 时，`transformed` 会是 `true`。若 HTML 容器经过缩放，OMW 会先依照水平与垂直方向的缩放比例调整裁切边界，再检查各采样点。若内容经过旋转或倾斜，以矩形外框计算的比例可能高于实际可见比例。
+
+SDK 的 `compareDiagnostics` 会核对页面网址、两个选择器、标记文字与语系。若标记被隐藏，会返回 `marker_missing`。响应只包含识别数据的哈希值，省略标记文字。
+
+## 修复本机文件书签 [#repair-a-local-file-bookmark]
+
+在 macOS 或 Linux 上，请在设置中打开书签访问、编辑与本机文件检查功能。将书签文件夹 ID 传给 `prepare`。在设置中填入原始目录和要搜索的目录，确认后再调用 `inspect`。
+
+```sh
+omw call manuals local_bookmarks '{"cmd":"prepare","folderId":"FOLDER_ID"}'
+omw call manuals local_bookmarks '{"cmd":"inspect","inspectionId":"REVIEW_ID"}'
+omw call manuals local_bookmarks '{"cmd":"selection","inspectionId":"REVIEW_ID"}'
+omw call manuals local_bookmarks '{"cmd":"preview","inspectionId":"REVIEW_ID","bookmarkId":"BOOKMARK_ID","candidateId":"FILE_ID"}'
+omw call manuals local_bookmarks '{"cmd":"apply","inspectionId":"REVIEW_ID","bookmarkId":"BOOKMARK_ID","candidateId":"FILE_ID"}'
+```
+
+在设置中核对书签文件夹的路径和 ID。同一次检查请沿用 `prepare` 返回的 `inspectionId`。选择文件后，调用 `selection`，将取得的两个 ID 传给 `preview`。核对新网址并确认后，调用 `apply`。若移动了书签文件夹，请重新检查。
+
+本次授权有效十分钟。只检查所选文件夹第一层的书签和子文件夹，合计最多 2,000 项，其中连到本机文件的书签最多 100 个。文件夹路径和这些项目的数据合计不得超过 2 MiB。搜索时最多检查 5,000 个目录项目，每个失效书签最多列出五个候选文件。
+
+文件名相同时仍需核对版本。`address_verified` 表示浏览器已保存新网址，并保留书签标题、文件夹与位置。检查期间不会打开文件。若原链接指定了 PDF 页码，新网址会保留该片段。
+
+每份个人资料一次只能检查一个文件夹。`prepare` 成功后，前一次检查就会失效。变更访问设置或浏览器权限时，扩展程序会取消这次检查。请核对权限，重新调用 `prepare`。
+
+## 比对两份个人资料的书签文件夹 [#compare-bookmark-folders]
+
+在两份个人资料中打开书签读取和比对权限。请在每个浏览器的内置书签文件夹下选择要比对的子文件夹。将 `c4` 和 `f9` 换成来源和目的地文件夹的 ID。运行 `compare` 后，在两端的扩展程序中核对个人资料别名、ID 和书签文件夹路径。两端都同意后，即可读取报告。
+
+```sh
+omw call --profile desk move migration '{"cmd":"compare","source":"desk","destination":"travel","categories":["bookmarks"],"folders":[{"from":"c4","to":"f9"}]}'
+omw call --profile desk move migration '{"cmd":"page","reportId":"REPORT_ID"}'
+omw call --profile desk move migration '{"cmd":"cancel","reportId":"REPORT_ID"}'
+```
+
+两端的扩展程序各向浏览器取得两次完整的文件夹树。每次最多取出 64 层、5,000 笔书签和文件夹来比对。每端送到本机 OMW 的数据上限为 8 MiB。收到 `result_too_large` 时，请改选较小的文件夹。
+
+若 `coverage` 是 `incomplete`，请查看 `partial` 和 `unstable`。此时无法得知各类差异的总数。同一层有多个同名文件夹时，其中的书签也可能无法配对。
+
+每页最多 50 笔、64 KiB。将 `next` 的值填入下一次请求的 `offset`，直到响应中没有 `next`。各页都采用首次比对的结果。要查看后来的编辑，请重新比对。报告会在五分钟后到期，也可以调用 `cancel` 提早删除。
+
+若任一端中断连接，请在重新连接后再次比对。目标端重新连接时，会结束比对用的临时任务。发送网页时，收件人清单会略过这类临时任务。
+
+### 找出网址已变更的书签 [#recognize-an-edited-address]
+
+若两个文件夹已同步过，请传入 `sync_apply` 返回的 `pairId`。在两端分别勾选“允许使用上次同步的记录，找出网址已变更的书签”，再确认文件夹。这次授权只适用于这份报告。
+
+```sh
+omw call --profile desk move migration '{"cmd":"compare","source":"desk","destination":"travel","categories":["bookmarks"],"folders":[{"from":"c4","to":"f9"}],"pairId":"PAIR_ID"}'
+```
+
+结果中的 `via: "sync"` 表示比对时使用了上次同步的两个书签 ID。网址变更时，`fields` 会包含 `url`。报告会省略两个网址。更改或删除配对记录后，请重新比对。
+
 ## 导航与标签页 [#navigation-and-tabs]
 
 | 动作            | 参数                                                          | 备注                                                                                                                                                                                                        |
@@ -72,6 +262,8 @@
 `read_page` 接受 UTF-16 的 `offset` 与 `pageSize`（2 至 192000，默认 192000）。用返回的 `nextOffset` 继续读取，直到 `complete` 为 true、`nextOffset` 为 null。返回的分段不会拆开代理字符对。每次调用都读取所选帧的目前文档；编辑可能改变偏移量。导航或更换帧后，从零开始读取新页面。若起始偏移落在代理字符对中间，会从该字符对的开头读取。
 
 传入 `selector` 可读取符合元素的无障碍子树，也可用 `@e` 引用指定元素。除非 `compact` 为 `false`，`snapshot` 会略过未命名的容器与重复文字。`interactive: true` 会列出控制项，包括 ARIA 选项、开关与树状清单项目。
+
+在 Chrome 中，`StaticText` 引用可能指向文字节点。若文字位于选项内，请优先使用选项本身的引用。若文字与其他元素共用同一个容器，请直接指定要操作的控制项。
 
 不带参数的 `snapshot` 在树状文字达 24000 个字符时停止。此时 JSON 结果通常不超过 Claude Code 默认直接显示的 30,000 个字符。结果中的 `truncated` 位于 `tree` 之前。`truncated` 为 true 时，可用 `selector`、`maxDepth` 或 `interactive` 缩小范围，用 `find` 搜索，或把 `maxChars` 提高到 192000。
 
@@ -117,6 +309,8 @@
 | `state`      | `visible`（默认）或 `hidden`，后者会反转条件。                                            |
 
 对于异步加载的面板，`wait {"idle":true}` 会等到文档加载完成，且一段时间内未观察到网络活动与 DOM 变动。默认等待 300 ms，也可将 `idle` 设为 50 到 5000 之间的毫秒数。可同时指定可见元素、文字、URL、表达式或加载条件。若已知最终要读取的内容，可直接等待该内容出现。
+
+Chrome 背景标签页的网址变更后，旧面板可能仍在画面上。请等待新面板特有的元素，例如 `wait {"selector":"main #settings"}`。若背景标签页由会话打开，桥接器会在等待文字、元素或页面闲置时暂时模拟焦点，让动画影格得以运行。网页能察觉这项变化，浏览器仍会保留目前选取的标签页。借用标签页或等待条件含有 `expression` 时，网页维持原本的可见状态。
 
 ## 框架 [#frames]
 

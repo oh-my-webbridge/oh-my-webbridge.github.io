@@ -6,28 +6,16 @@
 
 The Firefox build is an MV3 extension for Firefox 153 and later. It pairs with the same daemon and exposes the same actions as the Chrome extension, with the differences listed under [Actions](#actions). Where the Chrome extension uses CDP, the Firefox extension uses WebExtension APIs: page actions run in a content script, presets, network capture and extra request headers use blocking `webRequest` listeners, screenshots use `tabs.captureTab`, and `evaluate` uses `userScripts`.
 
-<Figure
-  src="/media/diagrams/firefox-setup-steps.png"
-  alt="Three-step Firefox extension setup: install from AMO or about:debugging, pair with the omw daemon token, and route sessions with --browser firefox."
-  caption="Install, pair, and route sessions to Firefox standalone or alongside Chrome."
-  width={1280}
-  height={360}
-/>
+<Figure src="/media/diagrams/firefox-setup-steps.png" alt="Three-step Firefox extension setup: install from AMO or about:debugging, pair with the omw daemon token, and route sessions with --browser firefox." caption="Install, pair, and route sessions to Firefox standalone or alongside Chrome." width={1280} height={360} />
 
 ## Install [#install]
 
-<Card
-  title="Install from Firefox Add-ons"
-  description="Add the signed extension to Firefox."
-  href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/"
-  external
-/>
+<Card title="Install from Firefox Add-ons" description="Add the signed extension to Firefox." href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/" external />
 
 Once Firefox opens the setup page, [pair it with the local daemon](#pairing-and-permissions).
 
 <Accordions>
 <Accordion title="Manual installation for development or self-distribution" id="manual-installation">
-
 Each release has two Firefox files. Check both against `SHA256SUMS`.
 
 - `omw-<version>-firefox-mv3.tar.zst` holds the extension directory. Extract it with `zstd -dc archive.tar.zst | tar -xf - -C <directory>`.
@@ -53,7 +41,6 @@ Firefox Release and Beta install only extensions signed by Mozilla. A signed ext
 AMO validates each submission before it signs it. Signing can take up to 24 hours, and each version needs its own signature.
 
 Firefox ESR, Developer Edition, Nightly and unbranded builds install the unsigned `.xpi` when `xpinstall.signatures.required` is `false` in `about:config`.
-
 </Accordion>
 </Accordions>
 

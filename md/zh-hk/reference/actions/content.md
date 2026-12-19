@@ -4,19 +4,20 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from actions.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 每個瀏覽器動作都經由 daemon 的 `POST /command`，位址為 `http://127.0.0.1:17373`。請求帶有 `omw connection` 印出的 Bearer token。CLI 以 `omw call` 包裝它，SDK 以 `call` 包裝它（請見 [CLI](https://oh-my-webbridge.github.io/md/zh-hk/reference/cli/content.md) 與 [SDK](https://oh-my-webbridge.github.io/md/zh-hk/reference/sdk/content.md)）。
 
 ## 請求 [#requests]
 
-| 欄位        | 型別   | 意義                                                                                                            |
-| ----------- | ------ | --------------------------------------------------------------------------------------------------------------- |
-| `session`   | string | 工作階段名稱，由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。必填。                        |
-| `action`    | string | 下列表格中的動作名稱。必填。                                                                                    |
-| `args`      | object | 動作引數。預設為 `{}`。                                                                                         |
-| `timeoutMs` | number | 期限，單位為毫秒，範圍 1 到 120000，預設 30000。它涵蓋排隊與執行。其他值（包括 0）會以 `invalid_request` 失敗。 |
-| `browser`   | string | `chrome` 或 `firefox`。省略時，依序使用已綁定到該工作階段的瀏覽器、唯一已連線的瀏覽器，或 Chrome。              |
+| 欄位        | 型別   | 意義                                                                                                               |
+| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `session`   | string | 工作階段名稱，由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。除了 `capabilities` 以外皆必填。 |
+| `action`    | string | 下列表格中的動作名稱。必填。                                                                                       |
+| `args`      | object | 動作引數。預設為 `{}`。                                                                                            |
+| `timeoutMs` | number | 期限，單位為毫秒，範圍 1 到 120000，預設 30000。它涵蓋排隊與執行。其他值（包括 0）會以 `invalid_request` 失敗。    |
+| `browser`   | string | `chrome` 或 `firefox`。一般指令優先使用原有綁定。尚未綁定時優先使用已連線的 Chrome，其次是 Firefox。               |
+| `profile`   | string | [profiles](https://oh-my-webbridge.github.io/md/zh-hk/reference/cli/content.md#profiles) 列出的設定檔 ID 或別名。                                                            |
+
+查詢[動作與權限](https://oh-my-webbridge.github.io/md/zh-hk/reference/cli/content.md#capabilities)時可送出 `{"browser":"firefox","action":"capabilities","args":{"action":"wait"}}`。請指定 `browser` 或 `profile`，省略 `session`。這項查詢須單獨送出。
 
 本文是一個 JSON 物件，上限 2 MiB，不可含有未知欄位。名稱與既有綁定重複的工作階段，依 [工作階段與分頁](https://oh-my-webbridge.github.io/md/zh-hk/sessions/content.md) 的規則路由。
 
@@ -49,6 +50,195 @@
 
 頁面動作在工作階段目前的分頁中執行。傳入 `tabId`（或 `tab`），即可操作該工作階段持有的另一個分頁，而不必切換過去。
 
+## 搜尋瀏覽器記錄 [#search-browser-records]
+
+在所選設定檔的擴充功能設定中，逐一開啓要查詢的來源。`search` 支援 `tabs`、`bookmarks`、`history` 與 `downloads`，Chrome 另支援 `reading_list`。
+
+```sh
+omw call reading search '{"query":"orchards","sources":["bookmarks","tabs","history"],"limit":10}'
+omw call reading bookmark_suggestions '{"days":7,"minDays":3}'
+```
+
+用 `host` 指定完整主機名稱。歷史記錄預設涵蓋最近 7 天，最多 90 天。`start` 和 `end` 須為以 `Z` 結尾的 UTC 時間。只計入從 `start` 起至 `end` 之前的造訪。若 `partial` 為真，可從 `sources` 查看各來源的狀態。要讀取下一頁，請在 60 秒內將 `cursor` 設為 `nextCursor` 的值，保留其他引數再送出。
+
+相同網址會合併為一筆結果。縮短的網址會省略 `?` 或 `#` 起的內容。呼叫 `search_detail` 時，傳入該筆記錄的 `source`，並將 `id` 填入 `searchRef`，即可重新核對記錄。書籤建議需要歷史記錄與書籤的存取權。計算造訪天數時以當地日期為準，略過今天和已收藏的網址。
+
+## 檢閲書籤變更 [#review-bookmark-changes]
+
+先在擴充功能設定中開啓書籤存取權。編輯與雙向同步各有獨立的開關。請將範例中的資料夾 ID 和設定檔別名 `research` 換成實際的值。
+
+```sh
+omw call library bookmarks '{"cmd":"roots"}'
+omw call library bookmarks '{"cmd":"children","parentId":"42"}'
+omw call library bookmarks '{"cmd":"sync_preview","parentId":"42","peerProfile":"research","peerFolderId":"f3"}'
+```
+
+在單一設定檔中編輯書籤時，請傳入 `cmd: "preview"` 和 `edits` 陣列，每次最多 25 項。移動書籤時，先從原位置移出該書籤，再從 0 開始計算新位置。`update` 需要書籤 ID 和網址，也可一併更改標題。在擴充功能中核對變更前後的內容並確認，兩分鐘內傳入 `cmd: "apply"` 和這次的 `previewId`。
+
+雙向同步時，請在兩端的書籤根目錄下各選一個資料夾。同步只處理直接存放在所選資料夾內的 HTTP(S) 連結，每端最多變更 25 項。請分別確認兩份清單，即使其中一份是空的也要確認。接着在原工作階段傳入 `cmd: "sync_apply"` 和 `previewId`。若未收到回覆，可用相同的 ID 呼叫 `sync_status`。同步成功後，將 `pairId` 傳給 `sync_preview`，即可比對兩端自上次同步以來的變更。
+
+每份預覽都會顯示另一端的設定檔別名和 ID。若在同步前變更任一別名，請重新預覽並核對兩端的名稱。
+
+同步時，OMW 會核對兩端所選資料夾的路徑，以及直接存放在其中的項目。每端最多 2,000 項，包含子資料夾和略過的連結。移動所選資料夾或變更其中的項目後，請重新預覽。其他資料夾內的書籤不計入上限。單獨呼叫 `preview` 編輯書籤時，OMW 會檢查整棵書籤樹，最多 2,000 項。每次檢查的資料量上限為 2 MiB。
+
+關閉原任務或任一端中斷連線時，本機服務會取消尚未開始的同步。兩端都連線後，請重新預覽並分別確認。
+
+若寫入中斷，請在原任務中呼叫 `sync_status`。本機服務在執行期間最多保留 24 小時的同步結果。`confirmed` 列出兩端各自確認的書籤 ID。`uncertain` 的兩個數字分別表示要檢查哪一端的哪一項變更，都從 0 開始計算。若有這個欄位，請先核對該端的資料夾，再重新同步。
+
+## 將網頁傳送給任務 [#send-a-page-to-a-task]
+
+在主頁面的右鍵選單選擇 **傳送到 OMW**，或從擴充功能設定選取最多 10 個分頁。傳送前請核對任務名稱與預覽內容。預設會省略網址參數和片段。任務會收到一份副本，原分頁的控制權維持不變。
+
+```sh
+omw call reading inbox '{"cmd":"list","limit":10}'
+omw call reading inbox '{"cmd":"get","id":"ITEM_ID"}'
+omw call reading inbox '{"cmd":"ack","id":"ITEM_ID"}'
+```
+
+將 `ITEM_ID` 換成 `list` 回傳的 ID。可讀取的項目列在 `items`，已確認的回執列在 `receipts`。兩份清單預設各列出 10 筆，`limit` 最多可設為 50。使用 `get` 讀取內容，呼叫 `ack` 移除內容並保留回執。之後可用相同的 ID 呼叫 `status` 查看回執。
+
+項目會在 30 分鐘後或任務結束時到期，以較早者為準。每個設定檔連同回執最多保留 50 筆，合計上限為 256 KiB。若剩餘空間不足，整批項目會留在預覽中。請減少選取的分頁或撤銷先前的項目，再次傳送。
+
+## 儲存並重新開啓任務分頁 [#save-and-reopen-task-tabs]
+
+在擴充功能設定中開啓工作區功能，將任務分頁的 ID 填入 `tabIds`。還原時會依清單順序開啓分頁。呼叫 `preview` 後，先在擴充功能中確認網址，再呼叫 `save`。使用回傳的 ID 與版本號，在空白任務中呼叫 `plan`。勾選要開啓的頁面並確認後，再呼叫 `restore`。
+
+```sh
+omw call research workspace '{"cmd":"preview","name":"Field notes","tabIds":[12,15,18]}'
+omw call research workspace '{"cmd":"save","previewId":"PREVIEW_ID"}'
+omw call monday workspace '{"cmd":"plan","id":"WORKSPACE_ID","revision":1}'
+omw call monday workspace '{"cmd":"restore","planId":"PLAN_ID"}'
+omw call monday workspace '{"cmd":"status","planId":"PLAN_ID"}'
+```
+
+同一份設定檔最多可儲存 20 個工作區。每個工作區最多包含 32 個頁面，合計上限為 64 KiB。瀏覽器會為每個勾選的頁面開啓新分頁，並保留目前顯示的分頁。呼叫 `status` 查看進度。`created` 列出已建立的分頁 ID，`opened` 列出已完成導覽的分頁 ID。`ordinals` 會保留每個頁面在原清單中的位置，從 0 開始計算。例如，`[2]` 表示只選取第三頁。
+
+若開啓網頁時斷線，請先核對原任務的分頁和上次的回執。若已確認開啓的分頁都還在，且瀏覽器已記下每次嘗試建立的分頁 ID，請用相同的工作區 ID 和版本呼叫 `plan`，並傳入前一次的計畫 ID。
+
+```sh
+omw call monday workspace '{"cmd":"plan","id":"WORKSPACE_ID","revision":1,"planId":"PLAN_ID"}'
+```
+
+這次預覽只列出尚未嘗試開啓的網頁。請另行檢查標記為 `uncertain` 的網頁。在設定中確認現有分頁並核准所選網頁後，請用新的計畫 ID 呼叫 `restore`。OMW 會在預覽時、開始還原時以及每次開啓網頁前，核對任務的分頁 ID 和順序。您可以用計畫 ID 查詢本次回執和先前最多 32 份回執。
+
+## 查詢下載來源或將任務分頁靜音 [#trace-a-download-or-mute-task-tabs]
+
+在設定中分別開啓下載記錄與任務分頁控制。一次最多列出 25 筆下載記錄。依檔名、時間與大小選擇 ID。若也已開啓下載搜尋，請在搜尋結果的 `matches` 中找出 `source` 為 `downloads` 的項目。將該項目的 `id` 填入 `searchRef`，省略下載清單的 `id`。
+
+```sh
+omw call reading downloads '{"cmd":"list","limit":5}'
+omw call reading downloads '{"cmd":"source","id":"DOWNLOAD_ID","includeHistory":true}'
+omw call reading tabs '{"cmd":"inspect"}'
+omw call reading tabs '{"cmd":"preview","operation":"mute","tabIds":[14,18],"muted":true}'
+omw call reading tabs '{"cmd":"apply","previewId":"PREVIEW_ID"}'
+```
+
+`transfer` 顯示下載記錄中的來源，`finalOrigin` 顯示重新導向後的來源，`referrer` 顯示引薦頁的來源。各欄只列出通訊協定、主機與連接埠。瀏覽器未提供的欄位會回傳 `null`。取得瀏覽記錄權限後，將 `includeHistory` 設為 `true` 可查詢下載前十分鐘內可能相關的頁面，最多列出三筆。下載後再次造訪同一頁面，仍可查到先前的造訪記錄。
+
+要找出上次造訪時間早於指定時間的背景分頁，請執行 `omw call reading tabs '{"cmd":"inspect","lastAccessedBefore":1767225600000}'`。請填入大於零的 Unix 時間戳記，單位為毫秒。結果會略過各視窗目前選取的分頁。`unknownLastAccessed` 會列出因時間缺漏或無效而略過的背景分頁數量。重複網址只計入符合條件的分頁。
+
+要將分頁靜音，請從 `inspect` 的結果選取任務分頁 ID。在設定中確認預覽後，呼叫 `apply` 並逐一檢查結果。若要解除靜音，請使用 `muted: false` 重新預覽並確認。
+
+重新連線後，先前的靜音授權會失效。若在執行 `apply` 時斷線，請用 `inspect` 查看哪些分頁的靜音狀態已變更。以相同的目標狀態重新預覽，再確認其餘分頁。
+
+## 從選取的框架擷取記錄 [#extract-records-from-the-selected-frame]
+
+每次選擇一種記錄。指定選擇器時，必須在目前框架內恰好選到一個元素。擷取連結或圖片時，可用 `external: true` 只保留與頁面不同來源的網址。瀏覽器會依文件的基準網址解析相對連結。`href` 為空字串時會指向基準網址，缺少 `href` 的元素則會略過。
+
+```sh
+omw call research extract '{"type":"links","selector":"article","external":true,"limit":20}'
+omw call research extract '{"cursor":"NEXT_CURSOR"}'
+omw call research extract '{"type":"tables","selector":"#results"}'
+omw call research extract '{"type":"citation","selector":"head"}'
+```
+
+將第一頁的 `nextCursor` 填入 `cursor`，在一分鐘內單獨傳送這個參數。每頁的 JSON 上限為 64 KiB。讀取後續頁面時會沿用第一次擷取的記錄。若要查看網頁上的新內容，請重新擷取。切換框架、前往其他頁面或重新擷取後，原來的 `cursor` 會失效。若 `complete` 為 `false` 且 `nextCursor` 為 `null`，請查看 `warnings` 並縮小範圍。
+
+擷取 `tables` 時，每筆記錄對應一個 `<tr>`。`headers` 保留先前的表頭，`spans` 列出從前面的 `<tr>` 延伸至此的 `<th>` 和 `<td>`。換頁時也會保留這些資料。當 `row` 達到 `until` 或進入另一個 `thead`、`tbody` 或 `tfoot` 時，該項目便會從 `spans` 中移除。`rowSpan: 0` 表示延伸至目前區段的末尾。
+
+其他類型包括 `outline`、`images`、`code_blocks`、`selection`、`metadata`、`feeds`、`structured_data` 與 `article`。選取的文字必須完全位於指定元素內，且不能包含可編輯欄位。
+
+## 追蹤網頁中指定區域的變化 [#watch-part-of-a-page]
+
+在設定中勾選「允許定期檢查網頁」，再用任務分頁開啓要追蹤的網址。`selector` 指定要讀取的區域，`ready` 指定用來判斷頁面是否就緒的標記。兩個選擇器各自只能選到一個可見元素。在擴充功能中確認網址、內容和檢查間隔後，再呼叫 `add`。每次檢查都會沿用這份設定檔目前的登入狀態。
+
+請選取無法編輯且不含表單欄位的區域。若網站在該區域內加入編輯器或表單欄位，檢查會暫停並回傳 `needs_review`，保留上次的版本。區域內的 `<input type="hidden">` 不會觸發暫停。
+
+```sh
+omw call reading watch '{"cmd":"preview","url":"https://example.org/news","selector":"main","ready":"h1","intervalMinutes":60}'
+omw call reading watch '{"cmd":"add","previewId":"PREVIEW_ID"}'
+omw call reading watch '{"cmd":"events","id":"WATCH_ID"}'
+omw call reading watch '{"cmd":"diff","id":"WATCH_ID","fromRevision":1,"toRevision":2}'
+omw call reading watch '{"cmd":"ack","id":"WATCH_ID","revision":2}'
+omw call reading watch '{"cmd":"pause","id":"WATCH_ID"}'
+```
+
+第一次成功的定期檢查會建立第 1 版。只有目標區域的內容變更時才會產生事件。用 `diff` 比對兩個版本，再用 `ack` 標記讀到哪一版。每個追蹤項目預設保留五個版本，最多保留 20 筆待確認的事件。若 `gap` 為 `true`，表示事件數量超出上限，部分較早的事件已被移除。
+
+每份設定檔最多可儲存十個追蹤項目。每個項目有效七天，檢查間隔至少 15 分鐘。呼叫 `list` 可查看暫停原因。若 `cleanupPending` 為 `true`，請等暫時開啓的分頁關閉後再呼叫 `resume`。變更目標或失去權限後需要重新確認。呼叫 `remove` 可刪除追蹤項目與記錄。
+
+## 檢查元素是否被裁切或遮住 [#inspect-a-clipped-or-covered-element]
+
+選取框架後，用 CSS 選擇器指定其中一個元素。若要比對兩次結果，請用 `marker` 指定能辨識該筆記錄的可見元素，例如訂單標題。
+
+```sh
+omw call layout diagnose '{"selector":"#buy","marker":"h1","checks":["layout","styles","accessibility"]}'
+```
+
+`viewportFraction` 表示元素的外框有多少位於框架的可見範圍內。`visibleFraction` 另計入元素的可見狀態與上層元素的裁切範圍。`clippedBy` 列出造成裁切的上層元素。`samples` 會列出各取樣點命中的元素標籤。若 `within` 為 `false`，該點就沒有命中目標或其子元素。透明的遮罩也可能接收到點擊。
+
+目標或上層元素使用 `transform`、`translate`、`rotate` 或 `scale` 時，`transformed` 會是 `true`。若 HTML 容器經過縮放，OMW 會先依照水平與垂直方向的縮放比例調整裁切邊界，再檢查各取樣點。若內容經過旋轉或傾斜，以矩形外框計算的比例可能高於實際可見比例。
+
+SDK 的 `compareDiagnostics` 會核對頁面網址、兩個選擇器、標記文字與語系。若標記被隱藏，會回傳 `marker_missing`。回應只包含識別資料的雜湊值，省略標記文字。
+
+## 修復本機檔案書籤 [#repair-a-local-file-bookmark]
+
+在 macOS 或 Linux 上，請在設定中開啓書籤存取、編輯與本機檔案檢查功能。將書籤資料夾 ID 傳給 `prepare`。在設定中填入原始目錄和要搜尋的目錄，確認後再呼叫 `inspect`。
+
+```sh
+omw call manuals local_bookmarks '{"cmd":"prepare","folderId":"FOLDER_ID"}'
+omw call manuals local_bookmarks '{"cmd":"inspect","inspectionId":"REVIEW_ID"}'
+omw call manuals local_bookmarks '{"cmd":"selection","inspectionId":"REVIEW_ID"}'
+omw call manuals local_bookmarks '{"cmd":"preview","inspectionId":"REVIEW_ID","bookmarkId":"BOOKMARK_ID","candidateId":"FILE_ID"}'
+omw call manuals local_bookmarks '{"cmd":"apply","inspectionId":"REVIEW_ID","bookmarkId":"BOOKMARK_ID","candidateId":"FILE_ID"}'
+```
+
+在設定中核對書籤資料夾的路徑和 ID。同一次檢查請沿用 `prepare` 回傳的 `inspectionId`。選擇檔案後，呼叫 `selection`，將取得的兩個 ID 傳給 `preview`。核對新網址並確認後，呼叫 `apply`。若移動了書籤資料夾，請重新檢查。
+
+本次授權有效十分鐘。只檢查所選資料夾第一層的書籤和子資料夾，合計最多 2,000 項，其中連到本機檔案的書籤最多 100 個。資料夾路徑和這些項目的資料合計不得超過 2 MiB。搜尋時最多檢查 5,000 個目錄項目，每個失效書籤最多列出五個候選檔案。
+
+檔名相同時仍需核對版本。`address_verified` 表示瀏覽器已儲存新網址，並保留書籤標題、資料夾與位置。檢查期間不會開啓檔案。若原連結指定了 PDF 頁碼，新網址會保留該片段。
+
+每份設定檔一次只能檢查一個資料夾。`prepare` 成功後，前一次檢查就會失效。變更存取設定或瀏覽器權限時，擴充功能會取消這次檢查。請核對權限，重新呼叫 `prepare`。
+
+## 比對兩份設定檔的書籤資料夾 [#compare-bookmark-folders]
+
+在兩份設定檔中開啓書籤讀取和比對權限。請在每個瀏覽器的內建書籤資料夾下選擇要比對的子資料夾。將 `c4` 和 `f9` 換成來源和目的地資料夾的 ID。執行 `compare` 後，在兩端的擴充功能中核對設定檔別名、ID 和書籤資料夾路徑。兩端都同意後，即可讀取報告。
+
+```sh
+omw call --profile desk move migration '{"cmd":"compare","source":"desk","destination":"travel","categories":["bookmarks"],"folders":[{"from":"c4","to":"f9"}]}'
+omw call --profile desk move migration '{"cmd":"page","reportId":"REPORT_ID"}'
+omw call --profile desk move migration '{"cmd":"cancel","reportId":"REPORT_ID"}'
+```
+
+兩端的擴充功能各向瀏覽器取得兩次完整的資料夾樹。每次最多取出 64 層、5,000 筆書籤和資料夾來比對。每端送到本機 OMW 的資料上限為 8 MiB。收到 `result_too_large` 時，請改選較小的資料夾。
+
+若 `coverage` 是 `incomplete`，請查看 `partial` 和 `unstable`。此時無法得知各類差異的總數。同一層有多個同名資料夾時，其中的書籤也可能無法配對。
+
+每頁最多 50 筆、64 KiB。將 `next` 的值填入下一次請求的 `offset`，直到回應中沒有 `next`。各頁都採用首次比對的結果。要查看後來的編輯，請重新比對。報告會在五分鐘後到期，也可以呼叫 `cancel` 提早刪除。
+
+若任一端中斷連線，請在重新連線後再次比對。目標端重新連線時，會結束比對用的臨時任務。傳送網頁時，收件人清單會略過這類臨時任務。
+
+### 找出網址已變更的書籤 [#recognize-an-edited-address]
+
+若兩個資料夾已同步過，請傳入 `sync_apply` 回傳的 `pairId`。在兩端分別勾選「允許使用上次同步的記錄，找出網址已變更的書籤」，再確認資料夾。這次授權只適用於這份報告。
+
+```sh
+omw call --profile desk move migration '{"cmd":"compare","source":"desk","destination":"travel","categories":["bookmarks"],"folders":[{"from":"c4","to":"f9"}],"pairId":"PAIR_ID"}'
+```
+
+結果中的 `via: "sync"` 表示比對時使用了上次同步的兩個書籤 ID。網址變更時，`fields` 會包含 `url`。報告會省略兩個網址。更改或刪除配對記錄後，請重新比對。
+
 ## 導覽與分頁 [#navigation-and-tabs]
 
 | 動作            | 引數                                                            | 備註                                                                                                                                                                                                      |
@@ -72,6 +262,8 @@
 `read_page` 接受 UTF-16 的 `offset` 與 `pageSize`（2 至 192000，預設 192000）。用回傳的 `nextOffset` 繼續讀取，直到 `complete` 為 true、`nextOffset` 為 null。回傳的分段不會拆開代理字元對。每次呼叫都讀取所選訊框的目前文件；編輯可能改變偏移量。導覽或更換訊框後，從零開始讀取新頁面。若起始偏移落在代理字元對中間，會從該字元對的開頭讀取。
 
 傳入 `selector` 可讀取符合元素的無障礙子樹，也可用 `@e` 參照指定元素。除非 `compact` 為 `false`，`snapshot` 會略過未命名的容器與重複文字。`interactive: true` 會列出控制項，包括 ARIA 選項、開關與樹狀清單項目。
+
+在 Chrome 中，`StaticText` 參照可能指向文字節點。若文字位於選項內，請優先使用選項本身的參照。若文字與其他元素共用同一個容器，請直接指定要操作的控制項。
 
 不帶參數的 `snapshot` 在樹狀文字達 24000 個字元時停止。此時 JSON 結果通常不超過 Claude Code 預設直接顯示的 30,000 個字元。結果中的 `truncated` 位於 `tree` 之前。`truncated` 為 true 時，可用 `selector`、`maxDepth` 或 `interactive` 縮小範圍，用 `find` 搜尋，或把 `maxChars` 提高到 192000。
 
@@ -117,6 +309,8 @@
 | `state`      | `visible`（預設）或 `hidden`，後者會反轉條件。                                            |
 
 對於非同步載入的面板，`wait {"idle":true}` 會等到文件載入完成，且一段時間內未觀察到網路活動與 DOM 變動。預設等待 300 ms，也可將 `idle` 設為 50 到 5000 之間的毫秒數。可同時指定可見元素、文字、URL、運算式或載入條件。若已知最終要讀取的內容，可直接等待該內容出現。
+
+Chrome 背景分頁的網址變更後，舊面板可能仍在畫面上。請等待新面板特有的元素，例如 `wait {"selector":"main #settings"}`。若背景分頁由工作階段開啓，橋接器會在等待文字、元素或頁面閒置時暫時模擬焦點，讓動畫影格得以執行。網頁能察覺這項變化，瀏覽器仍會保留目前選取的分頁。借用分頁或等待條件含有 `expression` 時，網頁維持原本的可見狀態。
 
 ## 框架 [#frames]
 

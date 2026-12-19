@@ -1,3 +1,343 @@
+# oh-my-webbridge (https://oh-my-webbridge.github.io/zh-tw/)
+
+> **技術預覽**
+>
+> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+
+Agent 或指令碼送出的指令，會在你日常使用的 Chrome 或 Firefox 設定檔中執行，因此頁面保有該設定檔的登入狀態、cookie 與擴充功能。daemon 與瀏覽器在同一台電腦上執行，只監聽 `127.0.0.1:17373`。
+
+1. Agent 或指令碼透過 `omw call` 或 SDK 送出指令。
+2. `omw` daemon 檢查 token，再透過 WebSocket 把指令轉送給某個瀏覽器中的擴充功能。
+3. 擴充功能在分頁中執行指令，並回傳 JSON。
+
+一個 daemon 可同時服務 Chrome 與 Firefox。每個瀏覽器只需配對一次，token 由其擴充功能保存。
+
+<Demo name="activity-form" alt="Agent 在借用的分頁中玩 The Password Game：指標與焦點框標出密碼欄位，密碼逐字出現，規則一條接一條變成綠色。" />
+
+## Agent 能做什麼 [#what-an-agent-can-do]
+
+- 在背景開啟分頁，每個工作階段使用一個分頁群組。群組標題取自 `group_title` 或工作階段名稱。分頁群組只在畫面上區隔不同任務；所有分頁共用同一個設定檔及其 cookie。
+- 以文字讀取頁面（`read_page`），或取得帶有 `@e` 參照的無障礙快照（`snapshot`），供後續動作指定目標。
+- 點擊、輸入與填寫表單欄位。Chrome 透過 DevTools 協定送出這些輸入，因此頁面收到的是受信任事件；Firefox 以不受信任事件送出點擊與按鍵，頁面可能忽略這些事件。
+- 在兩種瀏覽器中擷取螢幕截圖，並可在 Chrome 中把頁面存成 PDF。
+- 在兩種瀏覽器中讀取網路請求，並可在 Chrome 中讀取主控台訊息。
+- 沒有現成動作能完成任務時，可在 Chrome 中送出原始 CDP 指令。
+
+## 接下來看哪裡 [#where-to-go-next]
+
+- [快速開始](https://oh-my-webbridge.github.io/md/zh-tw/getting-started/content.md)：安裝 daemon 與擴充功能，配對瀏覽器，並執行第一批指令。
+- [工作階段與分頁](https://oh-my-webbridge.github.io/md/zh-tw/sessions/content.md)：每項任務一個工作階段，各有自己的分頁與分頁群組。
+- [Agent 活動](https://oh-my-webbridge.github.io/md/zh-tw/activity/content.md)：光暈、焦點框與工具列圖示，用來標示 Agent 正在控制的分頁。
+- [動作](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md)：所有動作、其引數，以及會回傳的錯誤。
+
+# 快速開始 (https://oh-my-webbridge.github.io/zh-tw/getting-started/)
+
+> **技術預覽**
+>
+> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+
+Chrome 與 Firefox 可以並行使用，且各自獨立配對。
+
+<Figure src="/media/diagrams/getting-started-steps.png" alt="四步驟快速開始流程：安裝 omw daemon、載入並配對擴充功能、開啟任務工作階段、執行操作並清理分頁。" caption="從安裝本機 daemon 到執行第一個隔離工作階段的四步流程總覽。" width={1280} height={360} />
+
+## 系統需求 [#requirements]
+
+擴充功能和 daemon 使用相同的通訊協定即可連線；新動作可能需要更新。`omw doctor` 會分別顯示每個瀏覽器的擴充功能版本和相容狀態。連線設定會列出雙方版本。舊元件若未提供版本，會顯示為未知。
+
+更新時請安裝對應的 daemon 執行檔與瀏覽器商店版本。透過服務管理員重新啟動使用者服務；手動啟動的 daemon 可用 `omw stop` 和 `omw start` 重新啟動。保留設定和配對，並從同一發行版本的 agent kit 更新 Skill。兩個瀏覽器重新連線後，執行 `omw doctor` 確認。
+
+- Chrome 156 或更新版本，或 Firefox 153 或更新版本。
+- macOS、Linux、Windows 10 22H2 以上版本或 Windows 11（見 [Windows](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md)），且與瀏覽器在同一台電腦上。
+- 安裝指令碼需要 `curl` 與 `tar`，或 Windows PowerShell 5.1 以上版本。解開 `.tar.zst` 發行版本封存檔需要 `zstd`。
+- 從原始碼建置需要 Go 1.27.3、Node 24 與 pnpm 12。
+
+## 安裝 daemon [#install-the-daemon]
+
+<Tabs items={["安裝指令碼","發行版本封存檔","從原始碼建置"]}>
+<Tab value="安裝指令碼">
+在 macOS、Linux、WSL 與 Git Bash 中：
+
+```sh
+curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash
+```
+
+在 Windows PowerShell 中：
+
+```powershell
+irm https://oh-my-webbridge.github.io/install.ps1 | iex
+```
+
+指令碼會下載適用於你系統的最新發行版本，並以 `SHA256SUMS` 核對。它把 `omw` 安裝到 `~/.local/bin`，或把 `omw.exe` 安裝到 `%LOCALAPPDATA%\Programs\oh-my-webbridge` 並把該目錄加入使用者 `Path`。接著啟動 daemon，並把 agent skill 安裝到 `~/.agents/skills`（供 Codex 與其他支援 Agent Skills 的用戶端使用）；若偵測到已安裝 Claude Code，也會一併安裝到 `~/.claude/skills`。再次執行會就地更新：執行中的 daemon 會停止，執行檔被取代後 daemon 再次啟動。
+
+| `install.sh`      | `install.ps1`     | 作用                                           |
+| ----------------- | ----------------- | ---------------------------------------------- |
+| `--service`       | `-Service`        | 以 `omw service install` 在登入時啟動 daemon。 |
+| `--version X.Y.Z` | `-Version X.Y.Z`  | 安裝指定的發行版本，而非最新版本。             |
+| `--dir DIR`       | `-InstallDir DIR` | 安裝到 `DIR`。                                 |
+| `--no-start`      | `-NoStart`        | 不啟動 daemon。                                |
+| `--no-skill`      | `-NoSkill`        | 不安裝 agent skill。                           |
+
+`install.sh` 的選項放在 `bash -s --` 之後，`install.ps1` 的選項透過指令碼區塊傳入：
+
+```sh
+curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash -s -- --service
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://oh-my-webbridge.github.io/install.ps1))) -Service
+```
+
+兩個指令碼都以 `OMW_VERSION` 與 `OMW_INSTALL_DIR` 設定版本與目錄。從 Git Bash 與 WSL 執行時，`install.sh` 會安裝 Windows 版的 `omw.exe`，因為瀏覽器在 Windows 上執行；WSL 另外會把 `~/.local/bin/omw` 連結到它。[Windows](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md) 說明 shell、路徑與登入項目。
+</Tab>
+
+<Tab value="發行版本封存檔">
+從[發行版本頁面](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)下載適用於你平台的封存檔，並以同一個發行版本中的 `SHA256SUMS` 檔案核對：macOS 與 Linux 為 `omw-<version>-<os>-<arch>.tar.gz` 或 `.tar.zst`，Windows 為 `omw-<version>-windows-<arch>.zip`。接著解開封存檔：
+
+```sh
+tar -xzf omw-<version>-darwin-arm64.tar.gz -C "$HOME/.local"
+```
+
+封存檔內含 `bin/omw`（Windows 為 `bin/omw.exe`）、`README.md` 與授權檔。請把執行檔放在 `PATH` 內；登入時啟動的服務會記錄該路徑。
+</Tab>
+
+<Tab value="從原始碼建置">
+在儲存庫根目錄執行建置：
+
+```sh
+pnpm install
+pnpm run build
+go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
+```
+
+`pnpm run build` 會把 Chrome 擴充功能寫入 `dist/extension`，把 Firefox 擴充功能寫入 `dist/extension-firefox`，並把 SDK 寫入 `dist/sdk.mjs`。
+</Tab>
+</Tabs>
+
+## 安裝擴充功能 [#install-the-extension]
+
+<Cards>
+<Card title="Chrome 線上應用程式商店" description="將 oh-my-webbridge 加到 Chrome。" href="https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi" external />
+
+<Card title="Firefox 附加元件" description="將 oh-my-webbridge 加到 Firefox。" href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/" external />
+</Cards>
+
+從商店安裝的擴充功能由瀏覽器更新。本機的 `omw` daemon 請另外從 [GitHub 發行版本](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)更新。
+
+<Accordions>
+<Accordion title="手動載入 Chrome 版本">
+<Steps>
+<Step>
+#### 準備擴充功能資料夾 [#準備擴充功能資料夾]
+
+用 `SHA256SUMS` 核對並解開 `omw-<version>-chrome-mv3.tar.zst`，或使用從原始碼建置的 `dist/extension`。資料夾根目錄包含 `manifest.json`。
+</Step>
+
+<Step>
+#### 在 Chrome 載入資料夾 [#在-chrome-載入資料夾]
+
+開啟 `chrome://extensions`，開啟**開發人員模式**，選擇**載入未封裝項目**，再選取擴充功能資料夾。
+</Step>
+</Steps>
+</Accordion>
+
+<Accordion title="手動載入 Firefox 版本">
+請依照[暫時載入或自行發布的安裝步驟](https://oh-my-webbridge.github.io/md/zh-tw/firefox/content.md#manual-installation)操作。Firefox 結束時會移除暫時性附加元件。
+</Accordion>
+</Accordions>
+
+## 設定瀏覽器 [#set-up-the-browser]
+
+安裝擴充功能後，會開啟初始設定頁面。瀏覽器尚未配對、daemon 未執行，或 daemon 拒絕連線時，可在彈出式視窗中按**開啟初始設定**重新開啟該頁面。
+
+<Steps>
+<Step>
+### 啟動 daemon [#start-the-daemon]
+
+執行 `omw start`。它會在背景啟動 daemon，並印出 `started`；若已有 daemon 在執行，則印出 `already running`。頁面連上 daemon 後，這個步驟會自動完成；在此之前，頁面顯示「正在等待 127.0.0.1:17373 上的 daemon」。
+</Step>
+
+<Step>
+### 配對這個瀏覽器 [#pair-this-browser]
+
+執行 `omw pair`。它會印出六位數的配對碼，例如 `482 913`，有效時間為 5 分鐘，可嘗試 5 次。把配對碼輸入配對碼欄位。擴充功能會儲存 daemon 的 token，並顯示「這個瀏覽器已配對。」
+</Step>
+
+<Step>
+### 和 Agent 試試看 [#try-it-with-an-agent]
+
+以 `omw install-skill ~/.agents/skills` 安裝 Agent 技能，再請 Agent 執行瀏覽器任務，例如讀取作用中的分頁。
+</Step>
+</Steps>
+
+Firefox 在最後一步之前多一個步驟：**允許指令碼**，其按鈕使用相同的文字。`evaluate` 動作需要選用的使用者指令碼權限；你可以在該步驟授予，也可以之後到**設定**，再到**網頁**授予。
+
+擴充功能的頁面、彈出式視窗與工具列提示使用瀏覽器的語言。若要改用其他語言，請在初始設定頁或設定頁側欄底部開啟語言選單。擴充功能提供英文、繁體中文（台灣、香港與澳門）與簡體中文。
+
+<Demo name="setup" alt="初始設定頁面，顯示各個步驟、配對碼欄位與已連線狀態。" />
+
+## 登入時啟動 [#start-at-login]
+
+先把執行檔移到你打算長期使用的路徑，再執行：
+
+```sh
+omw service install
+```
+
+在 macOS 上，這個指令會寫入 `~/Library/LaunchAgents/app.oh-my-webbridge.plist`，並以 `launchctl` 載入。在 Linux 上，它會寫入 `~/.config/systemd/user/oh-my-webbridge.service`，並以 `systemctl --user` 啟用該 unit。這個 unit 會以安裝指令所用的組態目錄執行 `omw serve`。在 Windows 上，它會在 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下寫入名為 `oh-my-webbridge` 的值；請見[啟動 daemon](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md#start-the-daemon)。安裝服務之前，請先停止由 `omw start` 啟動的 daemon，因為服務會自行啟動另一個 daemon。在所有平台上，都可用下列指令移除項目並停止 daemon：
+
+```sh
+omw service uninstall
+```
+
+`omw stop` 會要求執行中的 daemon 結束，並保留已開啟的分頁。已安裝服務時，請使用 `omw service uninstall`，以免 daemon 再次啟動。
+
+## 安裝 Agent 技能 [#install-the-agent-skill]
+
+`omw install-skill DIR` 會將指南和同版本的參考文件安裝到 `DIR/oh-my-webbridge/`。更新 CLI 後，執行 `omw install-skill --refresh DIR` 即可更新這些檔案，並保留其他檔案。`omw skill` 會輸出入口指南。
+
+## 第一批指令 [#first-commands]
+
+```sh
+omw call research navigate '{"url":"https://example.com","group_title":"Research"}'
+omw call research snapshot
+omw call research evaluate '{"code":"document.title"}'
+omw call research close_session
+```
+
+`omw call` 後的第一個引數是工作階段名稱；每項任務使用一個名稱。每個指令都會在 stdout 印出 JSON。
+
+- `navigate` 會在標題為 `Research` 的新群組中開啟背景分頁，並回傳分頁 id。同一個工作階段之後的導覽會重用該分頁；傳入 `newTab` 則開啟另一個分頁。
+- `snapshot` 會回傳無障礙樹，其中的 `@e` 參照可供 `click` 與 `fill` 使用。
+- `evaluate` 會回傳運算式的值。
+- `close_session` 會關閉該工作階段擁有的分頁，並釋放任何借用的分頁。
+
+第三個引數是 JSON 物件。傳入 `-` 可從 stdin 讀取，避免 shell 引號問題：
+
+```sh
+omw call research evaluate - < request.json
+```
+
+兩個瀏覽器都已連線時，請在 `omw call` 後立即指定其中一個：
+
+```sh
+omw call --browser firefox research snapshot
+```
+
+## 檢查連線 [#check-the-connection]
+
+`omw doctor` 會在 stderr 印出組態檔路徑，在 stdout 印出狀態 JSON，然後在 stderr 為每個瀏覽器印出一行：
+
+```text
+chrome: connected (VERSION)
+firefox: not connected
+```
+
+`omw status` 會印出相同的狀態 JSON 與瀏覽器行，但不印組態檔路徑。daemon 沒有回應時，兩者都以非零狀態碼結束。
+
+<Callout type="warn" title="token 就是瀏覽器的憑證">
+`omw connection` 會印出 daemon 端點與 token。任何持有 token 的人都能操控兩個已配對的瀏覽器，因此請不要讓它出現在記錄檔或聊天中。若要不使用六位數配對碼來配對，請到**設定**，再到**進階**，再到 **daemon token**，貼上 64 個十六進位字元。
+</Callout>
+
+# 工作階段與分頁 (https://oh-my-webbridge.github.io/zh-tw/sessions/)
+
+> **技術預覽**
+>
+> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+
+工作階段是 oh-my-webbridge 的工作單位。每個指令都會指定一個工作階段，daemon 再把指令送往該工作階段持有的分頁。工作階段開啟的分頁會放進一個分頁群組，群組標題為工作階段名稱，或 Agent 傳入的標題。因此任務的頁面會聚在一起，並與你自己使用的頁面分開。
+
+<Demo name="activity-read" alt="工作階段示範在它開啟的分頁中閱讀文章：頁面一節一節捲動，角落的標籤顯示工作階段名稱。" />
+
+## 每項任務一個工作階段 [#one-session-per-task]
+
+<Figure src="/media/diagrams/sessions-lifecycle.png" alt="比較任務自有分頁與借用使用者分頁的生命週期、單一工作階段順序執行與復原保留通道。" caption="任務分頁會自動建立並於結束時清理；借用的使用者分頁則只會解除接管，不會被關閉。" width={1280} height={440} />
+
+為每項任務取一個專屬的工作階段名稱，並在該任務的所有操作中沿用。同時執行的任務使用不同的名稱。每個工作階段各自保有自己的分頁、分頁群組、目前分頁、預設集與框架選擇。瀏覽器會同時執行來自不同工作階段的指令。
+
+```sh
+omw call research navigate '{"url":"https://example.com/docs","group_title":"Research"}'
+omw call billing navigate '{"url":"https://example.com/pricing","group_title":"Billing"}'
+```
+
+工作階段從它的第一個指令開始。名稱長度為 1 到 96 個字元，可用字母（含 CJK）、數字、`_`、`.` 或 `-`。
+
+## 工作階段固定在同一個瀏覽器 [#a-session-stays-in-one-browser]
+
+第一次送出指令時，工作階段會綁定到所選的設定檔。用 `--profile ID` 選擇[已配對的設定檔](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#profiles)，或用 `--browser firefox` 指定瀏覽器。兩者都省略時，尚未綁定的工作階段優先使用已連線的 Chrome。所選瀏覽器有多個設定檔在線時，daemon 會回傳 `ambiguous_profile`。
+
+更改別名或重新啟動 daemon 後，工作階段仍會使用原設定檔。指定其他設定檔時會收到 `session_profile`，指定其他瀏覽器時會收到 `session_browser`，原設定檔離線時則會收到 `browser_offline`。`close_session` 成功後會解除綁定。再次使用同一個名稱會建立新的工作階段。
+
+## 指令依抵達順序執行 [#commands-run-in-arrival-order]
+
+每個工作階段有一個佇列。同一工作階段的指令一次執行一個，順序與 daemon 收到的順序相同，所以接在快照之後的點擊，會作用在該快照所描述的頁面上。工作階段之間不共用佇列，某個工作階段中回應緩慢的頁面不會拖住其他工作階段。
+
+`dialog` 與 `close_session` 在工作階段佇列之外回應，因此即使分頁的指令仍在等待，它們也能送達該分頁。一個工作階段最多可同時有 32 個指令在執行或等待。
+
+## 新分頁在背景開啟 [#new-tabs-open-in-the-background]
+
+工作階段沒有目前分頁，或指令設定了 `newTab` 時，`navigate` 會開啟新分頁。分頁在背景開啟，並加入該工作階段的分頁群組：
+
+```json
+{
+  "session": "research",
+  "action": "navigate",
+  "args": { "url": "https://example.com/docs", "newTab": true, "group_title": "Research" }
+}
+```
+
+- `group_title` 設定群組的標題。開啟分頁的導覽可以變更標題；否則維持目前的標題。預設為工作階段名稱。
+- 群組建立時是摺疊的，所以任務分頁不會讓分頁列變寬。展開群組即可查看頁面。
+- 之後不帶 `newTab` 的 `navigate` 會重用目前分頁。一個工作階段最多持有 32 個分頁，任務分頁與借用的分頁合計。
+- `list_tabs` 只回傳該工作階段的分頁，內容包括 URL、標題、作用中旗標、群組標題，以及該分頁是否為借用。
+
+## 借用你的分頁 [#borrowing-one-of-your-tabs]
+
+`borrow_tab` 接受使用者指定分頁的完整 HTTP(S) URL 或分頁 ID，並保留目前視窗與分頁的焦點。若有多個分頁符合網址，指令會回傳 `ambiguous_tab`，請改用使用者指定的分頁 ID。
+
+```sh
+omw call research borrow_tab '{"url":"https://example.com/docs"}'
+```
+
+帶有 `active: true` 的 `find_tab` 會認領最後取得焦點的視窗中的作用中分頁。URL 必須完全相符，或主機名稱相符：
+
+```sh
+omw call research find_tab '{"url":"example.com","active":true}'
+```
+
+不帶 `active: true` 時，`find_tab` 只在工作階段已持有的分頁中尋找。借用的分頁會保持開啟，`close_tab` 會以 `borrowed_tab` 拒絕關閉它。工作階段使用該分頁，並在結束時釋放它。一個分頁同一時間只屬於一個工作階段，其他工作階段要求該分頁時會收到 `tab_busy`。預設集只套用在工作階段自己開啟的分頁。任務需要你已開啟的頁面時才借用分頁；否則請開啟任務分頁。
+
+## 結束工作階段 [#ending-a-session]
+
+若要移交部分分頁，請呼叫 `release_tabs`，將要保留開啟的分頁 ID 放入 `keep`，要關閉的自有分頁 ID 放入 `close`。回報完成前先檢查 `failed`。未列出的分頁仍屬於該工作階段。
+
+`close_session` 會取消工作階段仍在執行或等待的指令，關閉工作階段開啟的分頁，並釋放借用的分頁，這些分頁會保持開啟。它會移除工作階段的瀏覽器綁定，並清除工作階段在借用分頁上記錄的內容：框架選擇、網路項目、主控台輸出與 `@e` 參照。你自己關閉分頁時，該分頁會從工作階段中移除；工作階段只會由 `close_session` 結束。工作階段的目前分頁以 `close_tab` 以外的方式關閉時，工作階段就沒有目前分頁：沒有 `tabId` 的頁面動作會以 `no_tab` 失敗，指定已關閉分頁的指令會以 `tab_missing` 失敗。`close_tab` 之後，工作階段改在它最後開啟的分頁繼續，沒有的話則是它最後借用的分頁。
+
+## 限制 [#limits]
+
+| 限制               | 值                                                        |
+| ------------------ | --------------------------------------------------------- |
+| 工作階段           | 每個瀏覽器 128 個                                         |
+| 每個工作階段的分頁 | 32 個，任務分頁與借用的分頁合計                           |
+| 同時執行的指令     | 每個瀏覽器 128 個；`close_session` 與 `dialog` 另有 16 個 |
+| 每個工作階段的指令 | 32 個執行中或等待中                                       |
+| 工作階段名稱       | 1 到 96 個字母（含 CJK）、數字、`_`、`.` 或 `-`           |
+| `timeoutMs`        | 1 到 120000，預設 30000                                   |
+
+達到限制時，指令會以 `busy` 與 HTTP 429 失敗，而不是等待。請降低並行數量，或關閉已完成的工作階段。
+
+## 逾時與結果不確定 [#timeouts-and-uncertain-results]
+
+`timeoutMs` 涵蓋整個請求，包括在工作階段佇列中等待的時間。請求在傳輸寫入開始之前逾時或取消時，會回傳 `command_not_sent`。寫入之後逾時、取消或瀏覽器中斷連線時，可能回傳 `outcome_unknown`，訊息會指出原因。此時動作可能已經送達頁面：點擊可能已經發生，表單可能已經送出。條件未成立的 `wait` 則會在期限前稍早以 `wait_timeout` 失敗，它不會變更頁面。
+
+<Callout type="warn" title="收到 outcome_unknown 後重試">
+重新使用指令之前，請先觀察頁面。`snapshot`、`read_page`、分頁 URL、`get`
+與網路記錄會顯示頁面做了什麼。只有在狀態顯示動作沒有發生時，才再次送出指令；付款、發布或提交，絕不可自動重送。
+</Callout>
+
+## 登入狀態來自你的設定檔 [#logins-come-from-your-profile]
+
+任務分頁與借用的分頁都使用其瀏覽器設定檔的網站資料。使用同一 cookie 儲存區的兩個工作階段會共用該網站的登入狀態。清除網站 cookie 或登出時，兩項任務都可能受到影響。在 Firefox 中，借用的分頁可能屬於具有獨立 cookie 儲存區的容器。
+
 # Agent 活動 (https://oh-my-webbridge.github.io/zh-tw/activity/)
 
 > **技術預覽**
@@ -6,10 +346,7 @@
 
 Agent 在你自己瀏覽器的分頁中工作，所以擴充功能會標示它所控制的分頁。標示出現在工具列圖示、彈出式視窗，以及畫在頁面上方的活動層。
 
-<Demo
-  name="activity-form"
-  alt="Agent 玩 The Password Game：分頁顯示邊緣光暈，Agent 的指標與焦點框標出密碼欄位，每出現一條規則，密碼就逐字變長。"
-/>
+<Demo name="activity-form" alt="Agent 玩 The Password Game：分頁顯示邊緣光暈，Agent 的指標與焦點框標出密碼欄位，每出現一條規則，密碼就逐字變長。" />
 
 ## 工具列圖示 [#toolbar-icon]
 
@@ -29,11 +366,7 @@ Agent 在你自己瀏覽器的分頁中工作，所以擴充功能會標示它�
 
 這一列下方是給 Agent 的提示詞與複製按鈕。提示詞會輪流顯示適合目前分頁的建議，每六秒換一則，最適合網頁的排在前面。彈出式視窗依網址、標題與網頁內容挑選建議，例如表格、表單欄位、程式碼區塊、影片或選取的文字。指標停在提示詞上或焦點在提示詞內時，會停在目前的建議；修改提示詞後，會保留你的文字。
 
-<Demo
-  name="popup"
-  alt="彈出式視窗位於 Agent 正在玩的 The Password Game 上方：已連線，「這個分頁」顯示「工作階段 demo」，下方是建議的提示詞與複製按鈕，另有「暫停」與「設定」按鈕。"
-  still
-/>
+<Demo name="popup" alt="彈出式視窗位於 Agent 正在玩的 The Password Game 上方：已連線，「這個分頁」顯示「工作階段 demo」，下方是建議的提示詞與複製按鈕，另有「暫停」與「設定」按鈕。" still />
 
 ## 在頁面上 [#on-the-page]
 
@@ -57,413 +390,129 @@ Agent 在你自己瀏覽器的分頁中工作，所以擴充功能會標示它�
 
 ## 關閉活動層 [#turn-it-off]
 
-<Demo
-  name="settings"
-  alt="設定頁面，有「連線」、「頁面」與「進階」群組。「顯示 Agent 活動」已開啟。"
-  still
-/>
+<Demo name="settings" alt="設定頁面，有「連線」、「頁面」與「進階」群組。「顯示 Agent 活動」已開啟。" still />
 
 到**設定**，再到**網頁**，關閉**顯示 Agent 活動**。活動層會同時從所有受控制的分頁消失，之後才被工作階段認領的分頁也不會繪製活動層。Agent 仍會繼續工作，工具列圖示與彈出式視窗的那一列仍會顯示哪個工作階段控制該分頁。重新開啟開關，會在仍受控制的分頁上繪製活動層。
 
 活動層遵循系統的減少動態效果與減少透明度設定：光暈不再脈動，焦點框與指標直接移動而不滑行，標籤改用實心背景。
 
-
-# 架構 (https://oh-my-webbridge.github.io/zh-tw/architecture/)
-
-> **技術預覽**
->
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
-
-oh-my-webbridge 由兩個行程組成。daemon `omw` 是 Go 二進位檔，監聽 `127.0.0.1:17373`。擴充功能在 Chrome 或 Firefox 內執行，透過瀏覽器 API 操作分頁。Agent、CLI 與 SDK 透過 HTTP 呼叫 daemon；daemon 透過 WebSocket 呼叫擴充功能。
-
-<Figure
-  src="/media/diagrams/architecture-overview.png"
-  alt="系統架構圖：CLI 與 SDK 透過本機回環 HTTP 呼叫 Go daemon，daemon 經由加密的 omw.v2 WebSocket 路由至 Chrome 與 Firefox MV3 擴充功能，並與個人分頁隔離。"
-  caption="本機架構與信任邊界：回環 HTTP 驗證、加密的 omw.v2 擴充功能通道，以及任務分頁、借用分頁與個人分頁之間的隔離。"
-  width={1280}
-  height={520}
-/>
-
-## 元件 [#components]
-
-### Daemon [#daemon]
-
-daemon 保存的狀態，不會隨瀏覽器視窗關閉而消失。
-
-- 驗證：除了 `GET /ping`、`POST /pair` 與加密的擴充功能連線（其交握證明持有 token），每個請求都在這裡以 token 檢查。
-- 路由：每個瀏覽器保留一條連線，並把每個指令送往 Chrome 或 Firefox。
-- 並行與期限：daemon 決定是否受理請求，套用逾時，並在達到上限時回應 `busy`。
-- 檔案：daemon 把螢幕截圖與 PDF 寫到你指定的路徑，並為 Firefox 讀取上傳檔案，因為 Firefox 的擴充功能無法讀取本機檔案。
-- CDP 前端：`GET /json`、`GET /json/version` 與 `GET /devtools/page/{tab}` 向 CDP 用戶端呈現 Chrome 分頁，`omw serve --cdp` 則把 `/devtools/browser` 轉送到原生 DevTools 端點。
-- 工作階段綁定：儲存在組態目錄的 `bindings.json`。
-
-### 擴充功能 [#extension]
-
-擴充功能負責瀏覽器端的工作。
-
-- 任務分頁與其分頁群組，包括借用已存在的分頁。
-- DOM 與無障礙樹的 `snapshot`，以及由單一快照衍生的 `@e` 參照。
-- 輸入：點擊、懸停、輸入、選取、勾選、聚焦、捲動、拖曳與上傳。
-- Chrome：`chrome.debugger`，也就是 CDP。
-- Firefox：WebExtension API。`page.js` 依需求注入所選框架，`webRequest` 處理預設集與標頭，`tabs.captureTab` 擷取螢幕截圖，`userScripts.execute` 執行 `evaluate`。
-- 每個受控分頁的網路項目與主控台紀錄。
-- 繪製在受控頁面上方的活動層。
-
-Firefox 對部分動作回應 `unsupported`，因為它的擴充功能 API 沒有對應的功能。差異列於 [Firefox](https://oh-my-webbridge.github.io/md/zh-tw/firefox/content.md)。
-
-一個分頁同一時間只屬於一個工作階段。建立分頁的工作階段把它們放在自己的分頁群組；借用的分頁留在你的群組，並在釋放時歸還。分頁群組不是 cookie 邊界，也不是安全邊界：設定檔內的每個分頁共用相同的登入狀態。
-
-## 多瀏覽器路由 [#multi-browser-routing]
-
-daemon 最多保留一條 Chrome 連線與一條 Firefox 連線，並以 WebSocket 的 Origin 區分兩者。擴充功能的 hello 會回報瀏覽器、瀏覽器版本，以及擴充功能持有的工作階段名稱。
-
-指令可以帶 `browser` 欄位。工作階段在第一個指令時綁定到某個瀏覽器，並維持該綁定，直到 `close_session` 成功。綁定會寫入 `bindings.json`，因此 daemon 重新啟動後，工作階段仍會路由回同一個瀏覽器。下一次 hello 會重新回報工作階段名稱，過期的綁定會被丟棄。
-
-沒有綁定的工作階段，在 Chrome 已連線時送往 Chrome，否則送往 Firefox。`/json/list`、`/devtools/*` 與原始 `cdp` 需要 Chrome 擴充功能；即使沒有瀏覽器連線，`/json/version` 仍會回報版本。同一個瀏覽器的第二條連線會被拒絕，並回應 409。
-
-## 請求生命週期與並行 [#request-lifecycle-and-concurrency]
-
-請求以 `POST /command` 抵達，本文上限為 2 MiB；也可以作為擴充功能 WebSocket 上的框架抵達。請求若沒有 ID，daemon 會指派隨機 ID；回應只會與同一條連線上帶有該 ID 的待處理請求配對。連線中斷時，該連線上所有進行中的指令都以 `outcome_unknown` 結束。重新連線後，只接受新的請求。
-
-同一個工作階段的指令依序執行，不同的工作階段並行執行。擴充功能也依工作階段排隊，等待中的指令超過 32 個時回應 `busy`。`close_session` 與 `dialog` 不經過工作階段佇列，使用 16 個保留名額，因此卡住的工作階段或開啟中的對話框仍然可以被清除。頁面 CDP 連線保留協定的多工處理：同一個目標上有另一個指令在等待時，Fetch 或 Debugger 的接續仍會執行。
-
-預設逾時為 30 秒，上限為 120 秒。請求超過期限會回傳 `outcome_unknown`，SDK 不會重試結果不確定的指令。
-
-## 擴充功能生命週期 [#extension-lifecycle]
-
-Chrome 以 MV3 service worker 執行擴充功能背景。worker 與 daemon 保持一條 WebSocket，每 20 秒送出一次 ping，並在 45 秒沒有流量後關閉該 socket。`chrome.alarms` 計時器每 30 秒觸發一次，並在 worker 已停止時重新連線。重試間隔從 0.5 秒退避到 30 秒，並加入抖動。沒有 offscreen document、靜音音訊或輪詢迴圈讓 worker 保持存活，Chrome 仍可能隨時停止它。
-
-偵錯工作階段會比開啟它的 worker 更長壽，並維持附加在分頁上。下一個 worker 啟動時，不會有處理已暫停請求所需的狀態。它在啟動時會分離從前一個 worker 繼承的偵錯工作階段，這會釋放在那裡暫停的所有請求，然後在下一個指令時重新附加。工作階段中繼資料存放在 `chrome.storage.session`，而不是 worker 的全域變數。頁面 CDP 工作階段會隨開啟它們的 daemon 連線結束。
-
-Firefox 執行 MV3 event page，瀏覽器在閒置 30 秒後會將它暫停。WebSocket 流量不算作活動，因此在連線開啟期間，每 20 秒的心跳也會呼叫 `tabs.query`。暫停後，由 30 秒的 alarm 重新連線。重新載入背景頁會丟掉 `webRequest` 監聽器與框架選擇。預設集會在該分頁下一次受控導覽時重新安裝。
-
-## 本機信任模型 [#local-trust-model]
-
-daemon 只能從它所在的機器連線，token 是唯一的憑證。
-
-- 它綁定 `127.0.0.1:17373`，並拒絕 Host 不是 `127.0.0.1` 的請求。
-- 網頁來源會被拒絕。只接受由 32 個 a 到 p 字母組成的 `chrome-extension://` 來源，以及帶有 UUID 的 `moz-extension://` 來源，而且只限 `/extension`、`/ping` 與 `/pair`。
-- CLI 與 SDK 以 `Authorization: Bearer` 傳送 token。URL 中不會出現 token。
-- `GET /ping` 不需要 token 即可回報版本。`POST /pair` 需要擴充功能來源，並以六位數配對碼換取 token 與 daemon 的通道金鑰。
-- 擴充功能連線經過加密，請見[加密的擴充功能連線](#encrypted-extension-connection)。token 不會經過該 socket。
-- 配對碼的有效期為 5 分鐘，可嘗試 5 次。
-- 組態目錄以 0700 權限建立。存放 token 的 `config.json` 先寫入暫存檔，再以 0600 權限原子性地發布。
-- token 授予瀏覽器的完整控制權：任何分頁中的頁面 JavaScript、原始 CDP，以及寫入你指定之絕對路徑的檔案。它無法把你與以同一個作業系統使用者執行的其他行程隔離，而且設定檔的 cookie 對每個分頁都可用。
-- Chrome 擴充功能沒有 `<all_urls>` 主機權限、沒有常駐的 content script，也沒有外部訊息入口。Firefox 宣告 `<all_urls>`，螢幕截圖、請求過濾、cookie 與跨來源框架都需要它；`userScripts` 維持為選用權限，在初始設定頁面或在 **設定** 下的 **網頁** 中授予。
-
-## 加密的擴充功能連線 [#encrypted-extension-connection]
-
-daemon 與每個擴充功能之間的 WebSocket 使用子協定 `omw.v2`，在交握後加密每個訊框。
-
-**金鑰。** daemon 在設定目錄的 `channel.json`（權限 0600）保存一把靜態 X25519 金鑰，以及已配對擴充功能的公開金鑰，每個瀏覽器最多八把（每個設定檔一把）。設定頁面兌換配對碼時，擴充功能會連同配對碼送出一把新的靜態公開金鑰，並收到 daemon 的公開金鑰。只持有 token 的擴充功能（例如在加密功能推出前配對，或在**設定**中填入 token）會先以 `GET /ping` 詢問 daemon 是否接受加密，再於下方的交握中登記一把新金鑰：它設定 `enroll`，daemon 回覆自己的靜態金鑰，並在密封的 hello 成功解開後記錄擴充功能金鑰，這證明擴充功能持有 token。擴充功能在收到 daemon 密封的 hello 時儲存金鑰。擴充功能一旦持有金鑰，就只會以 `omw.v2` 連線；交握被拒時，連線會顯示為已拒絕，直到重新配對瀏覽器。
-
-**交握。** 擴充功能送出它的臨時金鑰、靜態金鑰與 16 位元組的 nonce。daemon 確認該靜態金鑰已為連線來源所屬的瀏覽器登記（擴充功能正在登記時除外），然後回覆自己的臨時金鑰與 nonce，或回覆原因並關閉連線。雙方計算 Noise KK 模式的四個 X25519 結果（臨時對臨時、臨時對靜態、靜態對臨時、靜態對靜態），再以 HKDF-SHA256 為每個方向導出一把 AES-256-GCM 金鑰。token 是 HKDF 的 salt，info 綁定瀏覽器名稱、雙方臨時金鑰、雙方靜態金鑰與雙方 nonce 的 SHA-256 雜湊。
-
-**訊框。** 交握之後的每個訊框（包括 hello）都是二進位訊息：8 位元組的序號，加上 JSON 訊框的 AES-256-GCM 密文。nonce 由方向與序號組成。每一方只接受另一方的下一個序號，所以重送、遺失、重新排序或反射的訊框都會使連線關閉；臨時金鑰則讓一條連線的訊框無法用在另一條連線。單一方向達到 2³² 個訊框時連線會關閉，下一條連線使用新的金鑰。
-
-**指紋。** `omw connection` 會印出 daemon 金鑰指紋、已登記擴充功能金鑰的指紋，以及每條現有連線的加密狀態。擴充功能設定會顯示目前連線的擴充功能金鑰與 daemon 金鑰指紋。指紋是公開金鑰 SHA-256 的前 16 位元組，以四個十六進位數字為一組。
-
-daemon 仍接受加密功能推出前的擴充功能版本以 `omw.v1` 連線，並以 `omw-token.<token>` 子協定中的 token 驗證。沒有金鑰的擴充功能只在 daemon 的 `/ping` 未提供加密時（即加密功能推出前的 daemon 版本）使用它。`omw status` 與 `omw connection` 會把這類連線回報為未加密。
-
-## 資源限制 [#resource-limits]
-
-這些是容量防護，不是 RSS 的上限：同時進行的螢幕截圖，以及 Chrome 自己的分頁與網路快取，仍會增加記憶體用量。
-
-| 資源                                                                              | 限制                                                                    |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| HTTP 請求本文                                                                     | 2 MiB                                                                   |
-| 正在讀取或處理的 HTTP 請求                                                        | 288                                                                     |
-| 每個瀏覽器的一般指令                                                              | 128                                                                     |
-| 每個瀏覽器為 `close_session`、`dialog`、`cdp_detach`、`artifact_close` 保留的名額 | 16                                                                      |
-| 擴充功能中每個工作階段的等待指令                                                  | 32                                                                      |
-| 每個瀏覽器的工作階段                                                              | 128                                                                     |
-| 每個工作階段的分頁                                                                | 32                                                                      |
-| WebSocket 訊息                                                                    | 32 MiB                                                                  |
-| daemon 中緩衝的回應                                                               | 64 MiB，超過後指令回傳 `outcome_unknown`                                |
-| 擴充功能傳送緩衝區                                                                | 超過 4 MiB 後訊框開始排隊，排隊上限 64 MiB，30 秒無法傳送即關閉         |
-| 螢幕截圖與 PDF 工作                                                               | 同時 2 個                                                               |
-| 指令逾時                                                                          | 預設 30 秒，上限 120 秒                                                 |
-| `snapshot` 輸出                                                                   | 預設 24000 個字元，最多 4000 個節點或 192000 個字元，並設定 `truncated` |
-| 頁面 CDP 訂閱佇列                                                                 | 32 個事件，每個事件 256 KiB                                             |
-| 網路擷取                                                                          | 每個分頁 500 筆項目，Chrome 中緩衝的本文共 8 MiB                        |
-| Firefox 網路回應本文                                                              | 每個回應 1 MiB，每個分頁 8 MiB                                          |
-| Firefox 上傳                                                                      | 每個指令 16 MiB，進行中的所有指令合計 64 MiB                            |
-| PDF 輸出                                                                          | 100 MiB                                                                 |
-| 成品檔案                                                                          | 先寫入暫存檔，再以 0600 權限寫成，絕不覆寫既有路徑                      |
-
-
-# 與其他工具比較 (https://oh-my-webbridge.github.io/zh-tw/comparison/)
+# 頁面預設集 (https://oh-my-webbridge.github.io/zh-tw/presets/)
 
 > **技術預覽**
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-本頁比較 oh-my-webbridge `0.6.0` 與其他讓 Agent 使用瀏覽器的工具。效能數據來自 GitHub Actions 上的 Chrome for Testing `158.0.8127.107` 實測（Linux 4-vCPU、3 輪順序輪轉的新瀏覽器實例，commit `45c0ef5`）。功能與架構項目取自各專案的公開文件、發布頁面與原始碼；只能靠在頁面執行任意程式碼繞過的功能記為不支援。發現錯誤或新版本時，請開一個 [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues)。要搬移現有設定，請見[遷移到 oh-my-webbridge](https://oh-my-webbridge.github.io/md/zh-tw/migration/content.md)。
+預設集是工作階段組態的一部分。它套用在工作階段擁有的任務分頁上，包括之後才開啟的分頁。
 
-<Cards>
-  <Card title="預設重用且僅限工作階段分頁" href="#access-isolation-and-local-security">
-    直接透過 Chrome（`chrome.debugger`）與 Firefox（WebExtension
-    API）驅動分頁，無須啟動獨立偵錯瀏覽器，並將操作嚴格隔離在工作階段與借用分頁內。
-  </Card>
-  <Card title="1.97 ms Eval · 1,055 req/s c16" href="#performance-and-ablation-benchmarks">
-    在 Track A Agent Bridge 實測中領先延遲與並發吞吐，Bridge 進程峰值 PSS 僅 18.3
-    MiB，且不帶固定計時等待開銷。
-  </Card>
-  <Card title="100% 召回率 · 0% 陷阱外洩" href="#performance-and-ablation-benchmarks">
-    將 2,000 列稠密網頁快照壓縮為 36,443 wire tokens 同時維持 100% 召回率，並在 `read_page` 與
-    `snapshot` 中完全過濾隱藏的 CSS/ARIA 提示詞注入陷阱。
-  </Card>
-  <Card title="何時改用其他工具" href="#ecosystem-landscape-and-tool-chooser">
-    需要純 MCP 伺服器介面、Playwright/DevTools 效能追蹤、按工作階段隔離的無頭 Cookie、Edge
-    支援或工具內建模型時，依對應場景選擇合適工具。
-  </Card>
-</Cards>
+| 模式      | 網路                       | 環境                         | 用途                                 |
+| --------- | -------------------------- | ---------------------------- | ------------------------------------ |
+| `anti-ad` | 內建的過濾清單             | 選用，預設關閉               | 一般任務頁面                         |
+| `zen`     | `anti-ad` 加上資源類型限制 | 選用，`zen` 封鎖指令碼時略過 | 靜態頁面或封存頁面、大量閱讀         |
+| `none`    | 不做預設集攔截             | 關閉                         | 被預設集弄壞的頁面，或不要過濾的執行 |
 
-## 效能與消融基準測試 [#performance-and-ablation-benchmarks]
+<Tabs items={["anti-ad","none"]}>
+<Tab value="anti-ad">
+<Demo name="presets" still alt="任務分頁中的新聞首頁套用 anti-ad 預設集：報導占滿頁面，廣告版位都不見了。" />
+</Tab>
 
-基準測試依執行介面分為三條軌道，避免把 Agent Bridge（Track A）與裸引擎程式庫（Track B）或雲端/登入相依的相容層（Track C）混為一談。各專案預設內建的動作穩定等待（如 `playwright-mcp` 預設 `500 ms` `--timeout-settle`、`chrome-devtools-mcp` `100 ms` 導覽檢查、`kimi-webbridge` 與 `opencode-browse` 約 `1,000 ms` 點擊穩定等待）皆維持原樣實測。
-
-<Figure
-  src="/media/diagrams/comparison-track-a-metrics.png"
-  alt="Track A 四面板基準對比圖：對比 oh-my-webbridge、open-browser-use、kimi-webbridge、agent-browser、opencode-browse、chrome-devtools-mcp 與 playwright-mcp 的延遲、並發吞吐、記憶體佔用與注入防禦率。"
-  caption="Track A Agent Bridge 在 Chrome 158（v0.6.0，3 輪輪轉，N=120 匯總 eval）的實測：動作延遲、c1–c32 並發擴展、Linux smaps_rollup 記憶體與防注入隔離。"
-  width={1360}
-  height={840}
-/>
-
-<Figure
-  src="/media/benchmarks/03-layer-waterfall-summary.png"
-  alt="OMW Bridge 從 Raw CDP、MV3 debugger 到完整鏈路的延遲拆解，以及新版在延遲、吞吐量、記憶體、Snapshot Token 與隱藏陷阱過濾上的實測提升。"
-  caption="端對端 eval 分層開銷（L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 通道）與 PR #99–#104 實測改進總覽。"
-  width={1360}
-  height={520}
-/>
-
-<Tabs items={["延遲與吞吐消融", "記憶體、Token 與安全消融"]}>
-  <Tab value="延遲與吞吐消融">
-    <Figure
-      src="/media/benchmarks/01-latency-throughput.png"
-      alt="逐項消融測試對比 eval 延遲、表單填寫點擊延遲，以及 c16 與 c32 並發吞吐量。"
-      caption="2 輪順序輪轉（14 次 Chromium 156 實測）的 Leave-One-Out 延遲與並發吞吐對比。"
-      width={1360}
-      height={640}
-    />
-  </Tab>
-  <Tab value="記憶體、Token 與安全消融">
-    <Figure
-      src="/media/benchmarks/02-memory-tokens-security.png"
-      alt="逐項消融測試對比 daemon 峰值 PSS、頁面 V8 JS 堆積變化、2,000 列稠密快照 Token 與召回率，以及隱藏提示詞注入外洩率。"
-      caption="記憶體佔用（Linux smaps_rollup PSS 與 V8 JS 堆積增量）、2,000 列稠密快照壓縮與隱藏陷阱過濾實測。"
-      width={1360}
-      height={600}
-    />
-  </Tab>
+<Tab value="none">
+<Demo name="presets-none" still alt="同一個新聞首頁，預設集設為 none：橫幅廣告、側欄方塊與資訊流中的方塊都顯示廣告。" />
+</Tab>
 </Tabs>
 
-## 工具生態定位與選型指南 [#ecosystem-landscape-and-tool-chooser]
+## 設定預設集 [#set-a-preset]
 
-現有工具大致分為三類執行架構：在日常桌面瀏覽器內運行的**已登入擴充功能橋接**、主打獨立設定檔或除錯追蹤的**雙模與無頭 CDP 引擎**，以及將模型迴圈包在工具內的**模型綁定或雲端執行器**。
+```js
+const browser = await connect("archive");
 
-<Figure
-  src="/media/diagrams/comparison-tool-chooser.png"
-  alt="12 款瀏覽器自動化工具的三軌生態全覽圖與 8 種常見開發情境選型指引。"
-  caption="12 款比較工具的架構分群與依任務需求的快速選型對照。"
-  width={1360}
-  height={860}
-/>
+await browser.preset("anti-ad", { environment: true });
+await browser.navigate("https://example.com");
 
-<Callout type="info" title="擴充功能商店與本機 Daemon 更新">
-  oh-my-webbridge 已在 Chrome 線上應用程式商店與 Firefox
-  附加元件商店上架，擴充功能會隨商店自動更新；`omw` Go daemon（`8.34 MiB` 執行檔）則需透過
-  `install.sh`、`install.ps1` 或 `omw update`
-  獨立更新。詳見[開始使用](https://oh-my-webbridge.github.io/md/zh-tw/getting-started/content.md#install-the-extension)。
-</Callout>
-
-## 最接近的 6 款工具核心功能比較 [#core-capabilities-of-the-six-closest-tools]
-
-下圖依各專案的文件、發布頁面與原始碼，對 oh-my-webbridge 及 5 款最相近的 CLI/MCP 工具逐項核對 21 項核心功能。
-
-<Figure
-  src="/media/diagrams/comparison-capability-matrix.png"
-  alt="6 款核心工具分組功能熱力矩陣：涵蓋已登入安全邊界、平台與呼叫介面，以及網頁動作與除錯能力。"
-  caption="6 款最接近工具的分組核心能力矩陣：已登入範圍與安全、支援平台與介面、網頁操作與 DevTools 原語。"
-  width={1360}
-  height={920}
-/>
-
-- **無供應鏈鎖定**：不綁定特定瀏覽器廠商或特定 AI Harness；可透過 Agent 技能、`omw call`、Node SDK 或帶本機 Bearer token 的 HTTP 用戶端呼叫。
-- **任意程式碼邊界**：僅列舉各工具的原生協定能力；必須在頁面注入任意 JavaScript 才能繞過實現的功能一律標為不支援。
-
-## 已登入瀏覽器取用範圍與本機安全邊界 [#access-isolation-and-local-security]
-
-工具取得你正在使用的瀏覽器登入狀態主要分兩條路：**擴充功能模式**透過瀏覽器 API 操作指定分頁，不需特殊啟動旗標；**遠端偵錯**則開放整個瀏覽器介面。從 Chrome 144 起，在運行中的瀏覽器必須於 `chrome://inspect/#remote-debugging` 手動允許連線，而 `--remote-debugging-port` 則強制要求使用預設目錄以外的設定檔（[遠端偵錯的變更](https://developer.chrome.com/blog/remote-debugging-port)）。
-
-<Figure
-  src="/media/diagrams/comparison-access-isolation.png"
-  alt="擴充功能隔離式橋接與遠端偵錯全瀏覽器存取架構對比：標註機制、分頁作用域、可見標示與本機驗證。"
-  caption="11 款工具的瀏覽器取用機制、分頁隔離單位、頁面可見標示與本機存取控制邊界。"
-  width={1360}
-  height={820}
-/>
-
-## 來源 [#sources]
-
-- **oh-my-webbridge（`0.6.0`）**：[CLI 參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md)、[基準測試套件](https://github.com/oh-my-webbridge/oh-my-webbridge/tree/main/benchmarks)與 CI 實測 commit `45c0ef5`。
-- **Kimi 瀏覽器擴充功能（`2.0.34 / 2.0.33`，CI `2.0.40 / 2.0.39`）**：[產品頁面](https://www.kimi.com/products/kimi-webbridge)、[安裝指令碼](https://cdn.kimi.com/webbridge/install.sh)、[版本清單](https://cdn.kimi.com/webbridge/latest/version.json)、`kimi-webbridge install-skill` 寫入的 Agent 指南與 Chrome 商店 manifest。
-- **Browser MCP（`2.4.0`）**：[伺服器 README](https://github.com/BrowserMCP/mcp/blob/main/packages/mcp/README.md)、[工具定義](https://github.com/BrowserMCP/mcp/blob/main/packages/mcp/src/tools/browser.ts)、[指令](https://github.com/BrowserMCP/mcp/blob/main/packages/mcp/src/commands/commands.ts)、[使用方式](https://browsermcp.io/docs/usage)與[運作方式](https://browsermcp.io/docs/how-it-works)。
-- **Playwright MCP（`0.0.85`）**：[README](https://github.com/microsoft/playwright-mcp/blob/main/README.md) 與[擴充功能 README](https://github.com/microsoft/playwright/blob/main/packages/extension/README.md)。
-- **Playwriter（`0.10.0`）**：[README](https://github.com/remorses/playwriter/blob/main/README.md) 與[工作階段](https://playwriter.dev/docs/sessions)。
-- **Chrome DevTools MCP（`1.13.0`）**：[README](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/README.md)、[設定](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/configuration.md)、[進階用法](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/advanced-usage.md)與[工具參考](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md)。
-- **agent-browser（`0.42.0`）**：[README](https://github.com/vercel-labs/agent-browser/blob/main/README.md)、[指令](https://github.com/vercel-labs/agent-browser/blob/main/docs/content/docs/commands.mdx)、[CDP 模式](https://github.com/vercel-labs/agent-browser/blob/main/docs/content/docs/cdp-mode.mdx)與[工作階段](https://github.com/vercel-labs/agent-browser/blob/main/docs/content/docs/sessions.mdx)。
-- **PinchTab（`0.15.2`）**：[README](https://github.com/pinchtab/pinchtab/blob/main/README.md)、[附加 Chrome](https://github.com/pinchtab/pinchtab/blob/main/docs/guides/attach-chrome.md)與[安全性](https://github.com/pinchtab/pinchtab/blob/main/docs/guides/security.md)。
-- **OpenCLI（`2.0.3`）**：[README](https://github.com/jackwener/OpenCLI/blob/main/README.md) 與[Browser Bridge](https://github.com/jackwener/OpenCLI/blob/main/docs/guide/browser-bridge.md)。
-- **OpenCode Browse 與 open-browser-use**：[anomalyco/browse](https://github.com/anomalyco/browse) 與[open-browser-use](https://github.com/open-browser-use/open-browser-use)。
-- **Claude in Chrome（`Claude Code 1.0.36+`）**：[Claude Code 文件](https://code.claude.com/docs/en/chrome) 與[入門](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome)。
-- **browser-use（`1.0.2`）與 Stagehand（`4.4.0`）**：[browser-use README](https://github.com/browser-use/browser-use/blob/main/README.md) 與[Stagehand README](https://github.com/browserbase/stagehand/blob/main/README.md)。
-
-
-# 開發 (https://oh-my-webbridge.github.io/zh-tw/development/)
-
-> **技術預覽**
->
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
-
-這個儲存庫產出一個 Go 二進位檔、兩個擴充功能套件、一個 SDK 檔案與文件網站。建置需要 Go 1.27.3 或更新版本、Node 24 與 pnpm 11。封裝發行版本還需要 `PATH` 中有 `tar` 與 `zstd`。
-
-## 儲存庫結構 [#repository-layout]
-
-| 路徑               | 內容                                                                                                                                |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `cmd/omw`          | CLI 進入點：`start`、`serve`、`stop`、`status`、`pair`、`connection`、`call`、`service`、`skill`、`install-skill`、`doctor`。       |
-| `internal/bridge`  | HTTP 與 WebSocket 伺服器、hub 與路由、配對、綁定、CDP 代理、上傳。                                                                  |
-| `internal/config`  | 組態目錄、token、位址、`OMW_HOME`。                                                                                                 |
-| `internal/service` | `omw service install` 寫入的 launchd 與 systemd 使用者服務。                                                                        |
-| `extension/src`    | 兩個瀏覽器共用的背景 worker、動作、快照、預設集、網路擷取、活動層。`extension/src/firefox` 存放 Firefox worker 與注入的 `page.js`。 |
-| `extension/ui`     | 彈出式視窗與應用程式頁面（初始設定、設定）。使用 Vite、React 19、來自 coss registry 的 Base UI 基礎元件，以及 Tailwind CSS 4。      |
-| `packages/brand`   | 圖示 SVG 與 `theme.css`，由擴充功能頁面與文件網站共用。                                                                             |
-| `sdk/`             | `index.ts`，也就是打包為 `dist/sdk.mjs` 的 JavaScript SDK。                                                                         |
-| `docs/`            | 以 Next 建置的 Fumadocs 網站，採靜態匯出。頁面位於 `docs/content/docs`；`meta.json` 決定頁面順序。                                  |
-| `scripts/`         | 建置、過濾清單編譯、發行封裝、發布、稽核。                                                                                          |
-| `tests/`           | Node 測試套件、端對端測試套件與測試資料。                                                                                           |
-
-`benchmarks/` 存放瀏覽器工具的基準測試，`examples/` 存放 SDK 指令碼，`skills/` 存放由 `omw install-skill` 安裝的 Agent 技能，`third_party/` 存放固定版本的過濾清單及其授權文字。
-
-`pnpm-workspace.yaml` 列出根套件、`docs`、`extension/ui` 與 `packages/*`，因此 Changesets 會讓根套件與工作區一起升版。
-
-## 工具鏈 [#toolchain]
-
-| 工具            | 版本與用途                                                                  |
-| --------------- | --------------------------------------------------------------------------- |
-| Go              | 1.27.3 或更新版本。唯一的第三方模組是 `github.com/coder/websocket`。        |
-| Node            | 24 或更新版本，設定於 `engines`。執行建置、測試、發行指令碼與文件網站。     |
-| pnpm            | 11，固定於 `packageManager`。執行任何指令碼之前，先用 `pnpm install` 安裝。 |
-| TypeScript      | 7，嚴格模式。擴充功能與 SDK 在 `pnpm run check` 中一併檢查。                |
-| oxlint 與 oxfmt | 靜態檢查與格式化。`oxlint` 透過 `oxlint-tsgolint` 以型別感知模式執行。      |
-| Vite            | 8，建置擴充功能頁面。esbuild 打包 worker 與 SDK。                           |
-
-## 建置 [#build]
-
-```sh
-pnpm install
-pnpm run build
-go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
+const status = await browser.call("preset", { cmd: "status" });
+console.log(status);
 ```
 
-`make build` 執行相同的三個步驟，其中 `pnpm install` 帶 `--frozen-lockfile`。
-
-`pnpm run build` 執行 `scripts/build.mjs`，它會：
-
-1. 檢查 `package.json`、兩份擴充功能 manifest，以及 `internal/bridge/protocol.go` 中的 `Version` 是否為同一個版本。
-2. 以 esbuild 將 `extension/src/worker.ts` 打包為 ES module，經過壓縮，目標為 `chrome156`。
-3. 將 `extension/src/firefox/worker.ts` 打包，目標為 `firefox153`，並將 `extension/src/firefox/page.ts` 打包為 IIFE。
-4. 在 `extension/ui` 執行 Vite 建置，並把 `popup.html`、`app.html` 與其資源複製到兩個擴充功能目錄。
-5. 以 resvg 從 `packages/brand/icons` 的 SVG 轉出工具列圖示與應用程式圖示。
-6. 編譯過濾清單，並複製所打包的 npm 套件與過濾清單來源的授權文字。
-7. 將 `sdk/index.ts` 打包為 `dist/sdk.mjs`，目標為 Node 24。
-8. 寫出 `dist/extension.sha256.json` 與 `dist/extension-firefox.sha256.json`。
-
-輸出為 `dist/omw`、Chrome 用的 `dist/extension`、Firefox 用的 `dist/extension-firefox`，以及 `dist/sdk.mjs`。Chrome 把 `dist/extension` 當作未封裝的擴充功能載入。Firefox 把 `dist/extension-firefox` 當作暫時性擴充功能載入。
-
-## 擴充功能頁面 [#extension-pages]
-
-彈出式視窗、初始設定頁面與設定頁面是同一個 Vite 專案。`extension/ui/vite.config.ts` 將 `popup.html` 與 `app.html` 列為輸入，以相對 base 建置，讓頁面能從 `chrome-extension://` URL 運作，並輸出到 `dist/extension-ui`。建置也會產生 `bundled-modules.json`，`scripts/build.mjs` 用它蒐集頁面套件中每個 npm 模組的授權。
-
-`app/app.tsx` 依 URL hash 選擇初始設定頁面或設定頁面，因此 `app.html#settings` 會直接開啟設定頁面。取自 coss registry 的元件位於 `extension/ui/src/components/ui`，保持 registry 提供的原樣；側欄、步驟清單等組合元件位於 `extension/ui/src/components`。儲存庫根目錄的 `design.md` 是這些頁面與文件網站的呈現規則。頁面從 `chrome.storage` 讀取連線狀態，並自行呼叫 `GET /ping` 與 `POST /pair`。WebSocket 由背景 worker 持有。
-
-## 檢查與測試 [#checks-and-tests]
+`preset` 會儲存工作階段的組態，並把它套用到工作階段擁有的分頁上。`navigate` 接受相同的 `preset`、`zen` 與 `environment` 欄位，並在導覽開始後儲存這些欄位。在命令列中：
 
 ```sh
-pnpm run check
-pnpm run format:check
-pnpm test
-go vet ./...
-go test -race ./...
+omw call archive preset '{"preset":"zen","zen":{"images":true,"fonts":true,"css":false,"javascript":false}}'
+omw call archive preset '{"cmd":"status"}'
 ```
 
-`make check` 執行 `go vet`、型別感知的靜態檢查與格式檢查。`make test` 執行 `go test -race` 與 Node 測試套件。
+尚未選擇預設集的工作階段使用 `anti-ad`，這是新任務分頁的預設。省略的開關會沿用工作階段中的值，切換模式也會保留這些值。要重設開關，請明確傳入 `environment: false` 或個別設定 `zen` 的開關。
 
-| 指令                             | 執行內容                                                                                                 |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `pnpm run build`                 | 上述的完整建置。                                                                                         |
-| `pnpm run check`                 | `oxlint --type-aware --type-check --deny-warnings --format=agent`。                                      |
-| `pnpm run format`                | `oxfmt`，並寫入變更。`pnpm run format:check` 只回報，不寫入。                                            |
-| `pnpm test`                      | `tests/` 中的單元測試套件：SDK、worker、動作、預設集、預設集生命週期、狀態、Firefox、發行與基準測試。    |
-| `pnpm run test:e2e`              | 針對 Chrome 執行 `tests/e2e.test.mjs`。需要 `CHROME_BIN`。                                               |
-| `pnpm run test:e2e:firefox`      | 針對 Firefox 執行 `tests/e2e-firefox.test.mjs`。需要 `FIREFOX_BIN`。                                     |
-| `pnpm run test:e2e:dual`         | 兩個瀏覽器連到同一個 daemon。需要兩個變數。                                                              |
-| `pnpm run test:e2e:firefox-page` | 在 Firefox 內執行 `page.js`。需要 `FIREFOX_BIN`。                                                        |
-| `pnpm run bench`                 | `benchmarks/run.mjs`。                                                                                   |
-| `pnpm run release:plan`          | 預覽下一個版本，不消耗變更片段。                                                                         |
-| `pnpm run release:check`         | 檢查各處版本是否一致，以及變更片段能否解析；CI 會傳入基準 commit，額外要求已發布的變更必須附有變更片段。 |
-| `pnpm run release:version`       | 消耗變更片段，並在本機準備版本。                                                                         |
-| `pnpm run release:pack`          | 建置發行封存檔。`pnpm run release:audit` 驗證它們。                                                      |
+## anti-ad [#anti-ad]
 
-端對端測試套件會啟動 `dist/omw`，並載入 `dist/extension` 或 `dist/extension-firefox`，因此請先執行建置。`CHROME_BIN` 與 `FIREFOX_BIN` 是瀏覽器二進位檔的絕對路徑。缺少對應變數的測試套件會被略過。
+這些清單在建置時編譯進擴充功能。`pnpm run filters:update` 會下載它們，並把 URL、SHA-256 值、日期與原始聲明記錄在 `third_party/filters/sources.lock.json`。預設情況下，擴充功能與 daemon 不會從網路下載規則更新，離線時也能運作。在擴充功能設定中手動開啟「廣告攔截規則熱更新」（或在 `config.json` 設定 `"adblock": true`）後，daemon 才會下載經過雜湊驗證的 `filters.bin` 並通知擴充功能熱更新。
 
-## 文件網站 [#documentation-site]
+內含的清單：
 
-```sh
-pnpm --filter @oh-my-webbridge/docs dev
-```
+- AdGuard Base（已移除與 EasyList 重複的項目）與 AdGuard Tracking Protection
+- EasyList 與 EasyPrivacy
+- uBlock Origin 中已啟用的非地區性預設清單：filters、badware、privacy、unbreak、quick fixes、URLHaus 與 Peter Lowe
 
-開發伺服器監聽連接埠 3884。頁面是 `docs/content/docs` 中的 MDX。`docs/content/docs/meta.json` 依側邊欄順序列出頁面，新頁面必須加到該檔案。每個路徑都以語言段開頭，例如 `/zh-tw/sessions/`；網站根目錄會依瀏覽器的第一個語言把讀者帶到對應的文件。`pnpm --filter @oh-my-webbridge/docs build` 產生供 GitHub Pages 使用的靜態匯出。建置時會讀取每個頁面的 Git 歷史，列出貢獻者與頁面歷史，因此需要完整的 clone。
+不包含地區性清單與騷擾類清單。封裝的 uBO scriptlet 與重新導向資源來自 Ghostery 固定版本的副本。
 
-示範影片與螢幕截圖放在孤立分支 `assets`，Pages 工作流程會把它 checkout 到 `docs/public/media`。`pnpm run media` 用 Chrome for Testing 把它們錄到 `dist/media`；`pnpm run media --language zh-TW` 以其他介面語言錄製含有擴充功能文字的場景。
+引擎實作了請求封鎖與例外。重新導向、回應本文與 HTML 改寫、CSP 指令，以及程序式外觀過濾（procedural cosmetics）均未實作。因此，同樣的清單在 uBlock Origin 或 AdGuard 下與在這裡的頁面呈現可能不同。
 
-## 翻譯 [#translations]
+## zen [#zen]
 
-英文是來源語言。繁體中文（台灣）由英文人工翻譯。`pnpm run i18n` 用 OpenCC 把 zh-TW 文字轉成簡體中文（zh-CN）以及香港、澳門用字（zh-HK、zh-MO），再用 oxfmt 格式化輸出。只編輯英文與 zh-TW 檔案：其他檔案會被腳本覆寫。產生的檔案與來源不一致時，`pnpm run i18n:check` 會失敗，CI 會執行這項檢查。
+`zen` 在 `anti-ad` 之上增加資源類型封鎖。每個開關都是布林值，`true` 表示封鎖該資源類型。
 
-| 文字                 | 英文                    | zh-TW 來源                              | 產生的檔案                                                      |
-| -------------------- | ----------------------- | --------------------------------------- | --------------------------------------------------------------- |
-| `extension/locales/` | `en.json`               | `zh-TW.json`                            | `zh-CN.json`、`zh-HK.json`、`zh-MO.json`、`extension/_locales/` |
-| `docs/content/docs/` | `page.mdx`、`meta.json` | `page.zh-tw.mdx`、`meta.zh-tw.json`     | `page.zh-cn.mdx`、`page.zh-hk.mdx`、`page.zh-mo.mdx`、`meta.*`  |
-| `docs/messages/`     | `site.en.json`          | `site.zh-tw.json`、`history.zh-tw.json` | `zh-cn`、`zh-hk` 與 `zh-mo` 檔案                                |
+| 開關         | 封鎖             | 預設    |
+| ------------ | ---------------- | ------- |
+| `images`     | 圖片與圖片集請求 | `true`  |
+| `fonts`      | 字型請求         | `true`  |
+| `css`        | 樣式表請求       | `false` |
+| `javascript` | 指令碼請求       | `false` |
 
-zh-CN 的轉換先套用 OpenCC 的詞彙表（`twp` 轉 `cn`），再套用 `scripts/i18n.mjs` 裡的中國大陸軟體用語表。zh-HK 與 zh-MO 的轉換只改字形（`tw` 轉 `hk`）；OpenCC 沒有獨立的澳門標準。
+`javascript: true` 也會停止行內指令碼與事件處理常式屬性。Chrome 透過 CDP 停用指令碼執行。Firefox 會在之後的文件與框架回應中加入 `Content-Security-Policy: script-src 'none'`。要在 Firefox 將政策套用到已載入的文件，請重新導覽或重新載入。瀏覽器仍回報指令碼功能為啟用，因此 `<noscript>` 內容維持隱藏。
 
-`en.json` 的每個鍵都必須出現在 `zh-TW.json`，而且 `{placeholders}` 相同，否則腳本會停止。翻譯頁面的標題沿用英文標題的錨點，例如 `## 選擇器 [#selectors]`，讓指向章節的連結在每種語言都有效。
+這些限制涵蓋網路請求。行內圖片與 data 圖片、行內 CSS，以及已安裝的 service worker 快取不受影響。需要樣式表或指令碼的網站會因這些開關而損壞。請選擇 `none`，或放寬某個開關，然後重新導覽。
 
-擴充功能頁面、彈出式視窗、工具列標題與活動層使用設定頁選擇的語言，或瀏覽器的語言。瀏覽器擴充功能清單中的擴充功能名稱與說明來自 `extension/_locales`，一律依瀏覽器語言顯示。
+## environment [#environment]
 
-## Changesets 與發行 [#changesets-and-releases]
+在 Chrome，`environment: true` 會加入內建清單中的外觀過濾（cosmetics）與 scriptlet，並依文件主機名稱限制套用範圍。這項設定預設關閉。`zen` 的 `javascript` 開啟時，Chrome 會略過這項設定。
 
-版本號與發行說明來自變更片段，而不是來自 commit 訊息，也不會發布到 npm。
+註冊發生在目標文件載入之前，所以這項設定套用於分頁接下來顯示的文件，不會改變已載入的頁面。請重新導覽。跨主機的重新導向，或來自其他主機的框架，只會得到網路過濾，因為防護機制絕不會注入其他主機的規則。
 
-- 每個使用者可見的變更，在 `.changeset/` 下新增一個檔案，並以該變更命名。front matter 記錄升版類型：修正用 `patch`，新功能用 `minor`，破壞性行為用 `major`。
-- 內文先寫一個簡短的 H1 標題，接著寫使用者看到的結果、適用的遷移或範圍說明，以及 PR 建立後的 PR 連結。變更片段以 GitHub Flavored Markdown 呈現，因此每個區塊都要正確關閉，原始 HTML 只用於註解，連結以行內方式書寫。
-- PR 若變更已發布的輸入，例如原始碼、建置指令碼、相依套件、發行工作流程或擴充功能 manifest，沒有新的變更片段就會讓 CI 失敗。測試與內部文件可以不附。編輯既有的變更片段不算數。
-- 推送到 `main` 會維護一個草稿 `release/next` 版本 PR。它的工作流程執行 `scripts/release-pr.mjs`，以 `scripts/release.mjs version` 消耗變更片段，同步套件、鎖定檔、daemon 與 manifest 的版本，並寫出 `CHANGELOG.md` 與 `docs/releases/<version>.md`。
-- 版本 PR 合併後，版本工作流程會為 `chore(release): prepare <version>` 這個 commit 建立標籤。該標籤觸發發行工作流程：它重新建置、稽核每個封存檔、上傳資產、驗證其 SHA-256 摘要，之後才發布 GitHub Release。
-- GitHub Release 發布後，商店工作流程（`.github/workflows/stores.yml`）把 `omw-<version>-chrome-mv3.zip` 提交到 Chrome Web Store，並把未簽章的附加元件連同標籤 commit 的 `git archive` 與給審查人員的建置說明提交到 addons.mozilla.org。兩個套件都從已發布的 GitHub Release 下載，並以其摘要與 `SHA256SUMS` 驗證。各商店審查通過後才發布該版本。商店已有的版本保持不變，因此發行可以重新執行。Chrome 若有另一個版本仍在審查或等待發布，Chrome 的提交會停止。
-- Chrome 的工作在 `chrome-web-store` 環境中執行。Google Workload Identity Federation 把工作的 GitHub OIDC token 換成發布者服務帳戶的短期 access token。Workload Identity 提供者只接受本儲存庫在該環境中執行的 `stores.yml`，因此不保存任何 Google 金鑰。AMO 的工作從 `addons-mozilla-org` 環境的 `AMO_JWT_ISSUER` 與 `AMO_JWT_SECRET` 這兩個 secret 讀取 AMO 的 JWT issuer 與 JWT secret。被呼叫的工作流程只會收到呼叫端傳入的環境 secret，因此發行工作流程以名稱把這兩個 secret 傳給商店工作流程。兩個環境都只允許從 `main` 與 `v*` 標籤部署。
-- 從 `main` 手動執行商店工作流程會列出各商店的狀態，藉此檢查兩組憑證。在 `tag` 輸入填入發行標籤時，這次執行會簽出該標籤，並像發行工作流程一樣提交該標籤已發布的 GitHub Release：`gh workflow run stores.yml --ref main -f tag=v0.2.1`。商店資訊、螢幕截圖與隱私權問答在各商店的開發人員主控台中編輯。
-- 封存檔使用 zstd 層級 3，以 `zstd -dc archive.tar.zst | tar -xf - -C DIR` 解開。
+環境注入不是反機器人的指紋偽造。解析失敗或擲出例外的 scriptlet 只影響它自己。狀態回報的是已安裝，而不是每個 scriptlet 都成功執行。在 Firefox 中，`environment: true` 會被接受，但回報為 `environmentState: "unavailable"`，網路過濾則繼續進行。
 
-## 授權 [#license]
+## none [#none]
 
-本專案採用 Apache-2.0 授權。`NOTICE` 存放聲明，`THIRD_PARTY.md` 列出所打包的過濾清單與 npm 套件。擴充功能建置在 `licenses/` 下附上完整的授權文字。
+`none` 會移除任務分頁上的攔截。透過 `cdp` 安裝的原始 CDP Fetch 處理常式，會與同一分頁上的預設集請求處理常式衝突。請先選擇 `none`。
 
+## 借用的分頁 [#borrowed-tabs]
+
+預設集只套用在工作階段擁有的分頁。借用的分頁絕不會被過濾，也不會為借用它的工作階段保留任何預設集狀態。針對借用分頁的導覽若帶有預設集選項，會回傳 `borrowed_tab`。
+
+## 狀態 [#status]
+
+`preset {cmd:"status"}` 會讀取目前分頁。沒有目前分頁時，會以 `{ config }` 回傳工作階段組態。已套用組態的分頁會回傳：
+
+- 組態：`name`、`environment`、`images`、`fonts`、`css`、`javascript`
+- `blocked` 與 `allowed`：自預設集安裝以來的請求數
+- `network`：分頁上的攔截是否作用中
+- `environmentState`：`off`、`active` 或 `unavailable`
+- `fallback`：最多 8 個原因，每個截斷為 300 個字元
+
+分頁沒有已套用的預設集狀態時，會回傳 `name: "none"`、`network: false`、`environmentState: "off"` 與 `fallback: []`。設定預設集時會回傳 `config`、`tabs`、`appliesOn` 與 `borrowedTabsExcluded`。`appliesOn` 在 Chrome 是 `immediate; environment on next navigation`，在 Firefox 是 `immediate`。要設定預設集，請省略 `cmd`。其他 `cmd` 值會回傳 `invalid_args`。
+
+## 成本與限制 [#costs-and-limits]
+
+- 比對在擴充功能背景中執行，所有分頁共用同一個過濾引擎。請求不會送到 daemon。
+- 最後一個過濾中的分頁停止過濾 30 秒後，引擎資料即被釋放。下一次套用預設集時會重新載入。
+- 網路過濾的變更會套用到既有的任務分頁與框架。在 Chrome，指令碼執行設定會套用到既有文件，環境註冊則套用到下一個文件。在 Firefox，指令碼政策會在文件或框架下次收到回應時套用。
+- Chrome 在重新設定分頁時，會先停用該分頁每個目標上的攔截。忙碌的框架延後其餘操作時，頁面請求仍可繼續。安裝新的預設集需要目前的文件有回應。頁面沒有回應時，請用 `close_session` 復原。
+- 導覽時，已套用的預設集設定相同且 `environment` 關閉，就可以沿用攔截及狀態計數器。Chrome 還要求根目標已就緒，而且沒有其他預設集變更正在進行。
+- 清單載入失敗時，請求會不經過濾而通過，狀態會保留原因。`zen` 的類型封鎖仍然有效。
+- Chrome 每個分頁最多攔截 128 個目標。超出的框架會放行（fail open），狀態會記錄原因。Firefox 沒有每個分頁的目標數上限。
+- Chrome 重新啟動擴充功能 worker 後，既有分頁的狀態會回報 `none`，直到受控制的導覽重新套用已儲存的工作階段組態。不會重試任何網站動作。
+- `pnpm run filters:update` 會下載上游清單，更新 gzip 檔與 `sources.lock.json`，並在下載錯誤或回應無效時失敗。清單與其記錄的 SHA-256 不符時，建置會失敗。
+
+## Firefox [#firefox]
+
+Firefox 版本使用相同的模式、清單與工作階段設定。網路過濾在會阻擋的 `webRequest` 監聽器中執行，環境注入無法使用，被封鎖的頂層頁面會讓分頁停留在目前的頁面。差異請見 [Firefox](https://oh-my-webbridge.github.io/md/zh-tw/firefox/content.md#presets)。
 
 # Firefox (https://oh-my-webbridge.github.io/zh-tw/firefox/)
 
@@ -473,28 +522,16 @@ zh-CN 的轉換先套用 OpenCC 的詞彙表（`twp` 轉 `cn`），再套用 `sc
 
 Firefox 版本是適用於 Firefox 153 以上的 MV3 擴充功能。它與同一個 daemon 配對，並提供與 Chrome 擴充功能相同的動作，差異列於[動作](#actions)。Chrome 擴充功能使用 CDP 之處，Firefox 擴充功能改用 WebExtension API：頁面動作在內容指令碼中執行；預設集、網路擷取與額外的請求標頭使用會阻擋的 `webRequest` 監聽器；螢幕截圖使用 `tabs.captureTab`；`evaluate` 使用 `userScripts`。
 
-<Figure
-  src="/media/diagrams/firefox-setup-steps.png"
-  alt="Firefox 擴充功能三步設定流程：從 AMO 或 about:debugging 安裝、輸入 omw token 配對，並使用 --browser firefox 指定工作階段。"
-  caption="三個步驟完成 Firefox 安裝、配對與多瀏覽器路由，可單獨使用或與 Chrome 並行。"
-  width={1280}
-  height={360}
-/>
+<Figure src="/media/diagrams/firefox-setup-steps.png" alt="Firefox 擴充功能三步設定流程：從 AMO 或 about:debugging 安裝、輸入 omw token 配對，並使用 --browser firefox 指定工作階段。" caption="三個步驟完成 Firefox 安裝、配對與多瀏覽器路由，可單獨使用或與 Chrome 並行。" width={1280} height={360} />
 
 ## 安裝 [#install]
 
-<Card
-  title="從 Firefox 附加元件商店安裝"
-  description="將已簽章的擴充功能加到 Firefox。"
-  href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/"
-  external
-/>
+<Card title="從 Firefox 附加元件商店安裝" description="將已簽章的擴充功能加到 Firefox。" href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/" external />
 
 Firefox 開啟初始設定頁面後，請[與本機 daemon 配對](#pairing-and-permissions)。
 
 <Accordions>
 <Accordion title="開發或自行發布時手動安裝" id="manual-installation">
-
 每個發行版本有兩個 Firefox 檔案。請都以 `SHA256SUMS` 核對。
 
 - `omw-<version>-firefox-mv3.tar.zst` 內含擴充功能目錄。以 `zstd -dc archive.tar.zst | tar -xf - -C <directory>` 解開。
@@ -520,7 +557,6 @@ Firefox 正式版與 Beta 版只安裝由 Mozilla 簽章的擴充功能。已簽
 AMO 會在簽章前驗證每次提交。簽章最多可能需要 24 小時，而且每個版本都需要各自的簽章。
 
 Firefox ESR、Developer Edition、Nightly 與未加品牌的建置版本，在 `about:config` 中 `xpinstall.signatures.required` 為 `false` 時，可安裝未簽章的 `.xpi`。
-
 </Accordion>
 </Accordions>
 
@@ -607,279 +643,151 @@ Firefox 預設集使用與 Chrome 相同的模式、過濾清單、引擎與工�
 - 清單載入失敗時，請求會不經過濾而通過，`zen` 的類型封鎖仍然有效。下一次設定預設集時會重新載入清單。
 - 最後一個過濾中的分頁停止過濾 30 秒後，引擎資料即被釋放。
 
-
-# 快速開始 (https://oh-my-webbridge.github.io/zh-tw/getting-started/)
+# Windows (https://oh-my-webbridge.github.io/zh-tw/windows/)
 
 > **技術預覽**
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-Chrome 與 Firefox 可以並行使用，且各自獨立配對。
+oh-my-webbridge 在 Windows 上使用與 macOS、Linux 相同的 daemon、擴充功能與指令。daemon `omw.exe` 與瀏覽器都在 Windows 上執行。Agent 可以從 WSL2、Git Bash 或 Python 3 呼叫 `omw`。Agent 不得在 PowerShell 中以 JSON 引數執行 `omw`，請見[為 Agent 選擇 shell](#choose-a-shell-for-agents)。
 
-<Figure
-  src="/media/diagrams/getting-started-steps.png"
-  alt="四步驟快速開始流程：安裝 omw daemon、載入並配對擴充功能、開啟任務工作階段、執行操作並清理分頁。"
-  caption="從安裝本機 daemon 到執行第一個隔離工作階段的四步流程總覽。"
-  width={1280}
-  height={360}
-/>
+<Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows 架構圖：PowerShell、Git Bash 與 WSL2 透過回環介面共用原生 omw.exe daemon，並連接 Windows Chrome 或 Firefox。" caption="單一原生 omw.exe daemon 同時服務 PowerShell、Git Bash 與 WSL2。" width={1280} height={360} />
 
 ## 系統需求 [#requirements]
 
-擴充功能和 daemon 使用相同的通訊協定即可連線；新動作可能需要更新。`omw doctor` 會分別顯示每個瀏覽器的擴充功能版本和相容狀態。連線設定會列出雙方版本。舊元件若未提供版本，會顯示為未知。
+- Windows 10 22H2 以上版本，或 Windows 11，x64 或 Arm64。
+- Chrome 156 或更新版本，或 Firefox 153 或更新版本，且與 daemon 在同一台電腦上。
+- `install.ps1` 需要 Windows PowerShell 5.1 或 PowerShell 7。`install.sh` 在 Git Bash 或 WSL 中執行。
 
-更新時請安裝對應的 daemon 執行檔與瀏覽器商店版本。透過服務管理員重新啟動使用者服務；手動啟動的 daemon 可用 `omw stop` 和 `omw start` 重新啟動。保留設定和配對，並從同一發行版本的 agent kit 更新 Skill。兩個瀏覽器重新連線後，執行 `omw doctor` 確認。
+每個發行版本提供 `omw-<version>-windows-amd64.zip` 與 `omw-<version>-windows-arm64.zip`，兩者都內含 `bin/omw.exe`。
 
-- Chrome 156 或更新版本，或 Firefox 153 或更新版本。
-- macOS、Linux、Windows 10 22H2 以上版本或 Windows 11（見 [Windows](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md)），且與瀏覽器在同一台電腦上。
-- 安裝指令碼需要 `curl` 與 `tar`，或 Windows PowerShell 5.1 以上版本。解開 `.tar.zst` 發行版本封存檔需要 `zstd`。
-- 從原始碼建置需要 Go 1.27.3、Node 24 與 pnpm 11。
+## 安裝 [#install]
 
-## 安裝 daemon [#install-the-daemon]
+請依照「開始使用」中的[安裝指令碼](https://oh-my-webbridge.github.io/md/zh-tw/getting-started/content.md#install-the-daemon)操作。在 Windows 上，指令碼會：
 
-<Tabs items={["安裝指令碼", "發行版本封存檔", "從原始碼建置"]}>
-<Tab value="安裝指令碼">
+- 把 `omw.exe` 安裝到 `%LOCALAPPDATA%\Programs\oh-my-webbridge`，或 `-InstallDir`、`--dir` 指定的目錄。
+- 把該目錄加入 Windows 使用者的 `Path`，新開啟的終端機會套用。
+- 從 WSL 執行時，把 `~/.local/bin/omw` 連結到 Windows 版的 `omw.exe`。
 
-在 macOS、Linux、WSL 與 Git Bash 中：
+組態目錄是 `%AppData%\oh-my-webbridge`，內含 `config.json`（存放 token）、`daemon.log` 與 `artifacts\`。請勿把 token 放進記錄檔或對話。
 
-```sh
-curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash
-```
-
-在 Windows PowerShell 中：
+## 啟動 daemon [#start-the-daemon]
 
 ```powershell
-irm https://oh-my-webbridge.github.io/install.ps1 | iex
+omw start
 ```
 
-指令碼會下載適用於你系統的最新發行版本，並以 `SHA256SUMS` 核對。它把 `omw` 安裝到 `~/.local/bin`，或把 `omw.exe` 安裝到 `%LOCALAPPDATA%\Programs\oh-my-webbridge` 並把該目錄加入使用者 `Path`。接著啟動 daemon，並把 agent skill 安裝到 `~/.agents/skills`（供 Codex 與其他支援 Agent Skills 的用戶端使用）；若偵測到已安裝 Claude Code，也會一併安裝到 `~/.claude/skills`。再次執行會就地更新：執行中的 daemon 會停止，執行檔被取代後 daemon 再次啟動。
+`omw start` 以不含主控台視窗的方式執行 daemon。daemon 會脫離啟動它的終端機或 SSH 工作階段的 job object，所以關閉該終端機不會停止 daemon。
 
-| `install.sh`      | `install.ps1`     | 作用                                           |
-| ----------------- | ----------------- | ---------------------------------------------- |
-| `--service`       | `-Service`        | 以 `omw service install` 在登入時啟動 daemon。 |
-| `--version X.Y.Z` | `-Version X.Y.Z`  | 安裝指定的發行版本，而非最新版本。             |
-| `--dir DIR`       | `-InstallDir DIR` | 安裝到 `DIR`。                                 |
-| `--no-start`      | `-NoStart`        | 不啟動 daemon。                                |
-| `--no-skill`      | `-NoSkill`        | 不安裝 agent skill。                           |
-
-`install.sh` 的選項放在 `bash -s --` 之後，`install.ps1` 的選項透過指令碼區塊傳入：
-
-```sh
-curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash -s -- --service
-```
+若要在登入時啟動 daemon，請執行：
 
 ```powershell
-& ([scriptblock]::Create((irm https://oh-my-webbridge.github.io/install.ps1))) -Service
-```
-
-兩個指令碼都以 `OMW_VERSION` 與 `OMW_INSTALL_DIR` 設定版本與目錄。從 Git Bash 與 WSL 執行時，`install.sh` 會安裝 Windows 版的 `omw.exe`，因為瀏覽器在 Windows 上執行；WSL 另外會把 `~/.local/bin/omw` 連結到它。[Windows](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md) 說明 shell、路徑與登入項目。
-
-</Tab>
-<Tab value="發行版本封存檔">
-
-從[發行版本頁面](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)下載適用於你平台的封存檔，並以同一個發行版本中的 `SHA256SUMS` 檔案核對：macOS 與 Linux 為 `omw-<version>-<os>-<arch>.tar.gz` 或 `.tar.zst`，Windows 為 `omw-<version>-windows-<arch>.zip`。接著解開封存檔：
-
-```sh
-tar -xzf omw-<version>-darwin-arm64.tar.gz -C "$HOME/.local"
-```
-
-封存檔內含 `bin/omw`（Windows 為 `bin/omw.exe`）、`README.md` 與授權檔。請把執行檔放在 `PATH` 內；登入時啟動的服務會記錄該路徑。
-
-</Tab>
-<Tab value="從原始碼建置">
-
-在儲存庫根目錄執行建置：
-
-```sh
-pnpm install
-pnpm run build
-go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
-```
-
-`pnpm run build` 會把 Chrome 擴充功能寫入 `dist/extension`，把 Firefox 擴充功能寫入 `dist/extension-firefox`，並把 SDK 寫入 `dist/sdk.mjs`。
-
-</Tab>
-</Tabs>
-
-## 安裝擴充功能 [#install-the-extension]
-
-<Cards>
-  <Card
-    title="Chrome 線上應用程式商店"
-    description="將 oh-my-webbridge 加到 Chrome。"
-    href="https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi"
-    external
-  />
-  <Card
-    title="Firefox 附加元件"
-    description="將 oh-my-webbridge 加到 Firefox。"
-    href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/"
-    external
-  />
-</Cards>
-
-從商店安裝的擴充功能由瀏覽器更新。本機的 `omw` daemon 請另外從 [GitHub 發行版本](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)更新。
-
-<Accordions>
-<Accordion title="手動載入 Chrome 版本">
-
-<Steps>
-<Step>
-
-#### 準備擴充功能資料夾 [#準備擴充功能資料夾]
-
-用 `SHA256SUMS` 核對並解開 `omw-<version>-chrome-mv3.tar.zst`，或使用從原始碼建置的 `dist/extension`。資料夾根目錄包含 `manifest.json`。
-
-</Step>
-<Step>
-
-#### 在 Chrome 載入資料夾 [#在-chrome-載入資料夾]
-
-開啟 `chrome://extensions`，開啟**開發人員模式**，選擇**載入未封裝項目**，再選取擴充功能資料夾。
-
-</Step>
-</Steps>
-
-</Accordion>
-<Accordion title="手動載入 Firefox 版本">
-
-請依照[暫時載入或自行發布的安裝步驟](https://oh-my-webbridge.github.io/md/zh-tw/firefox/content.md#manual-installation)操作。Firefox 結束時會移除暫時性附加元件。
-
-</Accordion>
-</Accordions>
-
-## 設定瀏覽器 [#set-up-the-browser]
-
-安裝擴充功能後，會開啟初始設定頁面。瀏覽器尚未配對、daemon 未執行，或 daemon 拒絕連線時，可在彈出式視窗中按**開啟初始設定**重新開啟該頁面。
-
-<Steps>
-<Step>
-### 啟動 daemon [#start-the-daemon]
-
-執行 `omw start`。它會在背景啟動 daemon，並印出 `started`；若已有 daemon 在執行，則印出 `already running`。頁面連上 daemon 後，這個步驟會自動完成；在此之前，頁面顯示「正在等待 127.0.0.1:17373 上的 daemon」。
-
-</Step>
-<Step>
-### 配對這個瀏覽器 [#pair-this-browser]
-
-執行 `omw pair`。它會印出六位數的配對碼，例如 `482 913`，有效時間為 5 分鐘，可嘗試 5 次。把配對碼輸入配對碼欄位。擴充功能會儲存 daemon 的 token，並顯示「這個瀏覽器已配對。」
-
-</Step>
-<Step>
-### 和 Agent 試試看 [#try-it-with-an-agent]
-
-以 `omw install-skill ~/.agents/skills` 安裝 Agent 技能，再請 Agent 執行瀏覽器任務，例如讀取作用中的分頁。
-
-</Step>
-</Steps>
-
-Firefox 在最後一步之前多一個步驟：**允許指令碼**，其按鈕使用相同的文字。`evaluate` 動作需要選用的使用者指令碼權限；你可以在該步驟授予，也可以之後到**設定**，再到**網頁**授予。
-
-擴充功能的頁面、彈出式視窗與工具列提示使用瀏覽器的語言。若要改用其他語言，請在初始設定頁或設定頁側欄底部開啟語言選單。擴充功能提供英文、繁體中文（台灣、香港與澳門）與簡體中文。
-
-<Demo name="setup" alt="初始設定頁面，顯示各個步驟、配對碼欄位與已連線狀態。" />
-
-## 登入時啟動 [#start-at-login]
-
-先把執行檔移到你打算長期使用的路徑，再執行：
-
-```sh
 omw service install
 ```
 
-在 macOS 上，這個指令會寫入 `~/Library/LaunchAgents/app.oh-my-webbridge.plist`，並以 `launchctl` 載入。在 Linux 上，它會寫入 `~/.config/systemd/user/oh-my-webbridge.service`，並以 `systemctl --user` 啟用該 unit。這個 unit 會以安裝指令所用的組態目錄執行 `omw serve`。在 Windows 上，它會在 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下寫入名為 `oh-my-webbridge` 的值；請見[啟動 daemon](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md#start-the-daemon)。安裝服務之前，請先停止由 `omw start` 啟動的 daemon，因為服務會自行啟動另一個 daemon。在所有平台上，都可用下列指令移除項目並停止 daemon：
+這個指令會在 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下寫入名為 `oh-my-webbridge` 的值，並立即啟動 daemon。該值以本機的路徑執行 `"C:\Windows\System32\conhost.exe" --headless "...\omw.exe" serve --home "..."`，所以登入時不會開啟視窗，也不需要系統管理員權限。`omw service uninstall` 會移除該值並停止 daemon。詳見 [CLI 參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#service-install-and-uninstall)。
 
-```sh
-omw service uninstall
+## 為 Agent 選擇 shell [#choose-a-shell-for-agents]
+
+`omw call SESSION ACTION [JSON|-]` 以 JSON 物件作為引數。引數為 `-` 時，則從 stdin 讀取該物件。引號的處理方式決定物件能否完整送達。請依下列順序，使用 Agent 能執行的第一個 shell：
+
+1. [WSL2](#wsl2)（建議）。可使用 bash 的引號規則，daemon 仍在 Windows 上執行。
+2. [Git Bash](#git-bash)。使用 bash 的引號規則，但要留意路徑被改寫。
+3. [Python 3](#python-3)。完全不經過 shell 引號。
+
+<Callout type="error" title="不要在 PowerShell 中以 JSON 引數執行 omw">
+Windows PowerShell 5.1 把引數傳給原生程式時，不會跳脫引數內的雙引號。這一行
+
+```powershell
+omw call research navigate '{"url":"https://example.com"}'
 ```
 
-`omw stop` 會要求執行中的 daemon 結束，並保留已開啟的分頁。已安裝服務時，請使用 `omw service uninstall`，以免 daemon 再次啟動。
+送到 `omw` 時變成 `{url:https://example.com}`，並以 `omw: args must be a JSON object` 失敗。PowerShell 7.3 以後改變了原生引數的傳遞方式（`$PSNativeCommandArgumentPassing`），所以同一行在不同版本上的行為不同。在雙引號字串中，`$` 會展開變數，反引號是跳脫字元，與 bash 不同。
 
-## 安裝 Agent 技能 [#install-the-agent-skill]
-
-`omw install-skill DIR` 會將指南和同版本的參考文件安裝到 `DIR/oh-my-webbridge/`。更新 CLI 後，執行 `omw install-skill --refresh DIR` 即可更新這些檔案，並保留其他檔案。`omw skill` 會輸出入口指南。
-
-## 第一批指令 [#first-commands]
-
-```sh
-omw call research navigate '{"url":"https://example.com","group_title":"Research"}'
-omw call research snapshot
-omw call research evaluate '{"code":"document.title"}'
-omw call research close_session
-```
-
-`omw call` 後的第一個引數是工作階段名稱；每項任務使用一個名稱。每個指令都會在 stdout 印出 JSON。
-
-- `navigate` 會在標題為 `Research` 的新群組中開啟背景分頁，並回傳分頁 id。同一個工作階段之後的導覽會重用該分頁；傳入 `newTab` 則開啟另一個分頁。
-- `snapshot` 會回傳無障礙樹，其中的 `@e` 參照可供 `click` 與 `fill` 使用。
-- `evaluate` 會回傳運算式的值。
-- `close_session` 會關閉該工作階段擁有的分頁，並釋放任何借用的分頁。
-
-第三個引數是 JSON 物件。傳入 `-` 可從 stdin 讀取，避免 shell 引號問題：
-
-```sh
-omw call research evaluate - < request.json
-```
-
-兩個瀏覽器都已連線時，請在 `omw call` 後立即指定其中一個：
-
-```sh
-omw call --browser firefox research snapshot
-```
-
-## 檢查連線 [#check-the-connection]
-
-`omw doctor` 會在 stderr 印出組態檔路徑，在 stdout 印出狀態 JSON，然後在 stderr 為每個瀏覽器印出一行：
-
-```text
-chrome: connected (VERSION)
-firefox: not connected
-```
-
-`omw status` 會印出相同的狀態 JSON 與瀏覽器行，但不印組態檔路徑。daemon 沒有回應時，兩者都以非零狀態碼結束。
-
-<Callout type="warn" title="token 就是瀏覽器的憑證">
-
-`omw connection` 會印出 daemon 端點與 token。任何持有 token 的人都能操控兩個已配對的瀏覽器，因此請不要讓它出現在記錄檔或聊天中。若要不使用六位數配對碼來配對，請到**設定**，再到**進階**，再到 **daemon token**，貼上 64 個十六進位字元。
-
+如果 Agent 的 shell 工具只能執行 PowerShell，請讓它以指令碼檔案執行 `wsl -e bash -lc "..."` 或 Git for Windows 的 `bash`，或執行 `python file.py`。使用者本人可以用 PowerShell 執行 `install.ps1`，以及不含 JSON 的指令：`omw start`、`omw status`、`omw pair` 與 `omw doctor`。
 </Callout>
 
+## WSL2 [#wsl2]
 
-# oh-my-webbridge (https://oh-my-webbridge.github.io/zh-tw/)
+在 Windows 上、瀏覽器旁邊執行 daemon。在 WSL 中執行 `omw`（`install.sh` 建立的連結），或透過 WSL 互通性執行 `omw.exe`。
 
-> **技術預覽**
->
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+請勿為此在 WSL 中安裝 Linux 版的 `omw`。在 WSL2 預設的 NAT 網路下，WSL 內的 `127.0.0.1` 不是 Windows 的 `127.0.0.1`，所以 Linux 版的 `omw` 連不到 Windows 上的 daemon。Windows 上的瀏覽器也讀不到 Linux 路徑。
 
-Agent 或指令碼送出的指令，會在你日常使用的 Chrome 或 Firefox 設定檔中執行，因此頁面保有該設定檔的登入狀態、cookie 與擴充功能。daemon 與瀏覽器在同一台電腦上執行，只監聽 `127.0.0.1:17373`。
+以加引號的 heredoc 從 stdin 傳入 JSON，讓 bash 與互通性都不會更動引號：
 
-1. Agent 或指令碼透過 `omw call` 或 SDK 送出指令。
-2. `omw` daemon 檢查 token，再透過 WebSocket 把指令轉送給某個瀏覽器中的擴充功能。
-3. 擴充功能在分頁中執行指令，並回傳 JSON。
+```sh
+omw call research navigate - <<'JSON'
+{"url":"https://example.com"}
+JSON
+```
 
-一個 daemon 可同時服務 Chrome 與 Firefox。每個瀏覽器只需配對一次，token 由其擴充功能保存。
+daemon 與瀏覽器讀寫的是 Windows 路徑：
 
-<Demo
-  name="activity-form"
-  alt="Agent 在借用的分頁中玩 The Password Game：指標與焦點框標出密碼欄位，密碼逐字出現，規則一條接一條變成綠色。"
-/>
+- 轉換你傳入的每個路徑：`screenshot` 與 `save_as_pdf` 的 `path`、`upload` 的 `files`，以及 `install-skill` 的目錄。`wslpath -w` 會印出 Windows 格式。在 JSON 字串中，請把該格式的反斜線寫成兩個，或改用 `wslpath -m`，它會印出 `C:/Users/me/page.png`。
+- 在 WSL 中讀取之前，用 `wslpath -u` 轉換每個傳回的路徑。`screenshot` 回覆中的 `path` 是 Windows 路徑，例如位於組態目錄的 `artifacts\` 之下：
 
-## Agent 能做什麼 [#what-an-agent-can-do]
+```sh
+wslpath -u 'C:\Users\me\AppData\Roaming\oh-my-webbridge\artifacts\x.png'
+# /mnt/c/Users/me/AppData/Roaming/oh-my-webbridge/artifacts/x.png
+```
 
-- 在背景開啟分頁，每個工作階段使用一個分頁群組。群組標題取自 `group_title` 或工作階段名稱。分頁群組只在畫面上區隔不同任務；所有分頁共用同一個設定檔及其 cookie。
-- 以文字讀取頁面（`read_page`），或取得帶有 `@e` 參照的無障礙快照（`snapshot`），供後續動作指定目標。
-- 點擊、輸入與填寫表單欄位。Chrome 透過 DevTools 協定送出這些輸入，因此頁面收到的是受信任事件；Firefox 以不受信任事件送出點擊與按鍵，頁面可能忽略這些事件。
-- 在兩種瀏覽器中擷取螢幕截圖，並可在 Chrome 中把頁面存成 PDF。
-- 在兩種瀏覽器中讀取網路請求，並可在 Chrome 中讀取主控台訊息。
-- 沒有現成動作能完成任務時，可在 Chrome 中送出原始 CDP 指令。
+```sh
+omw install-skill "$(wslpath -w ~/.agents/skills)"
+```
 
-## 接下來看哪裡 [#where-to-go-next]
+## Git Bash [#git-bash]
 
-- [快速開始](https://oh-my-webbridge.github.io/md/zh-tw/getting-started/content.md)：安裝 daemon 與擴充功能，配對瀏覽器，並執行第一批指令。
-- [工作階段與分頁](https://oh-my-webbridge.github.io/md/zh-tw/sessions/content.md)：每項任務一個工作階段，各有自己的分頁與分頁群組。
-- [Agent 活動](https://oh-my-webbridge.github.io/md/zh-tw/activity/content.md)：光暈、焦點框與工具列圖示，用來標示 Agent 正在控制的分頁。
-- [動作](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md)：所有動作、其引數，以及會回傳的錯誤。
+Git Bash（Git for Windows）會在使用者的 `Path` 中找到 `omw.exe`。與 WSL 相同，從 stdin 傳入 JSON：
 
+```sh
+omw call research navigate - <<'JSON'
+{"url":"https://example.com"}
+JSON
+```
+
+- MSYS 會改寫看起來像 POSIX 路徑的命令列引數。以 `/` 開頭的引數會變成 `C:/Program Files/Git/...`。stdin 上的 JSON 不會被改寫。若某個指令的引數必須以 `/` 開頭，請設定 `MSYS_NO_PATHCONV=1`。
+- 以 `cygpath -w` 轉換路徑。
+- 在 JSON 字串中，Windows 路徑請寫成正斜線（`C:/Users/me/page.png`）或兩個反斜線。
+
+## Python 3 [#python-3]
+
+以引數清單呼叫 `omw`，並從 stdin 傳入 JSON。把程式碼放進 `.py` 檔案，再執行 `python file.py`。不要在 PowerShell 中使用 `python -c "..."`，那會把 PowerShell 的引號問題帶回來。
+
+```python
+import json, subprocess
+
+def omw(session, action, **args):
+    done = subprocess.run(
+        ["omw", "call", session, action, "-"],
+        input=json.dumps(args),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    reply = json.loads(done.stdout) if done.stdout else {}
+    if done.returncode != 0:
+        raise RuntimeError(done.stderr.strip() or reply)
+    return reply["result"]
+
+print(omw("research", "navigate", url="https://example.com"))
+```
+
+`json.dumps` 會跳脫反斜線，所以 Windows 路徑可以直接傳入。
+
+## 疑難排解 [#troubleshooting]
+
+- `omw doctor` 會印出組態路徑、狀態 JSON，以及每個瀏覽器各一行的連線狀態。請先執行它。
+- `%AppData%\oh-my-webbridge\daemon.log` 記錄 daemon 的輸出。
+- 當另一個 daemon，或使用其他 `OMW_HOME` 的 daemon 佔用 `127.0.0.1:17373` 時，`omw start` 會回報 `port occupied or credential mismatch`。請在啟動它時所用的同一個 `OMW_HOME` 下執行 `omw stop` 來停止它。
+- 對執行中的 daemon 再次執行安裝指令碼是安全的：指令碼會停止 daemon、取代執行檔，再重新啟動。
+
+## 解除安裝 [#uninstall]
+
+1. 若安裝過登入項目，請執行 `omw service uninstall`。
+2. 執行 `omw stop`。
+3. 刪除 `%LOCALAPPDATA%\Programs\oh-my-webbridge` 與 `%AppData%\oh-my-webbridge`。
+4. 在**環境變數**中，從使用者的 `Path` 移除 `%LOCALAPPDATA%\Programs\oh-my-webbridge`。
+5. 從 Chrome 或 Firefox 移除擴充功能。
 
 # 遷移到 oh-my-webbridge (https://oh-my-webbridge.github.io/zh-tw/migration/)
 
@@ -1070,174 +978,348 @@ await task.close();
 
 在擴充功能模式下需要原始協定時，請用 `cdp` 動作送出指令，或以帶 Bearer 標頭的 WebSocket 用戶端開啟 `/devtools/page/{tabId}`。請見 [CDP](https://oh-my-webbridge.github.io/md/zh-tw/reference/cdp/content.md)。
 
-
-# 頁面預設集 (https://oh-my-webbridge.github.io/zh-tw/presets/)
+# CLI (https://oh-my-webbridge.github.io/zh-tw/reference/cli/)
 
 > **技術預覽**
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-預設集是工作階段組態的一部分。它套用在工作階段擁有的任務分頁上，包括之後才開啟的分頁。
+`omw` 是 Go daemon，也是它的命令列用戶端。它只監聽 `127.0.0.1:17373`。使用 `serve` 或 `start` 啟動 daemon 後，即可執行 `stop`、`status`、`doctor`、`pair`、`profiles`、`capabilities` 與 `call`。
 
-| 模式      | 網路                       | 環境                         | 用途                                 |
-| --------- | -------------------------- | ---------------------------- | ------------------------------------ |
-| `anti-ad` | 內建的過濾清單             | 選用，預設關閉               | 一般任務頁面                         |
-| `zen`     | `anti-ad` 加上資源類型限制 | 選用，`zen` 封鎖指令碼時略過 | 靜態頁面或封存頁面、大量閱讀         |
-| `none`    | 不做預設集攔截             | 關閉                         | 被預設集弄壞的頁面，或不要過濾的執行 |
+即使 daemon 已停止，仍可使用 `contributor`、`stats` 與 `report-issue` 管理本機統計。
 
-<Tabs items={["anti-ad", "none"]}>
-  <Tab value="anti-ad">
-    <Demo
-      name="presets"
-      still
-      alt="任務分頁中的新聞首頁套用 anti-ad 預設集：報導占滿頁面，廣告版位都不見了。"
-    />
-  </Tab>
-  <Tab value="none">
-    <Demo
-      name="presets-none"
-      still
-      alt="同一個新聞首頁，預設集設為 none：橫幅廣告、側欄方塊與資訊流中的方塊都顯示廣告。"
-    />
-  </Tab>
-</Tabs>
+| 指令                    | 用途                                               |
+| ----------------------- | -------------------------------------------------- |
+| `omw serve`             | 在前景執行 daemon。                                |
+| `omw start`             | 啟動背景 daemon；daemon 已在執行時也可以安全執行。 |
+| `omw stop`              | 停止 daemon，並保持分頁開啟。                      |
+| `omw status`            | 印出 daemon 狀態，以及每個瀏覽器一行的狀態。       |
+| `omw doctor`            | 與 `status` 相同，另外印出組態檔路徑。             |
+| `omw pair`              | 印出瀏覽器擴充功能的配對碼。                       |
+| `omw connection`        | 印出 token、金鑰指紋與連線的加密狀態。             |
+| `omw call`              | 對工作階段送出一個動作。                           |
+| `omw profiles`          | 列出已配對的設定檔、設定別名或確認工作階段綁定。   |
+| `omw capabilities`      | 在開啟工作階段前查詢動作和權限。                   |
+| `omw contributor`       | 管理本機的 CLI 動作統計。                          |
+| `omw stats`             | 查看動作耗時與失敗次數。                           |
+| `omw report-issue`      | 記錄一次問題並印出 Issue 草稿。                    |
+| `omw service install`   | 登入時啟動 daemon，並立即啟動。                    |
+| `omw service uninstall` | 移除登入項目並停止 daemon。                        |
+| `omw update`            | 安裝最新發行版本並重新啟動 daemon。                |
+| `omw filters`           | 檢視或熱更新快取的廣告過濾規則。                   |
+| `omw install-skill`     | 把內附的 Agent 指南寫入指定目錄之下。              |
+| `omw skill`             | 印出內附的 Agent 指南。                            |
+| `omw version`           | 印出 daemon 版本。                                 |
+| `omw help`              | 印出指令清單。                                     |
 
-## 設定預設集 [#set-a-preset]
+每個指令成功時以狀態碼 0 結束。失敗時，指令把 `omw: ` 與錯誤訊息印到 stderr，然後以狀態碼 1 結束。除了 `serve`，每個指令在有更新提醒時都會先把提醒印到 stderr；請見 [update](#update)。
 
-```js
-const browser = await connect("archive");
-
-await browser.preset("anti-ad", { environment: true });
-await browser.navigate("https://example.com");
-
-const status = await browser.call("preset", { cmd: "status" });
-console.log(status);
-```
-
-`preset` 會儲存工作階段的組態，並把它套用到工作階段擁有的分頁上。`navigate` 接受相同的 `preset`、`zen` 與 `environment` 欄位，並在導覽開始後儲存這些欄位。在命令列中：
+## serve [#serve]
 
 ```sh
-omw call archive preset '{"preset":"zen","zen":{"images":true,"fonts":true,"css":false,"javascript":false}}'
-omw call archive preset '{"cmd":"status"}'
+omw serve [--cdp ws://127.0.0.1:9222/devtools/browser/...] [--home DIR]
 ```
 
-尚未選擇預設集的工作階段使用 `anti-ad`，這是新任務分頁的預設。省略的開關會沿用工作階段中的值，切換模式也會保留這些值。要重設開關，請明確傳入 `environment: false` 或個別設定 `zen` 的開關。
+在前景執行 daemon，直到收到 SIGINT 或 SIGTERM（Windows 上為 Ctrl+C）。監聽位址固定為 `127.0.0.1:17373`。如果 `config.json` 指定了其他位址，daemon 會拒絕啟動。
 
-## anti-ad [#anti-ad]
+`--home` 與 `OMW_HOME` 一樣指定組態目錄，並優先於它。Windows 登入項目使用這個旗標，因為 Run 機碼的值無法設定環境變數。
 
-這些清單在建置時編譯進擴充功能。`pnpm run filters:update` 會下載它們，並把 URL、SHA-256 值、日期與原始聲明記錄在 `third_party/filters/sources.lock.json`。預設情況下，擴充功能與 daemon 不會從網路下載規則更新，離線時也能運作。在擴充功能設定中手動開啟「廣告攔截規則熱更新」（或在 `config.json` 設定 `"adblock": true`）後，daemon 才會下載經過雜湊驗證的 `filters.bin` 並通知擴充功能熱更新。
+`--cdp` 讓 daemon 指向一個已啟用遠端偵錯的 Chrome 瀏覽器端點。URL 必須以 `ws://` 或 `wss://` 開頭，並帶有主機。使用這個旗標時，`/devtools/browser` 會代理該端點；請見 [CDP](https://oh-my-webbridge.github.io/md/zh-tw/reference/cdp/content.md#native-mode)。
 
-內含的清單：
+端點不會寫入 `config.json`。該檔案中已有的 `cdp` 欄位會在啟動時讀取，旗標會在該行程中取代它。
 
-- AdGuard Base（已移除與 EasyList 重複的項目）與 AdGuard Tracking Protection
-- EasyList 與 EasyPrivacy
-- uBlock Origin 中已啟用的非地區性預設清單：filters、badware、privacy、unbreak、quick fixes、URLHaus 與 Peter Lowe
+## start [#start]
 
-不包含地區性清單與騷擾類清單。封裝的 uBO scriptlet 與重新導向資源來自 Ghostery 固定版本的副本。
+```sh
+omw start
+```
 
-引擎實作了請求封鎖與例外。重新導向、回應本文與 HTML 改寫、CSP 指令，以及程序式外觀過濾（procedural cosmetics）均未實作。因此，同樣的清單在 uBlock Origin 或 AdGuard 下與在這裡的頁面呈現可能不同。
+在新的工作階段中啟動 `omw serve`，與終端機分離，並把 `OMW_HOME` 設為組態目錄。Windows 上的 daemon 沒有主控台視窗，並離開終端機或 SSH 工作階段的作業物件，所以關閉兩者都不會停止它。輸出寫入該目錄中的 `daemon.log`。每次啟動都會清空該檔案。指令會等待約兩秒，讓 daemon 回應 `/status`。
 
-## zen [#zen]
+成功時印出 `started`；daemon 已在連接埠上回應時，印出 `already running`。當其他行程佔用連接埠，或 token 不符時，指令回報連接埠或憑證不符，並以狀態碼 1 結束。新的 daemon 在這段時間內沒有回應時，指令會印出 `daemon.log` 的內容。
 
-`zen` 在 `anti-ad` 之上增加資源類型封鎖。每個開關都是布林值，`true` 表示封鎖該資源類型。
+## stop [#stop]
 
-| 開關         | 封鎖             | 預設    |
-| ------------ | ---------------- | ------- |
-| `images`     | 圖片與圖片集請求 | `true`  |
-| `fonts`      | 字型請求         | `true`  |
-| `css`        | 樣式表請求       | `false` |
-| `javascript` | 指令碼請求       | `false` |
+```sh
+omw stop
+```
 
-`javascript: true` 也會停止行內指令碼與事件處理常式屬性。Chrome 透過 CDP 停用指令碼執行。Firefox 會在之後的文件與框架回應中加入 `Content-Security-Policy: script-src 'none'`。要在 Firefox 將政策套用到已載入的文件，請重新導覽或重新載入。瀏覽器仍回報指令碼功能為啟用，因此 `<noscript>` 內容維持隱藏。
+送出 `POST /shutdown`，並印出回覆 `{"stopping":true}`。工作階段開啟的分頁會保持開啟。`bindings.json` 中的綁定會保留。
 
-這些限制涵蓋網路請求。行內圖片與 data 圖片、行內 CSS，以及已安裝的 service worker 快取不受影響。需要樣式表或指令碼的網站會因這些開關而損壞。請選擇 `none`，或放寬某個開關，然後重新導覽。
+## status 與 doctor [#status-and-doctor]
 
-## environment [#environment]
+```sh
+omw status
+omw doctor
+```
 
-在 Chrome，`environment: true` 會加入內建清單中的外觀過濾（cosmetics）與 scriptlet，並依文件主機名稱限制套用範圍。這項設定預設關閉。`zen` 的 `javascript` 開啟時，Chrome 會略過這項設定。
+兩者都把 daemon 的 `/status` JSON 印到 stdout，並把每個瀏覽器一行的狀態印到 stderr：
 
-註冊發生在目標文件載入之前，所以這項設定套用於分頁接下來顯示的文件，不會改變已載入的頁面。請重新導覽。跨主機的重新導向，或來自其他主機的框架，只會得到網路過濾，因為防護機制絕不會注入其他主機的規則。
+```text
+chrome: connected (156.0.8078.80) extension 0.3.0, daemon 0.3.0 (same-release)
+firefox: not connected
+```
 
-環境注入不是反機器人的指紋偽造。解析失敗或擲出例外的 scriptlet 只影響它自己。狀態回報的是已安裝，而不是每個 scriptlet 都成功執行。在 Firefox 中，`environment: true` 會被接受，但回報為 `environmentState: "unavailable"`，網路過濾則繼續進行。
+已連線的瀏覽器會顯示擴充功能與 daemon 的版本及其相容狀態。協定不相容時，輸出會列出雙方的協定版本，並指出重新連線前需要更新的元件。
 
-## none [#none]
+`doctor` 會在這些行之前，先把 `config.json` 的路徑、更新模式與上次檢查結果印到 stderr：
 
-`none` 會移除任務分頁上的攔截。透過 `cdp` 安裝的原始 CDP Fetch 處理常式，會與同一分頁上的預設集請求處理常式衝突。請先選擇 `none`。
+```text
+update: auto; latest 0.3.2, checked 2026-11-29T17:00:00+09:00
+```
 
-## 借用的分頁 [#borrowed-tabs]
+`status` 是需要驗證的請求。沒有執行中的 daemon 時，它以狀態碼 1 結束，並印出連線錯誤。
 
-預設集只套用在工作階段擁有的分頁。借用的分頁絕不會被過濾，也不會為借用它的工作階段保留任何預設集狀態。針對借用分頁的導覽若帶有預設集選項，會回傳 `borrowed_tab`。
+## pair [#pair]
 
-## 狀態 [#status]
+```sh
+omw pair
+```
 
-`preset {cmd:"status"}` 會讀取目前分頁。沒有目前分頁時，會以 `{ config }` 回傳工作階段組態。已套用組態的分頁會回傳：
+向 daemon 要求配對碼，並以兩組各三位數的格式印出：
 
-- 組態：`name`、`environment`、`images`、`fonts`、`css`、`javascript`
-- `blocked` 與 `allowed`：自預設集安裝以來的請求數
-- `network`：分頁上的攔截是否作用中
-- `environmentState`：`off`、`active` 或 `unavailable`
-- `fallback`：最多 8 個原因，每個截斷為 300 個字元
+```text
+Enter this code in the oh-my-webbridge extension:
 
-分頁沒有已套用的預設集狀態時，會回傳 `name: "none"`、`network: false`、`environmentState: "off"` 與 `fallback: []`。設定預設集時會回傳 `config`、`tabs`、`appliesOn` 與 `borrowedTabsExcluded`。`appliesOn` 在 Chrome 是 `immediate; environment on next navigation`，在 Firefox 是 `immediate`。要設定預設集，請省略 `cmd`。其他 `cmd` 值會回傳 `invalid_args`。
+    482 913
 
-## 成本與限制 [#costs-and-limits]
+It works once and expires in 5 minutes.
+```
 
-- 比對在擴充功能背景中執行，所有分頁共用同一個過濾引擎。請求不會送到 daemon。
-- 最後一個過濾中的分頁停止過濾 30 秒後，引擎資料即被釋放。下一次套用預設集時會重新載入。
-- 網路過濾的變更會套用到既有的任務分頁與框架。在 Chrome，指令碼執行設定會套用到既有文件，環境註冊則套用到下一個文件。在 Firefox，指令碼政策會在文件或框架下次收到回應時套用。
-- Chrome 在重新設定分頁時，會先停用該分頁每個目標上的攔截。忙碌的框架延後其餘操作時，頁面請求仍可繼續。安裝新的預設集需要目前的文件有回應。頁面沒有回應時，請用 `close_session` 復原。
-- 導覽時，已套用的預設集設定相同且 `environment` 關閉，就可以沿用攔截及狀態計數器。Chrome 還要求根目標已就緒，而且沒有其他預設集變更正在進行。
-- 清單載入失敗時，請求會不經過濾而通過，狀態會保留原因。`zen` 的類型封鎖仍然有效。
-- Chrome 每個分頁最多攔截 128 個目標。超出的框架會放行（fail open），狀態會記錄原因。Firefox 沒有每個分頁的目標數上限。
-- Chrome 重新啟動擴充功能 worker 後，既有分頁的狀態會回報 `none`，直到受控制的導覽重新套用已儲存的工作階段組態。不會重試任何網站動作。
-- `pnpm run filters:update` 會下載上游清單，更新 gzip 檔與 `sources.lock.json`，並在下載錯誤或回應無效時失敗。清單與其記錄的 SHA-256 不符時，建置會失敗。
+配對碼的有效期為 5 分鐘，可嘗試 5 次。指令每 500 ms 輪詢一次 daemon，在擴充功能兌換配對碼時，印出 `Paired with Chrome.` 或 `Paired with Firefox.`。配對碼過期時，指令以狀態碼 1 結束。沒有執行中的 daemon 時，它會印出提示，要求執行 `omw start`。
 
-## Firefox [#firefox]
+## connection [#connection]
 
-Firefox 版本使用相同的模式、清單與工作階段設定。網路過濾在會阻擋的 `webRequest` 監聽器中執行，環境注入無法使用，被封鎖的頂層頁面會讓分頁停留在目前的頁面。差異請見 [Firefox](https://oh-my-webbridge.github.io/md/zh-tw/firefox/content.md#presets)。
+```sh
+omw connection
+```
 
+在 stdout 印出一個 JSON 物件：
 
-# 隱私權 (https://oh-my-webbridge.github.io/zh-tw/privacy/)
+```json
+{
+  "endpoint": "ws://127.0.0.1:17373/extension",
+  "token": "64 hex characters",
+  "protocol": 1,
+  "channel": {
+    "suite": "omw.v2: X25519 Noise KK handshake (ee, es, se, ss), HKDF-SHA256 with the token as salt, AES-256-GCM, per-direction sequence numbers",
+    "version": 1,
+    "daemon_key": "3f2a 91c0 5b7e 0d14 8a62 c9e3 17f0 4b5d",
+    "extension_keys": { "chrome": ["a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31"] },
+    "connections": [
+      {
+        "browser": "chrome",
+        "channel": "omw.v2",
+        "encrypted": true,
+        "extension_key": "a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31"
+      }
+    ]
+  }
+}
+```
 
-> **技術預覽**
->
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+並在 stderr 以逐行文字印出相同的金鑰與連線：
 
-瀏覽器擴充功能與 omw daemon 都在你的電腦上執行。本專案不經營任何伺服器，也不從兩者接收任何資料。
+```text
+daemon key: 3f2a 91c0 5b7e 0d14 8a62 c9e3 17f0 4b5d
+chrome extension key: a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31
+chrome: encrypted (omw.v2), extension key a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31
+```
 
-## 擴充功能讀取的資料 [#data-the-extension-reads]
+token 是以十六進位表示的 32 個隨機位元組，與 `config.json` 保存的值相同。它授權除了 `GET /ping` 與 `POST /pair` 之外的每個請求，包括 CDP 連線，也是加密擴充功能連線金鑰的 salt。請把它當作機密：不要貼到 issue、日誌或網頁中。
 
-為了執行 daemon 送來的指令，擴充功能會讀取瀏覽器中的資料。依指令不同，它會讀取：
+`channel` 描述加密的擴充功能連線。`daemon_key` 是 daemon 金鑰的指紋，`extension_keys` 依瀏覽器列出已配對擴充功能所登記金鑰的指紋。daemon 執行時，`connections` 列出已連線的瀏覽器：`omw.v2` 為加密連線，`omw.v1` 則是加密功能推出前、daemon 以 token 接受的擴充功能版本。請將這些指紋與擴充功能中**設定**、**連線**下的指紋比對。交握細節請見[加密的擴充功能連線](https://oh-my-webbridge.github.io/md/zh-tw/architecture/content.md#encrypted-extension-connection)。
 
-- 工作階段所用分頁，或 [CDP](https://oh-my-webbridge.github.io/md/zh-tw/reference/cdp/content.md) 用戶端所連線分頁中網頁的網址、標題與內容：文字、無障礙樹、元素的值、螢幕截圖與 PDF
-- Cookie 與網頁儲存空間，供 `cookies` 與 `storage` 動作使用
-- 工作階段記錄網路流量期間，分頁的請求與回應
-- 已開啟分頁的網址與標題，供 CDP 目標清單（`/json/list`）使用，以及工作階段尋找要借用的分頁時
+## profiles [#profiles]
 
-開啟彈出式視窗時，它會讀取目前分頁的網址與標題。在擴充功能可以存取的網頁上，它也會讀取網頁語言、結構化資料類型、所選文字的長度，以及網頁中表格、表單欄位、程式碼區塊、影片、圖片與文章的數量。彈出式視窗只用這些值排序提示詞建議，不會把它們送往任何地方。
+```sh
+omw profiles list
+omw profiles rename ID research
+omw profiles bind ID reading
+```
 
-## 資料的去向 [#where-the-data-goes]
+`list` 會列出各配對的 `id`、`alias`、`browser` 和 `connected`。將範例中的 `ID` 換成清單中的 ID。別名須以小寫英文字母開頭，可用小寫英文字母、數字、連字號和底線，最多 48 個字元。更改別名會保留現有工作階段。
 
-配對後，擴充功能把指令結果送給同一台電腦上 `127.0.0.1:17373` 的 daemon。daemon 只接受來自同一台電腦的連線，並把結果交給送出指令的程式，例如 Agent 或指令碼。資料之後如何處理由該程式決定，Agent 可能把網頁內容傳給它使用的模型服務商。
+舊版工作階段只記錄了瀏覽器，無法確認所屬的設定檔時，請用 `bind` 指定。所選設定檔須已連線，並且已回報該工作階段。daemon 寫入第 2 版 `bindings.json` 後，舊版 daemon 須另行指定 `OMW_HOME`。
 
-擴充功能大約每天向 `api.github.com` 查詢公開的發行版本資料。GitHub 會收到一般連線資訊，例如你的 IP 位址。請求不包含 Cookie、憑證、已安裝的版本、daemon token 或瀏覽活動。你可以在擴充功能設定中關閉「自動檢查發行版本」。
+## capabilities [#capabilities]
 
-daemon 啟動 30 秒後與之後每六小時會向 `api.github.com` 查詢公開的發行版本清單，安裝更新時會從 `github.com` 下載發行版本封存檔。請求的 `User-Agent` 帶有 daemon 版本，不包含 token、瀏覽器資料或設定。設定 `OMW_UPDATE=off`，或在 `config.json` 中設定 `"update": "off"`，即可停止這些請求；請見[更新](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#update)。
+```sh
+omw capabilities --browser firefox
+omw capabilities --profile research wait
+```
 
-## 磁碟上的資料 [#data-on-disk]
+指定瀏覽器或設定檔。省略動作名稱會列出所有動作和狀態。指定動作後還能查詢適用範圍、引數格式、批次支援、權限與子指令。在 Firefox 的 `wait` 中執行指令碼前，請先檢查 `argumentPermissions.expression`。等待選擇器符合條件時不需要這項權限。
 
-- 擴充功能把 daemon token、設定與版本檢查快取保存在瀏覽器的擴充功能儲存空間。工作階段狀態保存在工作階段儲存空間，瀏覽器重新啟動時會清除。
-- daemon 把設定（包括 token）、工作階段綁定與上次更新檢查的結果保存在設定目錄：macOS 為 `~/Library/Application Support/oh-my-webbridge`，Linux 為 `~/.config/oh-my-webbridge`，Windows 為 `%AppData%\oh-my-webbridge`，或 `OMW_HOME` 指定的目錄。螢幕截圖與 PDF 寫入指令指定的路徑，未指定時寫入該目錄下的 `artifacts`。
-- `download` 動作儲存的檔案位於瀏覽器的下載資料夾。
+`needs_permission` 表示需要瀏覽器授權，`disabled` 表示該設定檔已關閉此功能，`unsupported` 表示擴充功能不支援此動作。舊版擴充功能可能傳回 `unknown`。查詢會保留現有分頁、設定和工作階段綁定。
 
-## 分析 [#analytics]
+## call [#call]
 
-擴充功能與 daemon 都不含分析、遙測、崩潰報告或廣告。[頁面預設集](https://oh-my-webbridge.github.io/md/zh-tw/presets/content.md)使用的過濾清單隨擴充功能一起提供。
+```sh
+omw call [--browser chrome|firefox | --profile ID_OR_ALIAS] [--timeout-ms N] SESSION ACTION [JSON|-]
+```
 
-## 問題 [#questions]
+對 daemon 送出一個動作，並印出它的 JSON 回覆。工作階段名稱由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。`ACTION` 是[動作參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md)中的其中一個動作。
 
-隱私權相關問題請在 [GitHub Issues](https://github.com/oh-my-webbridge/oh-my-webbridge/issues) 提出。若要私密回報安全性漏洞，請使用 [GitHub Security Advisories](https://github.com/oh-my-webbridge/oh-my-webbridge/security/advisories/new)（本專案唯一受理的漏洞回報管道，詳見 [SECURITY.md](https://github.com/oh-my-webbridge/oh-my-webbridge/blob/main/SECURITY.md)）。
+選用的第三個引數是含有動作引數的 JSON 物件。使用 `-` 時，指令從 stdin 讀取該物件，上限 2 MiB。省略時，daemon 收到 `{}`。
 
+```sh
+omw call research navigate '{"url":"https://example.com/"}'
+echo '{"selector":"#submit"}' | omw call --browser firefox form click -
+```
+
+`--profile` 指定配對的設定檔，`--browser` 指定瀏覽器。兩者都省略時，daemon 優先使用工作階段的綁定。尚未綁定時優先使用已連線的 Chrome。收到 `ambiguous_profile` 時，請用 `--profile` 指定已連線的設定檔。
+
+`--timeout-ms` 設定指令的期限，範圍 1 到 120000 毫秒，與請求本文中的 `timeoutMs` 相同。省略時期限為 30 秒。
+
+```sh
+omw call --timeout-ms 5000 research wait '{"selector":"#done"}'
+```
+
+旗標放在工作階段名稱之前。工作階段名稱以 `-` 開頭時，在它前面加上 `--`。
+
+用戶端最多等待 125 秒。回覆照 daemon 送出的內容印出。HTTP 狀態碼為 400 或以上時，指令在印出回覆後以狀態碼 1 結束。
+
+## 貢獻者模式 [#contributor-mode]
+
+貢獻者模式預設關閉。要追查反覆發生的問題時，可先開啟記錄。設定適用於共用此組態目錄的 `omw call` 指令，直接透過 SDK 或 HTTP 送出的請求不計入統計。
+
+```sh
+omw contributor status
+omw contributor on
+omw stats
+omw report-issue --command click --symptom hidden_trap
+omw contributor off
+omw contributor clear
+```
+
+`on` 開啟記錄，重新啟動後仍有效。`off` 停止記錄並保留資料。`clear` 清除歷史記錄，保持原有設定。即使已開啟記錄，也可設定 `OMW_TELEMETRY=0` 暫停該程序的記錄。
+
+`stats` 按 CLI 版本、瀏覽器與動作統計最近 512 次呼叫。`auto` 表示無法確認瀏覽器。`successRate` 介於 0 與 1 之間。耗時以毫秒為單位，列出中位數與第 95 百分位數。批次指令中途失敗算一次失敗。`failedThenEvaluate` 計算失敗後下一筆記錄是同一瀏覽器與版本的 `evaluate` 的次數。多個工作階段的記錄可能交錯，不能只憑次數判斷兩次呼叫是否相關。
+
+`report-issue` 記錄一次觀察結果並印出本機草稿。請指定動作名稱，並選用 `selector_stale`、`hidden_trap`、`timeout`、`cdp_detached`、`extension_disconnected`、`outcome_unknown`、`action_failed`、`truncated`、`silent_miss`、`evaluate_fallback` 或 `other`。同一版本、動作與問題類別共用一個計數器，手動回報不影響成功率。分享前請先檢閱草稿。累積 128 種組合後，需先清除記錄才能新增其他組合。
+
+組態目錄包含 `contributor.enabled` 開啟標記、`contributor.lock` 鎖定檔與儲存樣本及次數的 `contributor.json`。CLI 不會上傳這些檔案，也不會將指令引數、頁面內容、工作階段名稱或錯誤訊息原文寫入其中。
+
+## service install 與 uninstall [#service-install-and-uninstall]
+
+```sh
+omw service install
+omw service uninstall
+```
+
+`service install` 登錄一個登入項目，以指令所用的組態目錄執行 `omw serve`，並立即啟動 daemon。再次安裝會取代該項目。請先停止由 `omw start` 啟動的 daemon，因為登入項目會啟動自己的 daemon。
+
+| 平台    | 項目                                                                           | 啟用方式                                                                                       |
+| ------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| macOS   | `~/Library/LaunchAgents/app.oh-my-webbridge.plist`                             | 先以 `launchctl bootout` 卸載已載入的項目，再執行 `launchctl bootstrap gui/$UID`               |
+| Linux   | `~/.config/systemd/user/oh-my-webbridge.service`                               | `systemctl --user daemon-reload`，然後 `systemctl --user enable --now oh-my-webbridge.service` |
+| Windows | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下的 `oh-my-webbridge` 值 | 下次登入時生效；指令也會執行 `omw start`                                                       |
+
+macOS 與 Linux 的服務讓 daemon 持續執行：macOS 使用 `KeepAlive`，Linux 使用 `Restart=on-failure`，延遲 3 秒。macOS 會捨棄輸出；systemd 單元保留預設的 journal。Windows 項目執行 `"C:\Windows\System32\conhost.exe" --headless "PATH\omw.exe" serve --home "DIR"`（使用本機的 Windows 目錄），所以登入時不會開啟主控台視窗，也不需要系統管理員權限。指令以 `REG_SZ` 儲存，路徑都已解析。
+
+`service uninstall` 移除該項目。在 macOS 與 Linux 上由服務管理員停止 daemon；在 Windows 上，指令會要求執行中的 daemon 結束，並印出 `stopped`。沒有安裝項目時，指令以狀態 1 結束。
+
+## update [#update]
+
+```sh
+omw update
+omw update --check
+omw update --daemon
+```
+
+daemon 啟動 30 秒後會到 GitHub 查詢發行版本（過去六小時內已查詢過則略過），之後每六小時查詢一次。遇到較新的發行版本時，處理方式取決於更新模式：
+
+| 模式           | 沒有破壞性變更的發行版本       | 含破壞性變更的發行版本 |
+| -------------- | ------------------------------ | ---------------------- |
+| `auto`（預設） | 就地安裝，然後 daemon 重新啟動 | 每個指令都顯示提醒     |
+| `notify`       | 每個指令都顯示一行提醒         | 每個指令都顯示提醒     |
+| `off`          | 不查詢                         | 不查詢                 |
+
+`OMW_UPDATE` 設定模式，並優先於 `config.json` 中的 `"update"`。發行說明列出破壞性變更的發行版本即視為含破壞性變更；提醒涵蓋所有比執行中版本更新的發行版本，所以含破壞性變更的版本之後即使還有修正版，仍需要執行 `omw update`。
+
+自動更新會下載適用於該平台的封存檔（`.tar.gz`，Windows 為 `.zip`），以該發行版本的 `SHA256SUMS` 與 GitHub 回報的摘要核對，執行新的執行檔確認版本，再取代同一目錄中執行中的執行檔。沒有指令在處理中時，daemon 會重新啟動：`omw service install` 的 launchd 工作或 systemd 單元會再次啟動它，否則 daemon 會像 `omw start` 一樣自行啟動新的執行檔。位於套件管理工具目錄（Homebrew、Nix、Scoop、Snap）或使用者無法寫入之目錄的執行檔不會被更動，提醒中會顯示原因。
+
+除了 `serve`，每個指令都會在自己的輸出之前把提醒印到 stderr，所以 stdout 仍可供程式解析：
+
+```text
+==> Update available: oh-my-webbridge 0.4.0 (this omw is 0.3.2)
+    It has breaking changes, so it is not installed automatically.
+    Read the release notes, then run: omw update
+    Release notes: https://github.com/oh-my-webbridge/oh-my-webbridge/releases/tag/v0.4.0
+```
+
+含安全性修正的發行版本會把第一行重複三次；除了 `off` 以外的每個模式都會顯示，直到 daemon 執行該版本為止：
+
+```text
+⚠️  SECURITY UPDATE: oh-my-webbridge 0.3.3 fixes security issues. This omw is 0.3.2.
+⚠️  SECURITY UPDATE: oh-my-webbridge 0.3.3 fixes security issues. This omw is 0.3.2.
+⚠️  SECURITY UPDATE: oh-my-webbridge 0.3.3 fixes security issues. This omw is 0.3.2.
+    Install it now: omw update
+```
+
+`omw update` 會安裝最新的發行版本（包括含破壞性變更的版本），然後要求執行中的 daemon 重新啟動，並最多等待 20 秒讓它回報新版本。`omw update --check` 只印出最新的發行版本，不安裝任何東西。`omw update --daemon` 透過 `POST /update` 立即喚醒執行中的 daemon 執行更新檢查（在 Unix 上送出 `SIGHUP` 也能立即喚醒檢查迴圈），並在安裝完成且沒有在途指令後自動重新啟動。`OMW_UPDATE_URL` 可把發行版本清單換成格式與 GitHub releases API 相同的鏡像。
+
+瀏覽器擴充功能透過 Chrome Web Store 與 Firefox Add-ons 更新。沒有破壞性變更的發行版本保留相同的通訊協定，所以更新後的 daemon 可與已安裝的擴充功能搭配使用。
+
+## filters [#filters]
+
+```sh
+omw filters status
+omw filters update [--file PATH]
+```
+
+`filters` 用來檢視或更新 daemon 快取的 `filters.bin`，並向已在擴充功能設定中開啟「廣告攔截規則熱更新」（預設關閉）的連線推播熱更新通知。未指定 `--file` 時，`omw filters update` 會從 `OMW_FILTERS_URL` 或最新發行版封存檔下載並驗證 `filters.bin`；指定 `--file` 時則載入並快取本機檔案。
+
+## install-skill 與 skill [#install-skill-and-skill]
+
+```sh
+omw install-skill DIRECTORY
+omw install-skill --refresh [DIRECTORY]
+omw skill
+```
+
+`install-skill` 會將指南和離線參考文件安裝到 `DIRECTORY/oh-my-webbridge/`，並將 `DIRECTORY` 記錄在組態目錄的 `skills.json` 中。使用 `omw install-skill --refresh DIRECTORY` 可更新單一目錄；省略 `DIRECTORY` 則重新整理所有已記錄的目錄。新版本 daemon 啟動時也會自動重新整理 `skills.json` 中的目錄。同一目錄的多個更新會透過鎖定檔 `DIRECTORY/.oh-my-webbridge.lock` 依序進行。
+
+`skill` 把同一份指南印到 stdout。
+
+```sh
+omw install-skill ~/.agents/skills
+```
+
+## version 與 help [#version-and-help]
+
+```sh
+omw version
+omw --version
+omw help
+```
+
+`version` 印出 daemon 版本。`help`、`--help` 與單獨的 `omw` 印出指令清單。
+
+未知的指令會印出 `omw: unknown command "NAME"; run omw help`，並以狀態碼 1 結束。
+
+## 組態目錄 [#configuration-directory]
+
+目錄依下列順序決定：
+
+1. `OMW_HOME`（有設定時）。
+2. macOS：`~/Library/Application Support/oh-my-webbridge`。
+3. Linux：`$XDG_CONFIG_HOME/oh-my-webbridge`；`XDG_CONFIG_HOME` 未設定時為 `~/.config/oh-my-webbridge`。
+4. Windows：`%AppData%\oh-my-webbridge`，例如 `C:\Users\NAME\AppData\Roaming\oh-my-webbridge`。
+
+CLI、daemon、使用者服務與 [SDK](https://oh-my-webbridge.github.io/md/zh-tw/reference/sdk/content.md) 都讀取同一個目錄。每個讀取組態的指令，在目錄不存在時都會以 0700 權限建立它。Windows 上的檔案權限沒有作用；目錄透過使用者設定檔的存取控制清單保持私密。
+
+| 檔案            | 內容                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| `config.json`   | `token`（64 個十六進位字元）、`address`，以及選用的 `cdp` 端點與 `update` 模式。首次使用時以 0600 權限建立。 |
+| `channel.json`  | daemon 的 X25519 金鑰與已配對擴充功能的公開金鑰，權限 0600。                                                 |
+| `update.json`   | 上次更新檢查的結果，每個指令都會讀取它以顯示提醒。                                                           |
+| `bindings.json` | 工作階段與瀏覽器的綁定，權限 0600，在啟動時讀取。                                                            |
+| `daemon.log`    | 由 `omw start` 啟動或更新後重新啟動的 daemon 的輸出，每次執行 `omw start` 都會清空。                         |
+| `artifacts/`    | 未指定明確 `path` 時儲存的螢幕截圖與 PDF。                                                                   |
+
+`config.json` 中的 token 是唯一的憑證。任何人讀到這個檔案，就能操控已配對的瀏覽器，因此請讓這個目錄保持私有，也不要在機器之間複製 `config.json`。
 
 # 動作 (https://oh-my-webbridge.github.io/zh-tw/reference/actions/)
 
@@ -1249,13 +1331,16 @@ daemon 啟動 30 秒後與之後每六小時會向 `api.github.com` 查詢公開
 
 ## 請求 [#requests]
 
-| 欄位        | 型別   | 意義                                                                                                            |
-| ----------- | ------ | --------------------------------------------------------------------------------------------------------------- |
-| `session`   | string | 工作階段名稱，由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。必填。                        |
-| `action`    | string | 下列表格中的動作名稱。必填。                                                                                    |
-| `args`      | object | 動作引數。預設為 `{}`。                                                                                         |
-| `timeoutMs` | number | 期限，單位為毫秒，範圍 1 到 120000，預設 30000。它涵蓋排隊與執行。其他值（包括 0）會以 `invalid_request` 失敗。 |
-| `browser`   | string | `chrome` 或 `firefox`。省略時，依序使用已綁定到該工作階段的瀏覽器、唯一已連線的瀏覽器，或 Chrome。              |
+| 欄位        | 型別   | 意義                                                                                                               |
+| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `session`   | string | 工作階段名稱，由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。除了 `capabilities` 以外皆必填。 |
+| `action`    | string | 下列表格中的動作名稱。必填。                                                                                       |
+| `args`      | object | 動作引數。預設為 `{}`。                                                                                            |
+| `timeoutMs` | number | 期限，單位為毫秒，範圍 1 到 120000，預設 30000。它涵蓋排隊與執行。其他值（包括 0）會以 `invalid_request` 失敗。    |
+| `browser`   | string | `chrome` 或 `firefox`。一般指令優先使用原有綁定。尚未綁定時優先使用已連線的 Chrome，其次是 Firefox。               |
+| `profile`   | string | [profiles](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#profiles) 列出的設定檔 ID 或別名。                                                            |
+
+查詢[動作與權限](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#capabilities)時可送出 `{"browser":"firefox","action":"capabilities","args":{"action":"wait"}}`。請指定 `browser` 或 `profile`，省略 `session`。這項查詢須單獨送出。
 
 本文是一個 JSON 物件，上限 2 MiB，不可含有未知欄位。名稱與既有綁定重複的工作階段，依 [工作階段與分頁](https://oh-my-webbridge.github.io/md/zh-tw/sessions/content.md) 的規則路由。
 
@@ -1288,6 +1373,195 @@ daemon 啟動 30 秒後與之後每六小時會向 `api.github.com` 查詢公開
 
 頁面動作在工作階段目前的分頁中執行。傳入 `tabId`（或 `tab`），即可操作該工作階段持有的另一個分頁，而不必切換過去。
 
+## 搜尋瀏覽器記錄 [#search-browser-records]
+
+在所選設定檔的擴充功能設定中，逐一開啟要查詢的來源。`search` 支援 `tabs`、`bookmarks`、`history` 與 `downloads`，Chrome 另支援 `reading_list`。
+
+```sh
+omw call reading search '{"query":"orchards","sources":["bookmarks","tabs","history"],"limit":10}'
+omw call reading bookmark_suggestions '{"days":7,"minDays":3}'
+```
+
+用 `host` 指定完整主機名稱。歷史記錄預設涵蓋最近 7 天，最多 90 天。`start` 和 `end` 須為以 `Z` 結尾的 UTC 時間。只計入從 `start` 起至 `end` 之前的造訪。若 `partial` 為真，可從 `sources` 查看各來源的狀態。要讀取下一頁，請在 60 秒內將 `cursor` 設為 `nextCursor` 的值，保留其他引數再送出。
+
+相同網址會合併為一筆結果。縮短的網址會省略 `?` 或 `#` 起的內容。呼叫 `search_detail` 時，傳入該筆記錄的 `source`，並將 `id` 填入 `searchRef`，即可重新核對記錄。書籤建議需要歷史記錄與書籤的存取權。計算造訪天數時以當地日期為準，略過今天和已收藏的網址。
+
+## 檢閱書籤變更 [#review-bookmark-changes]
+
+先在擴充功能設定中開啟書籤存取權。編輯與雙向同步各有獨立的開關。請將範例中的資料夾 ID 和設定檔別名 `research` 換成實際的值。
+
+```sh
+omw call library bookmarks '{"cmd":"roots"}'
+omw call library bookmarks '{"cmd":"children","parentId":"42"}'
+omw call library bookmarks '{"cmd":"sync_preview","parentId":"42","peerProfile":"research","peerFolderId":"f3"}'
+```
+
+在單一設定檔中編輯書籤時，請傳入 `cmd: "preview"` 和 `edits` 陣列，每次最多 25 項。移動書籤時，先從原位置移出該書籤，再從 0 開始計算新位置。`update` 需要書籤 ID 和網址，也可一併更改標題。在擴充功能中核對變更前後的內容並確認，兩分鐘內傳入 `cmd: "apply"` 和這次的 `previewId`。
+
+雙向同步時，請在兩端的書籤根目錄下各選一個資料夾。同步只處理直接存放在所選資料夾內的 HTTP(S) 連結，每端最多變更 25 項。請分別確認兩份清單，即使其中一份是空的也要確認。接著在原工作階段傳入 `cmd: "sync_apply"` 和 `previewId`。若未收到回覆，可用相同的 ID 呼叫 `sync_status`。同步成功後，將 `pairId` 傳給 `sync_preview`，即可比對兩端自上次同步以來的變更。
+
+每份預覽都會顯示另一端的設定檔別名和 ID。若在同步前變更任一別名，請重新預覽並核對兩端的名稱。
+
+同步時，OMW 會核對兩端所選資料夾的路徑，以及直接存放在其中的項目。每端最多 2,000 項，包含子資料夾和略過的連結。移動所選資料夾或變更其中的項目後，請重新預覽。其他資料夾內的書籤不計入上限。單獨呼叫 `preview` 編輯書籤時，OMW 會檢查整棵書籤樹，最多 2,000 項。每次檢查的資料量上限為 2 MiB。
+
+關閉原任務或任一端中斷連線時，本機服務會取消尚未開始的同步。兩端都連線後，請重新預覽並分別確認。
+
+若寫入中斷，請在原任務中呼叫 `sync_status`。本機服務在執行期間最多保留 24 小時的同步結果。`confirmed` 列出兩端各自確認的書籤 ID。`uncertain` 的兩個數字分別表示要檢查哪一端的哪一項變更，都從 0 開始計算。若有這個欄位，請先核對該端的資料夾，再重新同步。
+
+## 將網頁傳送給任務 [#send-a-page-to-a-task]
+
+在主頁面的右鍵選單選擇 **傳送到 OMW**，或從擴充功能設定選取最多 10 個分頁。傳送前請核對任務名稱與預覽內容。預設會省略網址參數和片段。任務會收到一份副本，原分頁的控制權維持不變。
+
+```sh
+omw call reading inbox '{"cmd":"list","limit":10}'
+omw call reading inbox '{"cmd":"get","id":"ITEM_ID"}'
+omw call reading inbox '{"cmd":"ack","id":"ITEM_ID"}'
+```
+
+將 `ITEM_ID` 換成 `list` 回傳的 ID。可讀取的項目列在 `items`，已確認的回執列在 `receipts`。兩份清單預設各列出 10 筆，`limit` 最多可設為 50。使用 `get` 讀取內容，呼叫 `ack` 移除內容並保留回執。之後可用相同的 ID 呼叫 `status` 查看回執。
+
+項目會在 30 分鐘後或任務結束時到期，以較早者為準。每個設定檔連同回執最多保留 50 筆，合計上限為 256 KiB。若剩餘空間不足，整批項目會留在預覽中。請減少選取的分頁或撤銷先前的項目，再次傳送。
+
+## 儲存並重新開啟任務分頁 [#save-and-reopen-task-tabs]
+
+在擴充功能設定中開啟工作區功能，將任務分頁的 ID 填入 `tabIds`。還原時會依清單順序開啟分頁。呼叫 `preview` 後，先在擴充功能中確認網址，再呼叫 `save`。使用回傳的 ID 與版本號，在空白任務中呼叫 `plan`。勾選要開啟的頁面並確認後，再呼叫 `restore`。
+
+```sh
+omw call research workspace '{"cmd":"preview","name":"Field notes","tabIds":[12,15,18]}'
+omw call research workspace '{"cmd":"save","previewId":"PREVIEW_ID"}'
+omw call monday workspace '{"cmd":"plan","id":"WORKSPACE_ID","revision":1}'
+omw call monday workspace '{"cmd":"restore","planId":"PLAN_ID"}'
+omw call monday workspace '{"cmd":"status","planId":"PLAN_ID"}'
+```
+
+同一份設定檔最多可儲存 20 個工作區。每個工作區最多包含 32 個頁面，合計上限為 64 KiB。瀏覽器會為每個勾選的頁面開啟新分頁，並保留目前顯示的分頁。呼叫 `status` 查看進度。`created` 列出已建立的分頁 ID，`opened` 列出已完成導覽的分頁 ID。`ordinals` 會保留每個頁面在原清單中的位置，從 0 開始計算。例如，`[2]` 表示只選取第三頁。
+
+若開啟網頁時斷線，請先核對原任務的分頁和上次的回執。若已確認開啟的分頁都還在，且瀏覽器已記下每次嘗試建立的分頁 ID，請用相同的工作區 ID 和版本呼叫 `plan`，並傳入前一次的計畫 ID。
+
+```sh
+omw call monday workspace '{"cmd":"plan","id":"WORKSPACE_ID","revision":1,"planId":"PLAN_ID"}'
+```
+
+這次預覽只列出尚未嘗試開啟的網頁。請另行檢查標記為 `uncertain` 的網頁。在設定中確認現有分頁並核准所選網頁後，請用新的計畫 ID 呼叫 `restore`。OMW 會在預覽時、開始還原時以及每次開啟網頁前，核對任務的分頁 ID 和順序。您可以用計畫 ID 查詢本次回執和先前最多 32 份回執。
+
+## 查詢下載來源或將任務分頁靜音 [#trace-a-download-or-mute-task-tabs]
+
+在設定中分別開啟下載記錄與任務分頁控制。一次最多列出 25 筆下載記錄。依檔名、時間與大小選擇 ID。若也已開啟下載搜尋，請在搜尋結果的 `matches` 中找出 `source` 為 `downloads` 的項目。將該項目的 `id` 填入 `searchRef`，省略下載清單的 `id`。
+
+```sh
+omw call reading downloads '{"cmd":"list","limit":5}'
+omw call reading downloads '{"cmd":"source","id":"DOWNLOAD_ID","includeHistory":true}'
+omw call reading tabs '{"cmd":"inspect"}'
+omw call reading tabs '{"cmd":"preview","operation":"mute","tabIds":[14,18],"muted":true}'
+omw call reading tabs '{"cmd":"apply","previewId":"PREVIEW_ID"}'
+```
+
+`transfer` 顯示下載記錄中的來源，`finalOrigin` 顯示重新導向後的來源，`referrer` 顯示引薦頁的來源。各欄只列出通訊協定、主機與連接埠。瀏覽器未提供的欄位會回傳 `null`。取得瀏覽記錄權限後，將 `includeHistory` 設為 `true` 可查詢下載前十分鐘內可能相關的頁面，最多列出三筆。下載後再次造訪同一頁面，仍可查到先前的造訪記錄。
+
+要找出上次造訪時間早於指定時間的背景分頁，請執行 `omw call reading tabs '{"cmd":"inspect","lastAccessedBefore":1767225600000}'`。請填入大於零的 Unix 時間戳記，單位為毫秒。結果會略過各視窗目前選取的分頁。`unknownLastAccessed` 會列出因時間缺漏或無效而略過的背景分頁數量。重複網址只計入符合條件的分頁。
+
+要將分頁靜音，請從 `inspect` 的結果選取任務分頁 ID。在設定中確認預覽後，呼叫 `apply` 並逐一檢查結果。若要解除靜音，請使用 `muted: false` 重新預覽並確認。
+
+重新連線後，先前的靜音授權會失效。若在執行 `apply` 時斷線，請用 `inspect` 查看哪些分頁的靜音狀態已變更。以相同的目標狀態重新預覽，再確認其餘分頁。
+
+## 從選取的框架擷取記錄 [#extract-records-from-the-selected-frame]
+
+每次選擇一種記錄。指定選擇器時，必須在目前框架內恰好選到一個元素。擷取連結或圖片時，可用 `external: true` 只保留與頁面不同來源的網址。瀏覽器會依文件的基準網址解析相對連結。`href` 為空字串時會指向基準網址，缺少 `href` 的元素則會略過。
+
+```sh
+omw call research extract '{"type":"links","selector":"article","external":true,"limit":20}'
+omw call research extract '{"cursor":"NEXT_CURSOR"}'
+omw call research extract '{"type":"tables","selector":"#results"}'
+omw call research extract '{"type":"citation","selector":"head"}'
+```
+
+將第一頁的 `nextCursor` 填入 `cursor`，在一分鐘內單獨傳送這個參數。每頁的 JSON 上限為 64 KiB。讀取後續頁面時會沿用第一次擷取的記錄。若要查看網頁上的新內容，請重新擷取。切換框架、前往其他頁面或重新擷取後，原來的 `cursor` 會失效。若 `complete` 為 `false` 且 `nextCursor` 為 `null`，請查看 `warnings` 並縮小範圍。
+
+擷取 `tables` 時，每筆記錄對應一個 `<tr>`。`headers` 保留先前的表頭，`spans` 列出從前面的 `<tr>` 延伸至此的 `<th>` 和 `<td>`。換頁時也會保留這些資料。當 `row` 達到 `until` 或進入另一個 `thead`、`tbody` 或 `tfoot` 時，該項目便會從 `spans` 中移除。`rowSpan: 0` 表示延伸至目前區段的末尾。
+
+其他類型包括 `outline`、`images`、`code_blocks`、`selection`、`metadata`、`feeds`、`structured_data` 與 `article`。選取的文字必須完全位於指定元素內，且不能包含可編輯欄位。
+
+## 追蹤網頁中指定區域的變化 [#watch-part-of-a-page]
+
+在設定中勾選「允許定期檢查網頁」，再用任務分頁開啟要追蹤的網址。`selector` 指定要讀取的區域，`ready` 指定用來判斷頁面是否就緒的標記。兩個選擇器各自只能選到一個可見元素。在擴充功能中確認網址、內容和檢查間隔後，再呼叫 `add`。每次檢查都會沿用這份設定檔目前的登入狀態。
+
+請選取無法編輯且不含表單欄位的區域。若網站在該區域內加入編輯器或表單欄位，檢查會暫停並回傳 `needs_review`，保留上次的版本。區域內的 `<input type="hidden">` 不會觸發暫停。
+
+```sh
+omw call reading watch '{"cmd":"preview","url":"https://example.org/news","selector":"main","ready":"h1","intervalMinutes":60}'
+omw call reading watch '{"cmd":"add","previewId":"PREVIEW_ID"}'
+omw call reading watch '{"cmd":"events","id":"WATCH_ID"}'
+omw call reading watch '{"cmd":"diff","id":"WATCH_ID","fromRevision":1,"toRevision":2}'
+omw call reading watch '{"cmd":"ack","id":"WATCH_ID","revision":2}'
+omw call reading watch '{"cmd":"pause","id":"WATCH_ID"}'
+```
+
+第一次成功的定期檢查會建立第 1 版。只有目標區域的內容變更時才會產生事件。用 `diff` 比對兩個版本，再用 `ack` 標記讀到哪一版。每個追蹤項目預設保留五個版本，最多保留 20 筆待確認的事件。若 `gap` 為 `true`，表示事件數量超出上限，部分較早的事件已被移除。
+
+每份設定檔最多可儲存十個追蹤項目。每個項目有效七天，檢查間隔至少 15 分鐘。呼叫 `list` 可查看暫停原因。若 `cleanupPending` 為 `true`，請等暫時開啟的分頁關閉後再呼叫 `resume`。變更目標或失去權限後需要重新確認。呼叫 `remove` 可刪除追蹤項目與記錄。
+
+## 檢查元素是否被裁切或遮住 [#inspect-a-clipped-or-covered-element]
+
+選取框架後，用 CSS 選擇器指定其中一個元素。若要比對兩次結果，請用 `marker` 指定能辨識該筆記錄的可見元素，例如訂單標題。
+
+```sh
+omw call layout diagnose '{"selector":"#buy","marker":"h1","checks":["layout","styles","accessibility"]}'
+```
+
+`viewportFraction` 表示元素的外框有多少位於框架的可見範圍內。`visibleFraction` 另計入元素的可見狀態與上層元素的裁切範圍。`clippedBy` 列出造成裁切的上層元素。`samples` 會列出各取樣點命中的元素標籤。若 `within` 為 `false`，該點就沒有命中目標或其子元素。透明的遮罩也可能接收到點擊。
+
+目標或上層元素使用 `transform`、`translate`、`rotate` 或 `scale` 時，`transformed` 會是 `true`。若 HTML 容器經過縮放，OMW 會先依照水平與垂直方向的縮放比例調整裁切邊界，再檢查各取樣點。若內容經過旋轉或傾斜，以矩形外框計算的比例可能高於實際可見比例。
+
+SDK 的 `compareDiagnostics` 會核對頁面網址、兩個選擇器、標記文字與語系。若標記被隱藏，會回傳 `marker_missing`。回應只包含識別資料的雜湊值，省略標記文字。
+
+## 修復本機檔案書籤 [#repair-a-local-file-bookmark]
+
+在 macOS 或 Linux 上，請在設定中開啟書籤存取、編輯與本機檔案檢查功能。將書籤資料夾 ID 傳給 `prepare`。在設定中填入原始目錄和要搜尋的目錄，確認後再呼叫 `inspect`。
+
+```sh
+omw call manuals local_bookmarks '{"cmd":"prepare","folderId":"FOLDER_ID"}'
+omw call manuals local_bookmarks '{"cmd":"inspect","inspectionId":"REVIEW_ID"}'
+omw call manuals local_bookmarks '{"cmd":"selection","inspectionId":"REVIEW_ID"}'
+omw call manuals local_bookmarks '{"cmd":"preview","inspectionId":"REVIEW_ID","bookmarkId":"BOOKMARK_ID","candidateId":"FILE_ID"}'
+omw call manuals local_bookmarks '{"cmd":"apply","inspectionId":"REVIEW_ID","bookmarkId":"BOOKMARK_ID","candidateId":"FILE_ID"}'
+```
+
+在設定中核對書籤資料夾的路徑和 ID。同一次檢查請沿用 `prepare` 回傳的 `inspectionId`。選擇檔案後，呼叫 `selection`，將取得的兩個 ID 傳給 `preview`。核對新網址並確認後，呼叫 `apply`。若移動了書籤資料夾，請重新檢查。
+
+本次授權有效十分鐘。只檢查所選資料夾第一層的書籤和子資料夾，合計最多 2,000 項，其中連到本機檔案的書籤最多 100 個。資料夾路徑和這些項目的資料合計不得超過 2 MiB。搜尋時最多檢查 5,000 個目錄項目，每個失效書籤最多列出五個候選檔案。
+
+檔名相同時仍需核對版本。`address_verified` 表示瀏覽器已儲存新網址，並保留書籤標題、資料夾與位置。檢查期間不會開啟檔案。若原連結指定了 PDF 頁碼，新網址會保留該片段。
+
+每份設定檔一次只能檢查一個資料夾。`prepare` 成功後，前一次檢查就會失效。變更存取設定或瀏覽器權限時，擴充功能會取消這次檢查。請核對權限，重新呼叫 `prepare`。
+
+## 比對兩份設定檔的書籤資料夾 [#compare-bookmark-folders]
+
+在兩份設定檔中開啟書籤讀取和比對權限。請在每個瀏覽器的內建書籤資料夾下選擇要比對的子資料夾。將 `c4` 和 `f9` 換成來源和目的地資料夾的 ID。執行 `compare` 後，在兩端的擴充功能中核對設定檔別名、ID 和書籤資料夾路徑。兩端都同意後，即可讀取報告。
+
+```sh
+omw call --profile desk move migration '{"cmd":"compare","source":"desk","destination":"travel","categories":["bookmarks"],"folders":[{"from":"c4","to":"f9"}]}'
+omw call --profile desk move migration '{"cmd":"page","reportId":"REPORT_ID"}'
+omw call --profile desk move migration '{"cmd":"cancel","reportId":"REPORT_ID"}'
+```
+
+兩端的擴充功能各向瀏覽器取得兩次完整的資料夾樹。每次最多取出 64 層、5,000 筆書籤和資料夾來比對。每端送到本機 OMW 的資料上限為 8 MiB。收到 `result_too_large` 時，請改選較小的資料夾。
+
+若 `coverage` 是 `incomplete`，請查看 `partial` 和 `unstable`。此時無法得知各類差異的總數。同一層有多個同名資料夾時，其中的書籤也可能無法配對。
+
+每頁最多 50 筆、64 KiB。將 `next` 的值填入下一次請求的 `offset`，直到回應中沒有 `next`。各頁都採用首次比對的結果。要查看後來的編輯，請重新比對。報告會在五分鐘後到期，也可以呼叫 `cancel` 提早刪除。
+
+若任一端中斷連線，請在重新連線後再次比對。目標端重新連線時，會結束比對用的臨時任務。傳送網頁時，收件人清單會略過這類臨時任務。
+
+### 找出網址已變更的書籤 [#recognize-an-edited-address]
+
+若兩個資料夾已同步過，請傳入 `sync_apply` 回傳的 `pairId`。在兩端分別勾選「允許使用上次同步的記錄，找出網址已變更的書籤」，再確認資料夾。這次授權只適用於這份報告。
+
+```sh
+omw call --profile desk move migration '{"cmd":"compare","source":"desk","destination":"travel","categories":["bookmarks"],"folders":[{"from":"c4","to":"f9"}],"pairId":"PAIR_ID"}'
+```
+
+結果中的 `via: "sync"` 表示比對時使用了上次同步的兩個書籤 ID。網址變更時，`fields` 會包含 `url`。報告會省略兩個網址。更改或刪除配對記錄後，請重新比對。
+
 ## 導覽與分頁 [#navigation-and-tabs]
 
 | 動作            | 引數                                                            | 備註                                                                                                                                                                                                      |
@@ -1311,6 +1585,8 @@ daemon 啟動 30 秒後與之後每六小時會向 `api.github.com` 查詢公開
 `read_page` 接受 UTF-16 的 `offset` 與 `pageSize`（2 至 192000，預設 192000）。用回傳的 `nextOffset` 繼續讀取，直到 `complete` 為 true、`nextOffset` 為 null。回傳的分段不會拆開代理字元對。每次呼叫都讀取所選訊框的目前文件；編輯可能改變偏移量。導覽或更換訊框後，從零開始讀取新頁面。若起始偏移落在代理字元對中間，會從該字元對的開頭讀取。
 
 傳入 `selector` 可讀取符合元素的無障礙子樹，也可用 `@e` 參照指定元素。除非 `compact` 為 `false`，`snapshot` 會略過未命名的容器與重複文字。`interactive: true` 會列出控制項，包括 ARIA 選項、開關與樹狀清單項目。
+
+在 Chrome 中，`StaticText` 參照可能指向文字節點。若文字位於選項內，請優先使用選項本身的參照。若文字與其他元素共用同一個容器，請直接指定要操作的控制項。
 
 不帶參數的 `snapshot` 在樹狀文字達 24000 個字元時停止。此時 JSON 結果通常不超過 Claude Code 預設直接顯示的 30,000 個字元。結果中的 `truncated` 位於 `tree` 之前。`truncated` 為 true 時，可用 `selector`、`maxDepth` 或 `interactive` 縮小範圍，用 `find` 搜尋，或把 `maxChars` 提高到 192000。
 
@@ -1356,6 +1632,8 @@ daemon 啟動 30 秒後與之後每六小時會向 `api.github.com` 查詢公開
 | `state`      | `visible`（預設）或 `hidden`，後者會反轉條件。                                            |
 
 對於非同步載入的面板，`wait {"idle":true}` 會等到文件載入完成，且一段時間內未觀察到網路活動與 DOM 變動。預設等待 300 ms，也可將 `idle` 設為 50 到 5000 之間的毫秒數。可同時指定可見元素、文字、URL、運算式或載入條件。若已知最終要讀取的內容，可直接等待該內容出現。
+
+Chrome 背景分頁的網址變更後，舊面板可能仍在畫面上。請等待新面板特有的元素，例如 `wait {"selector":"main #settings"}`。若背景分頁由工作階段開啟，橋接器會在等待文字、元素或頁面閒置時暫時模擬焦點，讓動畫影格得以執行。網頁能察覺這項變化，瀏覽器仍會保留目前選取的分頁。借用分頁或等待條件含有 `expression` 時，網頁維持原本的可見狀態。
 
 ## 框架 [#frames]
 
@@ -1504,6 +1782,199 @@ daemon 在內部使用 `cdp_attach`、`cdp_detach`、`artifact_read`、`artifact
 | `browser_error`         | 502  | 擴充功能回報了沒有錯誤碼的錯誤。                                                                                                                                             | 閱讀訊息，重試一次，然後回報。                                                                                 |
 | `internal`              | 502  | daemon 端的失敗，例如編碼請求時出錯。                                                                                                                                        | 重試。如果持續發生，重新啟動 daemon。                                                                          |
 
+# JavaScript SDK (https://oh-my-webbridge.github.io/zh-tw/reference/sdk/)
+
+> **技術預覽**
+>
+> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+
+SDK 是單一模組 `sdk/index.ts`，由 `pnpm run build` 建置為 `dist/sdk.mjs`。它是供 Node.js 24 及更新版本使用的 ESM 模組。它從[組態目錄](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#configuration-directory)讀取 `config.json`，並把動作送到 `POST /command`。
+
+`connect` 回傳一個綁定到單一工作階段名稱的 task 物件。如同 `omw call`，擴充功能會依需求開啟該工作階段的分頁與分頁群組。
+
+```js
+import { connect } from "./dist/sdk.mjs";
+
+const task = await connect("research");
+await task.navigate("https://example.com/");
+const page = await task.evaluate("({title:document.title,url:location.href})");
+console.log(page.title);
+await task.close();
+```
+
+## connect(session, options) [#connectsession-options]
+
+```ts
+const task = await connect("research", { browser: "firefox" });
+```
+
+| 引數              | 型別                    | 意義                                                                                               |
+| ----------------- | ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `session`         | `string`                | 工作階段名稱：由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。由 daemon 驗證。 |
+| `options.browser` | `"chrome" \| "firefox"` | 指定瀏覽器。兩項選項都省略時，一般指令會使用現有綁定或預設瀏覽器。                                 |
+| `options.profile` | `string`                | 以 [profiles](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#profiles) 列出的 ID 或別名指定配對。設定檔和瀏覽器只能指定其中一項。       |
+
+在下列情況，`connect` 會被拒絕：
+
+- `config.json` 不存在或無法讀取。請先執行 `omw start`；它會建立該檔案。
+- 檔案中的 `address` 不是 `127.0.0.1:17373`；訊息為 `unsupported daemon address`。
+- `browser` 是其他字串；訊息為 `unsupported browser: safari`。
+
+回傳的物件含有 `session`、`browser`、`profile` 和下列方法。省略的選項為 `undefined`。呼叫 `capabilities` 前須先指定瀏覽器或設定檔。查詢時會省略工作階段名稱，因此可以在開啟第一個分頁前查詢。
+
+```js
+const reading = await connect("reading", { profile: "research" });
+const wait = await reading.capabilities("wait");
+console.log(wait.state, wait.argumentPermissions?.expression);
+```
+
+## Task 方法 [#task-methods]
+
+| 方法                              | 送出                    | 解析為                                                                                 |
+| --------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| `call(action, args, options)`     | 帶有 `args` 的 `action` | 指令結果；除非傳入型別引數，否則沒有型別。                                             |
+| `capabilities(action?)`           | `capabilities`          | [動作清單或詳細資料](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#capabilities)。                                         |
+| `navigate(url, newTab = false)`   | `navigate`              | `{ success, tabId, url }`                                                              |
+| `preset(preset, options)`         | `preset`                | `{ config, tabs }`，含每個任務分頁的狀態。`options` 接受 `zen` 與 `environment`。      |
+| `snapshot(options)`               | `snapshot`              | `{ url, title, truncated, tree }`。`options` 接受 `snapshot` 的參數，例如 `maxChars`。 |
+| `click(selector)`                 | `click`                 | `{ success: true }`                                                                    |
+| `fill(selector, value)`           | `fill`                  | `{ success: true }`                                                                    |
+| `evaluate(code)`                  | `evaluate`              | 運算式的值，而不是包裝物件。                                                           |
+| `cdp(method, params, sessionId?)` | `cdp`                   | CDP 指令的結果。                                                                       |
+| `close()`                         | `close_session`         | `{ success, closed }`，`closed` 為已關閉的分頁數量。                                   |
+
+`evaluate` 在頁面中執行 JavaScript 運算式。把非同步程式碼包在 IIFE 中：
+
+```js
+const count = await task.evaluate("(async () => (await fetch('/api/count')).text())()");
+```
+
+```js
+const links = await task.evaluate("document.querySelectorAll('a').length");
+```
+
+選擇器接受[動作參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md#selectors)中列出的形式，包括 CSS、快照中的 `@e` 參照、`role=`、`text=` 與 `xpath=`。
+
+## call(action, args, options) [#callaction-args-options]
+
+```ts
+const result = await task.call(
+  "get",
+  { selector: "#price", property: "text" },
+  { timeoutMs: 5000 },
+);
+```
+
+| 選項        | 型別          | 預設    | 意義                                                                                                  |
+| ----------- | ------------- | ------- | ----------------------------------------------------------------------------------------------------- |
+| `timeoutMs` | `number`      | `30000` | 指令的期限，包括它在佇列中的時間，範圍 1 到 120000。其他值會在送出請求之前以 `invalid_request` 拒絕。 |
+| `signal`    | `AbortSignal` | 無      | 取消請求。它會與 `timeoutMs + 5000` 的內部逾時合併。                                                  |
+
+請求在 daemon 期限之後 5 秒於本機中止。這讓 daemon 有時間回應：若在寫入前就已停止，回傳 `command_not_sent`（HTTP 408）；若指令可能已執行，回傳 `outcome_unknown`（HTTP 504）。經由 `signal` 中止時，以該 signal 的原因拒絕，通常是 `AbortError`；內部逾時則以 `TimeoutError` 拒絕。本機中止無法確認指令是否已送出或生效。重試可能變更頁面的動作之前，請先觀察頁面。
+
+```js
+const controller = new AbortController();
+setTimeout(() => controller.abort(), 2000);
+try {
+  await task.call("wait", { selector: "#done", state: "visible" }, { signal: controller.signal });
+} catch (error) {
+  console.log(error.name);
+}
+```
+
+## 錯誤 [#errors]
+
+當 daemon 以指令錯誤回應時，被拒絕的 `Error` 的 `code` 與 `message` 分別是 daemon 的 `error.code` 與 `error.message`。
+
+```js
+// 傳入從目前頁面快照取得的參照。
+async function clickRef(ref) {
+  try {
+    await task.click(ref);
+  } catch (error) {
+    if (error.code === "stale_ref") {
+      return await task.snapshot();
+    }
+    throw error;
+  }
+}
+```
+
+| `code`                                     | 原因                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `stale_ref`、`tab_busy`、`session_browser` | 參照已過期、另一個工作階段持有該分頁，或該工作階段綁定到另一個瀏覽器。HTTP 409。           |
+| `browser_offline`                          | 目標瀏覽器沒有已連線的擴充功能。HTTP 503。                                                 |
+| `unsupported`                              | 該瀏覽器沒有這個動作或引數。HTTP 501。                                                     |
+| `busy`                                     | 指令容量已滿。HTTP 429。等執行中的指令完成後重試。                                         |
+| `outcome_unknown`                          | 指令可能已經生效。重試之前，先讀取頁面。HTTP 504。                                         |
+| `wait_timeout`                             | `wait` 的條件在 `timeoutMs` 用完前沒有成立，頁面未變更。HTTP 408。                         |
+| `command_not_sent`                         | daemon 在開始向瀏覽器寫入請求前就已停止處理。HTTP 408。                                    |
+| `invalid_args`、`invalid_request`          | 動作引數或請求無效。HTTP 400。批次執行期間，若某個動作拒絕引數，先前步驟的效果仍會保留。   |
+| `http_error`                               | 回覆不是 JSON，因此缺少 daemon 的錯誤物件。訊息為 `HTTP <status>: <本文的前 200 個字元>`。 |
+
+回覆沒有 JSON 內容類型時，請求從未到達指令處理常式。可能的原因：token 被拒絕、`Host` 不是回送位址、網頁 `Origin`，或連接埠 17373 上是其他服務。
+
+被中止的請求以 signal 的原因拒絕，內部逾時則以 `TimeoutError` 拒絕，兩者都沒有 daemon 的錯誤碼。被拒絕的連線以 `fetch` 的 `TypeError` 拒絕。
+
+完整的錯誤碼清單與復原步驟位於[動作參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md#errors)。
+
+## 並行任務 [#parallel-tasks]
+
+每個工作階段擁有自己的分頁。給每個任務各自的工作階段名稱，然後用 `Promise.all` 一起啟動。daemon 並行執行這些指令，每個瀏覽器最多同時進行 128 個。
+
+```js
+import { connect } from "./dist/sdk.mjs";
+
+const tasks = [
+  { session: "chrome-docs", url: "https://developer.chrome.com/docs/extensions/" },
+  { session: "go-docs", url: "https://go.dev/doc/" },
+];
+
+const results = await Promise.all(
+  tasks.map(async ({ session, url }) => {
+    const task = await connect(session);
+    try {
+      await task.navigate(url);
+      const page = await task.evaluate("({title:document.title,url:location.href})");
+      return { session, ...page };
+    } finally {
+      await task.close();
+    }
+  }),
+);
+
+console.log(JSON.stringify(results, null, 2));
+```
+
+```json
+[
+  {
+    "session": "chrome-docs",
+    "title": "Chrome Extensions documentation",
+    "url": "https://developer.chrome.com/docs/extensions/"
+  },
+  {
+    "session": "go-docs",
+    "title": "The Go Programming Language",
+    "url": "https://go.dev/doc/"
+  }
+]
+```
+
+兩個工作階段名稱相同的任務會共用分頁與 CDP 狀態，因此請給彼此獨立的工作不同的名稱。
+
+關閉 task 會關閉該工作階段開啟的分頁、釋放借用的分頁，並刪除工作階段綁定。沒有呼叫 `close` 時，分頁保持開啟，綁定也會保留，因此之後以相同名稱呼叫 `connect` 會繼續該工作階段。
+
+## 型別 [#types]
+
+`sdk/index.ts` 從擴充功能協定匯入 `Args`、`Browser`、`Json` 與 `Fault`。`call` 接受結果的型別參數：
+
+```ts
+const box = await task.call<{ x: number; y: number }>("get", {
+  selector: "#cart",
+  property: "box",
+});
+```
 
 # CDP (https://oh-my-webbridge.github.io/zh-tw/reference/cdp/)
 
@@ -1670,745 +2141,395 @@ const browser = await chromium.connectOverCDP("http://127.0.0.1:17373", {
 - 在目前的版本中，Chrome 不接受 `--remote-debugging-port` 與預設設定檔目錄並用。請讓它指向另一個使用者資料目錄；請見[遠端偵錯](https://developer.chrome.com/blog/remote-debugging-port)。
 - CDP 回覆、事件與 `cdp` 動作的結果，共用橋接器其餘部分的 32 MiB 訊息上限。動作的引數與任何 `/command` 本文一樣，上限為 2 MiB。
 
-
-# CLI (https://oh-my-webbridge.github.io/zh-tw/reference/cli/)
+# 與其他工具比較 (https://oh-my-webbridge.github.io/zh-tw/comparison/)
 
 > **技術預覽**
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-`omw` 是 Go daemon，也是它的命令列用戶端。它監聽 `127.0.0.1:17373`，沒有選項可以綁定其他位址或網路介面。`serve` 與 `start` 執行 daemon。`stop`、`status`、`doctor`、`pair` 與 `call` 需要已在執行中的 daemon。`connection`、`skill`、`install-skill`、`service install`、`service uninstall`、`update`、`version` 與 `help` 不需要 daemon。
+本頁比較 oh-my-webbridge `0.6.0` 與其他讓 Agent 使用瀏覽器的工具。效能數據來自 GitHub Actions 上的 Chrome for Testing `158.0.8127.107` 實測（Linux 4-vCPU、3 輪順序輪轉的新瀏覽器實例，commit `45c0ef5`）。功能與架構項目取自各專案的公開文件、發布頁面與原始碼；只能靠在頁面執行任意程式碼繞過的功能記為不支援。發現錯誤或新版本時，請開一個 [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues)。要搬移現有設定，請見[遷移到 oh-my-webbridge](https://oh-my-webbridge.github.io/md/zh-tw/migration/content.md)。
 
-| 指令                    | 用途                                               |
-| ----------------------- | -------------------------------------------------- |
-| `omw serve`             | 在前景執行 daemon。                                |
-| `omw start`             | 啟動背景 daemon；daemon 已在執行時也可以安全執行。 |
-| `omw stop`              | 停止 daemon，並保持分頁開啟。                      |
-| `omw status`            | 印出 daemon 狀態，以及每個瀏覽器一行的狀態。       |
-| `omw doctor`            | 與 `status` 相同，另外印出組態檔路徑。             |
-| `omw pair`              | 印出瀏覽器擴充功能的配對碼。                       |
-| `omw connection`        | 印出 token、金鑰指紋與連線的加密狀態。             |
-| `omw call`              | 對工作階段送出一個動作。                           |
-| `omw service install`   | 登入時啟動 daemon，並立即啟動。                    |
-| `omw service uninstall` | 移除登入項目並停止 daemon。                        |
-| `omw update`            | 安裝最新發行版本並重新啟動 daemon。                |
-| `omw filters`           | 檢視或熱更新快取的廣告過濾規則。                   |
-| `omw install-skill`     | 把內附的 Agent 指南寫入指定目錄之下。              |
-| `omw skill`             | 印出內附的 Agent 指南。                            |
-| `omw version`           | 印出 daemon 版本。                                 |
-| `omw help`              | 印出指令清單。                                     |
+<Cards>
+<Card title="預設重用且僅限工作階段分頁" href="#access-isolation-and-local-security">
+直接透過 Chrome（`chrome.debugger`）與 Firefox（WebExtension
+API）驅動分頁，無須啟動獨立偵錯瀏覽器，並將操作嚴格隔離在工作階段與借用分頁內。
+</Card>
 
-每個指令成功時以狀態碼 0 結束。失敗時，指令把 `omw: ` 與錯誤訊息印到 stderr，然後以狀態碼 1 結束。除了 `serve`，每個指令在有更新提醒時都會先把提醒印到 stderr；請見 [update](#update)。
+<Card title="1.97 ms Eval · 1,055 req/s c16" href="#performance-and-ablation-benchmarks">
+在 Track A Agent Bridge 實測中領先延遲與並發吞吐，Bridge 進程峰值 PSS 僅 18.3
+MiB，且不帶固定計時等待開銷。
+</Card>
 
-## serve [#serve]
+<Card title="100% 召回率 · 0% 陷阱外洩" href="#performance-and-ablation-benchmarks">
+將 2,000 列稠密網頁快照壓縮為 36,443 wire tokens 同時維持 100% 召回率，並在 `read_page` 與
+`snapshot` 中完全過濾隱藏的 CSS/ARIA 提示詞注入陷阱。
+</Card>
 
-```sh
-omw serve [--cdp ws://127.0.0.1:9222/devtools/browser/...] [--home DIR]
-```
+<Card title="何時改用其他工具" href="#ecosystem-landscape-and-tool-chooser">
+需要純 MCP 伺服器介面、Playwright/DevTools 效能追蹤、按工作階段隔離的無頭 Cookie、Edge
+支援或工具內建模型時，依對應場景選擇合適工具。
+</Card>
+</Cards>
 
-在前景執行 daemon，直到收到 SIGINT 或 SIGTERM（Windows 上為 Ctrl+C）。監聽位址固定為 `127.0.0.1:17373`。如果 `config.json` 指定了其他位址，daemon 會拒絕啟動。
+## 效能與消融基準測試 [#performance-and-ablation-benchmarks]
 
-`--home` 與 `OMW_HOME` 一樣指定組態目錄，並優先於它。Windows 登入項目使用這個旗標，因為 Run 機碼的值無法設定環境變數。
+基準測試依執行介面分為三條軌道，避免把 Agent Bridge（Track A）與裸引擎程式庫（Track B）或雲端/登入相依的相容層（Track C）混為一談。各專案預設內建的動作穩定等待（如 `playwright-mcp` 預設 `500 ms` `--timeout-settle`、`chrome-devtools-mcp` `100 ms` 導覽檢查、`kimi-webbridge` 與 `opencode-browse` 約 `1,000 ms` 點擊穩定等待）皆維持原樣實測。
 
-`--cdp` 讓 daemon 指向一個已啟用遠端偵錯的 Chrome 瀏覽器端點。URL 必須以 `ws://` 或 `wss://` 開頭，並帶有主機。使用這個旗標時，`/devtools/browser` 會代理該端點；請見 [CDP](https://oh-my-webbridge.github.io/md/zh-tw/reference/cdp/content.md#native-mode)。
+<Figure src="/media/diagrams/comparison-track-a-metrics.png" alt="Track A 四面板基準對比圖：對比 oh-my-webbridge、open-browser-use、kimi-webbridge、agent-browser、opencode-browse、chrome-devtools-mcp 與 playwright-mcp 的延遲、並發吞吐、記憶體佔用與注入防禦率。" caption="Track A Agent Bridge 在 Chrome 158（v0.6.0，3 輪輪轉，N=120 匯總 eval）的實測：動作延遲、c1–c32 並發擴展、Linux smaps_rollup 記憶體與防注入隔離。" width={1360} height={840} />
 
-端點不會寫入 `config.json`。該檔案中已有的 `cdp` 欄位會在啟動時讀取，旗標會在該行程中取代它。
+<Figure src="/media/benchmarks/03-layer-waterfall-summary.png" alt="OMW Bridge 從 Raw CDP、MV3 debugger 到完整鏈路的延遲拆解，以及新版在延遲、吞吐量、記憶體、Snapshot Token 與隱藏陷阱過濾上的實測提升。" caption="端對端 eval 分層開銷（L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 通道）與 PR #99–#104 實測改進總覽。" width={1360} height={520} />
 
-## start [#start]
+<Tabs items={["延遲與吞吐消融","記憶體、Token 與安全消融"]}>
+<Tab value="延遲與吞吐消融">
+<Figure src="/media/benchmarks/01-latency-throughput.png" alt="逐項消融測試對比 eval 延遲、表單填寫點擊延遲，以及 c16 與 c32 並發吞吐量。" caption="2 輪順序輪轉（14 次 Chromium 156 實測）的 Leave-One-Out 延遲與並發吞吐對比。" width={1360} height={640} />
+</Tab>
 
-```sh
-omw start
-```
+<Tab value="記憶體、Token 與安全消融">
+<Figure src="/media/benchmarks/02-memory-tokens-security.png" alt="逐項消融測試對比 daemon 峰值 PSS、頁面 V8 JS 堆積變化、2,000 列稠密快照 Token 與召回率，以及隱藏提示詞注入外洩率。" caption="記憶體佔用（Linux smaps_rollup PSS 與 V8 JS 堆積增量）、2,000 列稠密快照壓縮與隱藏陷阱過濾實測。" width={1360} height={600} />
+</Tab>
+</Tabs>
 
-在新的工作階段中啟動 `omw serve`，與終端機分離，並把 `OMW_HOME` 設為組態目錄。Windows 上的 daemon 沒有主控台視窗，並離開終端機或 SSH 工作階段的作業物件，所以關閉兩者都不會停止它。輸出寫入該目錄中的 `daemon.log`。每次啟動都會清空該檔案。指令會等待約兩秒，讓 daemon 回應 `/status`。
+## 工具生態定位與選型指南 [#ecosystem-landscape-and-tool-chooser]
 
-成功時印出 `started`；daemon 已在連接埠上回應時，印出 `already running`。當其他行程佔用連接埠，或 token 不符時，指令回報連接埠或憑證不符，並以狀態碼 1 結束。新的 daemon 在這段時間內沒有回應時，指令會印出 `daemon.log` 的內容。
+現有工具大致分為三類執行架構：在日常桌面瀏覽器內運行的**已登入擴充功能橋接**、主打獨立設定檔或除錯追蹤的**雙模與無頭 CDP 引擎**，以及將模型迴圈包在工具內的**模型綁定或雲端執行器**。
 
-## stop [#stop]
+<Figure src="/media/diagrams/comparison-tool-chooser.png" alt="12 款瀏覽器自動化工具的三軌生態全覽圖與 8 種常見開發情境選型指引。" caption="12 款比較工具的架構分群與依任務需求的快速選型對照。" width={1360} height={860} />
 
-```sh
-omw stop
-```
-
-送出 `POST /shutdown`，並印出回覆 `{"stopping":true}`。工作階段開啟的分頁會保持開啟。`bindings.json` 中的綁定會保留。
-
-## status 與 doctor [#status-and-doctor]
-
-```sh
-omw status
-omw doctor
-```
-
-兩者都把 daemon 的 `/status` JSON 印到 stdout，並把每個瀏覽器一行的狀態印到 stderr：
-
-```text
-chrome: connected (156.0.8078.80) extension 0.3.0, daemon 0.3.0 (same-release)
-firefox: not connected
-```
-
-已連線的瀏覽器會顯示擴充功能與 daemon 的版本及其相容狀態。協定不相容時，輸出會列出雙方的協定版本，並指出重新連線前需要更新的元件。
-
-`doctor` 會在這些行之前，先把 `config.json` 的路徑、更新模式與上次檢查結果印到 stderr：
-
-```text
-update: auto; latest 0.3.2, checked 2026-11-29T17:00:00+09:00
-```
-
-`status` 是需要驗證的請求。沒有執行中的 daemon 時，它以狀態碼 1 結束，並印出連線錯誤。
-
-## pair [#pair]
-
-```sh
-omw pair
-```
-
-向 daemon 要求配對碼，並以兩組各三位數的格式印出：
-
-```text
-Enter this code in the oh-my-webbridge extension:
-
-    482 913
-
-It works once and expires in 5 minutes.
-```
-
-配對碼的有效期為 5 分鐘，可嘗試 5 次。指令每 500 ms 輪詢一次 daemon，在擴充功能兌換配對碼時，印出 `Paired with Chrome.` 或 `Paired with Firefox.`。配對碼過期時，指令以狀態碼 1 結束。沒有執行中的 daemon 時，它會印出提示，要求執行 `omw start`。
-
-## connection [#connection]
-
-```sh
-omw connection
-```
-
-在 stdout 印出一個 JSON 物件：
-
-```json
-{
-  "endpoint": "ws://127.0.0.1:17373/extension",
-  "token": "64 hex characters",
-  "protocol": 1,
-  "channel": {
-    "suite": "omw.v2: X25519 Noise KK handshake (ee, es, se, ss), HKDF-SHA256 with the token as salt, AES-256-GCM, per-direction sequence numbers",
-    "version": 1,
-    "daemon_key": "3f2a 91c0 5b7e 0d14 8a62 c9e3 17f0 4b5d",
-    "extension_keys": { "chrome": ["a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31"] },
-    "connections": [
-      {
-        "browser": "chrome",
-        "channel": "omw.v2",
-        "encrypted": true,
-        "extension_key": "a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31"
-      }
-    ]
-  }
-}
-```
-
-並在 stderr 以逐行文字印出相同的金鑰與連線：
-
-```text
-daemon key: 3f2a 91c0 5b7e 0d14 8a62 c9e3 17f0 4b5d
-chrome extension key: a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31
-chrome: encrypted (omw.v2), extension key a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31
-```
-
-token 是以十六進位表示的 32 個隨機位元組，與 `config.json` 保存的值相同。它授權除了 `GET /ping` 與 `POST /pair` 之外的每個請求，包括 CDP 連線，也是加密擴充功能連線金鑰的 salt。請把它當作機密：不要貼到 issue、日誌或網頁中。
-
-`channel` 描述加密的擴充功能連線。`daemon_key` 是 daemon 金鑰的指紋，`extension_keys` 依瀏覽器列出已配對擴充功能所登記金鑰的指紋。daemon 執行時，`connections` 列出已連線的瀏覽器：`omw.v2` 為加密連線，`omw.v1` 則是加密功能推出前、daemon 以 token 接受的擴充功能版本。請將這些指紋與擴充功能中**設定**、**連線**下的指紋比對。交握細節請見[加密的擴充功能連線](https://oh-my-webbridge.github.io/md/zh-tw/architecture/content.md#encrypted-extension-connection)。
-
-## call [#call]
-
-```sh
-omw call [--browser chrome|firefox] [--timeout-ms N] SESSION ACTION [JSON|-]
-```
-
-對 daemon 送出一個動作，並印出它的 JSON 回覆。工作階段名稱由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。`ACTION` 是[動作參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md)中的其中一個動作。
-
-選用的第三個引數是含有動作引數的 JSON 物件。使用 `-` 時，指令從 stdin 讀取該物件，上限 2 MiB。省略時，daemon 收到 `{}`。
-
-```sh
-omw call research navigate '{"url":"https://example.com/"}'
-echo '{"selector":"#submit"}' | omw call --browser firefox form click -
-```
-
-`--browser` 把動作送往指定的瀏覽器。省略時，daemon 依序依據工作階段綁定、唯一已連線的瀏覽器、Chrome 來路由。
-
-`--timeout-ms` 設定指令的期限，範圍 1 到 120000 毫秒，與請求本文中的 `timeoutMs` 相同。省略時期限為 30 秒。
-
-```sh
-omw call --timeout-ms 5000 research wait '{"selector":"#done"}'
-```
-
-旗標放在工作階段名稱之前。工作階段名稱以 `-` 開頭時，在它前面加上 `--`。
-
-用戶端最多等待 125 秒。回覆照 daemon 送出的內容印出。HTTP 狀態碼為 400 或以上時，指令在印出回覆後以狀態碼 1 結束。
-
-## service install 與 uninstall [#service-install-and-uninstall]
-
-```sh
-omw service install
-omw service uninstall
-```
-
-`service install` 登錄一個登入項目，以指令所用的組態目錄執行 `omw serve`，並立即啟動 daemon。再次安裝會取代該項目。請先停止由 `omw start` 啟動的 daemon，因為登入項目會啟動自己的 daemon。
-
-| 平台    | 項目                                                                           | 啟用方式                                                                                       |
-| ------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| macOS   | `~/Library/LaunchAgents/app.oh-my-webbridge.plist`                             | 先以 `launchctl bootout` 卸載已載入的項目，再執行 `launchctl bootstrap gui/$UID`               |
-| Linux   | `~/.config/systemd/user/oh-my-webbridge.service`                               | `systemctl --user daemon-reload`，然後 `systemctl --user enable --now oh-my-webbridge.service` |
-| Windows | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下的 `oh-my-webbridge` 值 | 下次登入時生效；指令也會執行 `omw start`                                                       |
-
-macOS 與 Linux 的服務讓 daemon 持續執行：macOS 使用 `KeepAlive`，Linux 使用 `Restart=on-failure`，延遲 3 秒。macOS 會捨棄輸出；systemd 單元保留預設的 journal。Windows 項目執行 `"C:\Windows\System32\conhost.exe" --headless "PATH\omw.exe" serve --home "DIR"`（使用本機的 Windows 目錄），所以登入時不會開啟主控台視窗，也不需要系統管理員權限。指令以 `REG_SZ` 儲存，路徑都已解析。
-
-`service uninstall` 移除該項目。在 macOS 與 Linux 上由服務管理員停止 daemon；在 Windows 上，指令會要求執行中的 daemon 結束，並印出 `stopped`。沒有安裝項目時，指令以狀態 1 結束。
-
-## update [#update]
-
-```sh
-omw update
-omw update --check
-omw update --daemon
-```
-
-daemon 啟動 30 秒後會到 GitHub 查詢發行版本（過去六小時內已查詢過則略過），之後每六小時查詢一次。遇到較新的發行版本時，處理方式取決於更新模式：
-
-| 模式           | 沒有破壞性變更的發行版本       | 含破壞性變更的發行版本 |
-| -------------- | ------------------------------ | ---------------------- |
-| `auto`（預設） | 就地安裝，然後 daemon 重新啟動 | 每個指令都顯示提醒     |
-| `notify`       | 每個指令都顯示一行提醒         | 每個指令都顯示提醒     |
-| `off`          | 不查詢                         | 不查詢                 |
-
-`OMW_UPDATE` 設定模式，並優先於 `config.json` 中的 `"update"`。發行說明列出破壞性變更的發行版本即視為含破壞性變更；提醒涵蓋所有比執行中版本更新的發行版本，所以含破壞性變更的版本之後即使還有修正版，仍需要執行 `omw update`。
-
-自動更新會下載適用於該平台的封存檔（`.tar.gz`，Windows 為 `.zip`），以該發行版本的 `SHA256SUMS` 與 GitHub 回報的摘要核對，執行新的執行檔確認版本，再取代同一目錄中執行中的執行檔。沒有指令在處理中時，daemon 會重新啟動：`omw service install` 的 launchd 工作或 systemd 單元會再次啟動它，否則 daemon 會像 `omw start` 一樣自行啟動新的執行檔。位於套件管理工具目錄（Homebrew、Nix、Scoop、Snap）或使用者無法寫入之目錄的執行檔不會被更動，提醒中會顯示原因。
-
-除了 `serve`，每個指令都會在自己的輸出之前把提醒印到 stderr，所以 stdout 仍可供程式解析：
-
-```text
-==> Update available: oh-my-webbridge 0.4.0 (this omw is 0.3.2)
-    It has breaking changes, so it is not installed automatically.
-    Read the release notes, then run: omw update
-    Release notes: https://github.com/oh-my-webbridge/oh-my-webbridge/releases/tag/v0.4.0
-```
-
-含安全性修正的發行版本會把第一行重複三次；除了 `off` 以外的每個模式都會顯示，直到 daemon 執行該版本為止：
-
-```text
-⚠️  SECURITY UPDATE: oh-my-webbridge 0.3.3 fixes security issues. This omw is 0.3.2.
-⚠️  SECURITY UPDATE: oh-my-webbridge 0.3.3 fixes security issues. This omw is 0.3.2.
-⚠️  SECURITY UPDATE: oh-my-webbridge 0.3.3 fixes security issues. This omw is 0.3.2.
-    Install it now: omw update
-```
-
-`omw update` 會安裝最新的發行版本（包括含破壞性變更的版本），然後要求執行中的 daemon 重新啟動，並最多等待 20 秒讓它回報新版本。`omw update --check` 只印出最新的發行版本，不安裝任何東西。`omw update --daemon` 透過 `POST /update` 立即喚醒執行中的 daemon 執行更新檢查（在 Unix 上送出 `SIGHUP` 也能立即喚醒檢查迴圈），並在安裝完成且沒有在途指令後自動重新啟動。`OMW_UPDATE_URL` 可把發行版本清單換成格式與 GitHub releases API 相同的鏡像。
-
-瀏覽器擴充功能透過 Chrome Web Store 與 Firefox Add-ons 更新。沒有破壞性變更的發行版本保留相同的通訊協定，所以更新後的 daemon 可與已安裝的擴充功能搭配使用。
-
-## filters [#filters]
-
-```sh
-omw filters status
-omw filters update [--file PATH]
-```
-
-`filters` 用來檢視或更新 daemon 快取的 `filters.bin`，並向已在擴充功能設定中開啟「廣告攔截規則熱更新」（預設關閉）的連線推播熱更新通知。未指定 `--file` 時，`omw filters update` 會從 `OMW_FILTERS_URL` 或最新發行版封存檔下載並驗證 `filters.bin`；指定 `--file` 時則載入並快取本機檔案。
-
-## install-skill 與 skill [#install-skill-and-skill]
-
-```sh
-omw install-skill DIRECTORY
-omw install-skill --refresh [DIRECTORY]
-omw skill
-```
-
-`install-skill` 會將指南和離線參考文件安裝到 `DIRECTORY/oh-my-webbridge/`，並將 `DIRECTORY` 記錄在組態目錄的 `skills.json` 中。使用 `omw install-skill --refresh DIRECTORY` 可更新單一目錄；省略 `DIRECTORY` 則重新整理所有已記錄的目錄。新版本 daemon 啟動時也會自動重新整理 `skills.json` 中的目錄。同一目錄的多個更新會透過鎖定檔 `DIRECTORY/.oh-my-webbridge.lock` 依序進行。
-
-`skill` 把同一份指南印到 stdout。
-
-```sh
-omw install-skill ~/.agents/skills
-```
-
-## version 與 help [#version-and-help]
-
-```sh
-omw version
-omw --version
-omw help
-```
-
-`version` 印出 daemon 版本。`help`、`--help` 與單獨的 `omw` 印出指令清單。
-
-未知的指令會印出 `omw: unknown command "NAME"; run omw help`，並以狀態碼 1 結束。
-
-## 組態目錄 [#configuration-directory]
-
-目錄依下列順序決定：
-
-1. `OMW_HOME`（有設定時）。
-2. macOS：`~/Library/Application Support/oh-my-webbridge`。
-3. Linux：`$XDG_CONFIG_HOME/oh-my-webbridge`；`XDG_CONFIG_HOME` 未設定時為 `~/.config/oh-my-webbridge`。
-4. Windows：`%AppData%\oh-my-webbridge`，例如 `C:\Users\NAME\AppData\Roaming\oh-my-webbridge`。
-
-CLI、daemon、使用者服務與 [SDK](https://oh-my-webbridge.github.io/md/zh-tw/reference/sdk/content.md) 都讀取同一個目錄。每個讀取組態的指令，在目錄不存在時都會以 0700 權限建立它。Windows 上的檔案權限沒有作用；目錄透過使用者設定檔的存取控制清單保持私密。
-
-| 檔案            | 內容                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------ |
-| `config.json`   | `token`（64 個十六進位字元）、`address`，以及選用的 `cdp` 端點與 `update` 模式。首次使用時以 0600 權限建立。 |
-| `channel.json`  | daemon 的 X25519 金鑰與已配對擴充功能的公開金鑰，權限 0600。                                                 |
-| `update.json`   | 上次更新檢查的結果，每個指令都會讀取它以顯示提醒。                                                           |
-| `bindings.json` | 工作階段與瀏覽器的綁定，權限 0600，在啟動時讀取。                                                            |
-| `daemon.log`    | 由 `omw start` 啟動或更新後重新啟動的 daemon 的輸出，每次執行 `omw start` 都會清空。                         |
-| `artifacts/`    | 未指定明確 `path` 時儲存的螢幕截圖與 PDF。                                                                   |
-
-`config.json` 中的 token 是唯一的憑證。任何人讀到這個檔案，就能操控已配對的瀏覽器，因此請讓這個目錄保持私有，也不要在機器之間複製 `config.json`。
-
-
-# JavaScript SDK (https://oh-my-webbridge.github.io/zh-tw/reference/sdk/)
-
-> **技術預覽**
->
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
-
-SDK 是單一模組 `sdk/index.ts`，由 `pnpm run build` 建置為 `dist/sdk.mjs`。它是供 Node.js 24 及更新版本使用的 ESM 模組。它從[組態目錄](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#configuration-directory)讀取 `config.json`，並把動作送到 `POST /command`。
-
-`connect` 回傳一個綁定到單一工作階段名稱的 task 物件。如同 `omw call`，擴充功能會依需求開啟該工作階段的分頁與分頁群組。
-
-```js
-import { connect } from "./dist/sdk.mjs";
-
-const task = await connect("research");
-await task.navigate("https://example.com/");
-const page = await task.evaluate("({title:document.title,url:location.href})");
-console.log(page.title);
-await task.close();
-```
-
-## connect(session, options) [#connectsession-options]
-
-```ts
-const task = await connect("research", { browser: "firefox" });
-```
-
-| 引數              | 型別                    | 意義                                                                                               |
-| ----------------- | ----------------------- | -------------------------------------------------------------------------------------------------- |
-| `session`         | `string`                | 工作階段名稱：由 1 到 96 個字元組成，可用字母（包括 CJK）、數字、`_`、`.` 或 `-`。由 daemon 驗證。 |
-| `options.browser` | `"chrome" \| "firefox"` | 把每個指令送往這個瀏覽器。省略時，daemon 依序依據工作階段綁定、唯一已連線的瀏覽器、Chrome 來路由。 |
-
-在下列情況，`connect` 會被拒絕：
-
-- `config.json` 不存在或無法讀取。請先執行 `omw start`；它會建立該檔案。
-- 檔案中的 `address` 不是 `127.0.0.1:17373`；訊息為 `unsupported daemon address`。
-- `browser` 是其他字串；訊息為 `unsupported browser: safari`。
-
-回傳的物件含有 `session`、`browser`（未指定瀏覽器時為 undefined），以及下列方法。
-
-## Task 方法 [#task-methods]
-
-| 方法                              | 送出                    | 解析為                                                                                 |
-| --------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
-| `call(action, args, options)`     | 帶有 `args` 的 `action` | 指令結果；除非傳入型別引數，否則沒有型別。                                             |
-| `navigate(url, newTab = false)`   | `navigate`              | `{ success, tabId, url }`                                                              |
-| `preset(preset, options)`         | `preset`                | `{ config, tabs }`，含每個任務分頁的狀態。`options` 接受 `zen` 與 `environment`。      |
-| `snapshot(options)`               | `snapshot`              | `{ url, title, truncated, tree }`。`options` 接受 `snapshot` 的參數，例如 `maxChars`。 |
-| `click(selector)`                 | `click`                 | `{ success: true }`                                                                    |
-| `fill(selector, value)`           | `fill`                  | `{ success: true }`                                                                    |
-| `evaluate(code)`                  | `evaluate`              | 運算式的值，而不是包裝物件。                                                           |
-| `cdp(method, params, sessionId?)` | `cdp`                   | CDP 指令的結果。                                                                       |
-| `close()`                         | `close_session`         | `{ success, closed }`，`closed` 為已關閉的分頁數量。                                   |
-
-`evaluate` 在頁面中執行 JavaScript 運算式。把非同步程式碼包在 IIFE 中：
-
-```js
-const count = await task.evaluate("(async () => (await fetch('/api/count')).text())()");
-```
-
-```js
-const links = await task.evaluate("document.querySelectorAll('a').length");
-```
-
-選擇器接受[動作參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md#selectors)中列出的形式，包括 CSS、快照中的 `@e` 參照、`role=`、`text=` 與 `xpath=`。
-
-## call(action, args, options) [#callaction-args-options]
-
-```ts
-const result = await task.call(
-  "get",
-  { selector: "#price", property: "text" },
-  { timeoutMs: 5000 },
-);
-```
-
-| 選項        | 型別          | 預設    | 意義                                                                                                  |
-| ----------- | ------------- | ------- | ----------------------------------------------------------------------------------------------------- |
-| `timeoutMs` | `number`      | `30000` | 指令的期限，包括它在佇列中的時間，範圍 1 到 120000。其他值會在送出請求之前以 `invalid_request` 拒絕。 |
-| `signal`    | `AbortSignal` | 無      | 取消請求。它會與 `timeoutMs + 5000` 的內部逾時合併。                                                  |
-
-請求在 daemon 期限之後 5 秒於本機中止。這讓 daemon 有時間回應：若在寫入前就已停止，回傳 `command_not_sent`（HTTP 408）；若指令可能已執行，回傳 `outcome_unknown`（HTTP 504）。經由 `signal` 中止時，以該 signal 的原因拒絕，通常是 `AbortError`；內部逾時則以 `TimeoutError` 拒絕。本機中止無法確認指令是否已送出或生效。重試可能變更頁面的動作之前，請先觀察頁面。
-
-```js
-const controller = new AbortController();
-setTimeout(() => controller.abort(), 2000);
-try {
-  await task.call("wait", { selector: "#done", state: "visible" }, { signal: controller.signal });
-} catch (error) {
-  console.log(error.name);
-}
-```
-
-## 錯誤 [#errors]
-
-當 daemon 以指令錯誤回應時，被拒絕的 `Error` 的 `code` 與 `message` 分別是 daemon 的 `error.code` 與 `error.message`。
-
-```js
-// 傳入從目前頁面快照取得的參照。
-async function clickRef(ref) {
-  try {
-    await task.click(ref);
-  } catch (error) {
-    if (error.code === "stale_ref") {
-      return await task.snapshot();
-    }
-    throw error;
-  }
-}
-```
-
-| `code`                                     | 原因                                                                                       |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `stale_ref`、`tab_busy`、`session_browser` | 參照已過期、另一個工作階段持有該分頁，或該工作階段綁定到另一個瀏覽器。HTTP 409。           |
-| `browser_offline`                          | 目標瀏覽器沒有已連線的擴充功能。HTTP 503。                                                 |
-| `unsupported`                              | 該瀏覽器沒有這個動作或引數。HTTP 501。                                                     |
-| `busy`                                     | 指令容量已滿。HTTP 429。等執行中的指令完成後重試。                                         |
-| `outcome_unknown`                          | 指令可能已經生效。重試之前，先讀取頁面。HTTP 504。                                         |
-| `wait_timeout`                             | `wait` 的條件在 `timeoutMs` 用完前沒有成立，頁面未變更。HTTP 408。                         |
-| `command_not_sent`                         | daemon 在開始向瀏覽器寫入請求前就已停止處理。HTTP 408。                                    |
-| `invalid_args`、`invalid_request`          | 動作引數或請求無效。HTTP 400。批次執行期間，若某個動作拒絕引數，先前步驟的效果仍會保留。   |
-| `http_error`                               | 回覆不是 JSON，因此缺少 daemon 的錯誤物件。訊息為 `HTTP <status>: <本文的前 200 個字元>`。 |
-
-回覆沒有 JSON 內容類型時，請求從未到達指令處理常式。可能的原因：token 被拒絕、`Host` 不是回送位址、網頁 `Origin`，或連接埠 17373 上是其他服務。
-
-被中止的請求以 signal 的原因拒絕，內部逾時則以 `TimeoutError` 拒絕，兩者都沒有 daemon 的錯誤碼。被拒絕的連線以 `fetch` 的 `TypeError` 拒絕。
-
-完整的錯誤碼清單與復原步驟位於[動作參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md#errors)。
-
-## 並行任務 [#parallel-tasks]
-
-每個工作階段擁有自己的分頁。給每個任務各自的工作階段名稱，然後用 `Promise.all` 一起啟動。daemon 並行執行這些指令，每個瀏覽器最多同時進行 128 個。
-
-```js
-import { connect } from "./dist/sdk.mjs";
-
-const tasks = [
-  { session: "chrome-docs", url: "https://developer.chrome.com/docs/extensions/" },
-  { session: "go-docs", url: "https://go.dev/doc/" },
-];
-
-const results = await Promise.all(
-  tasks.map(async ({ session, url }) => {
-    const task = await connect(session);
-    try {
-      await task.navigate(url);
-      const page = await task.evaluate("({title:document.title,url:location.href})");
-      return { session, ...page };
-    } finally {
-      await task.close();
-    }
-  }),
-);
-
-console.log(JSON.stringify(results, null, 2));
-```
-
-```json
-[
-  {
-    "session": "chrome-docs",
-    "title": "Chrome Extensions documentation",
-    "url": "https://developer.chrome.com/docs/extensions/"
-  },
-  {
-    "session": "go-docs",
-    "title": "The Go Programming Language",
-    "url": "https://go.dev/doc/"
-  }
-]
-```
-
-兩個工作階段名稱相同的任務會共用分頁與 CDP 狀態，因此請給彼此獨立的工作不同的名稱。
-
-關閉 task 會關閉該工作階段開啟的分頁、釋放借用的分頁，並刪除工作階段綁定。沒有呼叫 `close` 時，分頁保持開啟，綁定也會保留，因此之後以相同名稱呼叫 `connect` 會繼續該工作階段。
-
-## 型別 [#types]
-
-`sdk/index.ts` 從擴充功能協定匯入 `Args`、`Browser`、`Json` 與 `Fault`。`call` 接受結果的型別參數：
-
-```ts
-const box = await task.call<{ x: number; y: number }>("get", {
-  selector: "#cart",
-  property: "box",
-});
-```
-
-
-# 工作階段與分頁 (https://oh-my-webbridge.github.io/zh-tw/sessions/)
-
-> **技術預覽**
->
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
-
-工作階段是 oh-my-webbridge 的工作單位。每個指令都會指定一個工作階段，daemon 再把指令送往該工作階段持有的分頁。工作階段開啟的分頁會放進一個分頁群組，群組標題為工作階段名稱，或 Agent 傳入的標題。因此任務的頁面會聚在一起，並與你自己使用的頁面分開。
-
-<Demo
-  name="activity-read"
-  alt="工作階段示範在它開啟的分頁中閱讀文章：頁面一節一節捲動，角落的標籤顯示工作階段名稱。"
-/>
-
-## 每項任務一個工作階段 [#one-session-per-task]
-
-<Figure
-  src="/media/diagrams/sessions-lifecycle.png"
-  alt="比較任務自有分頁與借用使用者分頁的生命週期、單一工作階段順序執行與復原保留通道。"
-  caption="任務分頁會自動建立並於結束時清理；借用的使用者分頁則只會解除接管，不會被關閉。"
-  width={1280}
-  height={440}
-/>
-
-為每項任務取一個專屬的工作階段名稱，並在該任務的所有操作中沿用。同時執行的任務使用不同的名稱。每個工作階段各自保有自己的分頁、分頁群組、目前分頁、預設集與框架選擇。瀏覽器會同時執行來自不同工作階段的指令。
-
-```sh
-omw call research navigate '{"url":"https://example.com/docs","group_title":"Research"}'
-omw call billing navigate '{"url":"https://example.com/pricing","group_title":"Billing"}'
-```
-
-工作階段從它的第一個指令開始。名稱長度為 1 到 96 個字元，可用字母（含 CJK）、數字、`_`、`.` 或 `-`。
-
-## 工作階段固定在同一個瀏覽器 [#a-session-stays-in-one-browser]
-
-工作階段的第一個指令決定它所在的瀏覽器：由 `browser` 指定的瀏覽器、唯一已連線的瀏覽器，或兩個瀏覽器都已連線時的 Chrome。該工作階段之後的指令都送往同一處，即使另一個瀏覽器之後才連線也一樣。`close_session` 會移除這個綁定。要求使用另一個瀏覽器的指令會以 `session_browser` 失敗。
-
-## 指令依抵達順序執行 [#commands-run-in-arrival-order]
-
-每個工作階段有一個佇列。同一工作階段的指令一次執行一個，順序與 daemon 收到的順序相同，所以接在快照之後的點擊，會作用在該快照所描述的頁面上。工作階段之間不共用佇列，某個工作階段中回應緩慢的頁面不會拖住其他工作階段。
-
-`dialog` 與 `close_session` 在工作階段佇列之外回應，因此即使分頁的指令仍在等待，它們也能送達該分頁。一個工作階段最多可同時有 32 個指令在執行或等待。
-
-## 新分頁在背景開啟 [#new-tabs-open-in-the-background]
-
-工作階段沒有目前分頁，或指令設定了 `newTab` 時，`navigate` 會開啟新分頁。分頁在背景開啟，並加入該工作階段的分頁群組：
-
-```json
-{
-  "session": "research",
-  "action": "navigate",
-  "args": { "url": "https://example.com/docs", "newTab": true, "group_title": "Research" }
-}
-```
-
-- `group_title` 設定群組的標題。開啟分頁的導覽可以變更標題；否則維持目前的標題。預設為工作階段名稱。
-- 群組建立時是摺疊的，所以任務分頁不會讓分頁列變寬。展開群組即可查看頁面。
-- 之後不帶 `newTab` 的 `navigate` 會重用目前分頁。一個工作階段最多持有 32 個分頁，任務分頁與借用的分頁合計。
-- `list_tabs` 只回傳該工作階段的分頁，內容包括 URL、標題、作用中旗標、群組標題，以及該分頁是否為借用。
-
-## 借用你的分頁 [#borrowing-one-of-your-tabs]
-
-`borrow_tab` 接受使用者指定分頁的完整 HTTP(S) URL 或分頁 ID，並保留目前視窗與分頁的焦點。若有多個分頁符合網址，指令會回傳 `ambiguous_tab`，請改用使用者指定的分頁 ID。
-
-```sh
-omw call research borrow_tab '{"url":"https://example.com/docs"}'
-```
-
-帶有 `active: true` 的 `find_tab` 會認領最後取得焦點的視窗中的作用中分頁。URL 必須完全相符，或主機名稱相符：
-
-```sh
-omw call research find_tab '{"url":"example.com","active":true}'
-```
-
-不帶 `active: true` 時，`find_tab` 只在工作階段已持有的分頁中尋找。借用的分頁會保持開啟，`close_tab` 會以 `borrowed_tab` 拒絕關閉它。工作階段使用該分頁，並在結束時釋放它。一個分頁同一時間只屬於一個工作階段，其他工作階段要求該分頁時會收到 `tab_busy`。預設集只套用在工作階段自己開啟的分頁。任務需要你已開啟的頁面時才借用分頁；否則請開啟任務分頁。
-
-## 結束工作階段 [#ending-a-session]
-
-若要移交部分分頁，請呼叫 `release_tabs`，將要保留開啟的分頁 ID 放入 `keep`，要關閉的自有分頁 ID 放入 `close`。回報完成前先檢查 `failed`。未列出的分頁仍屬於該工作階段。
-
-`close_session` 會取消工作階段仍在執行或等待的指令，關閉工作階段開啟的分頁，並釋放借用的分頁，這些分頁會保持開啟。它會移除工作階段的瀏覽器綁定，並清除工作階段在借用分頁上記錄的內容：框架選擇、網路項目、主控台輸出與 `@e` 參照。你自己關閉分頁時，該分頁會從工作階段中移除；工作階段只會由 `close_session` 結束。工作階段的目前分頁以 `close_tab` 以外的方式關閉時，工作階段就沒有目前分頁：沒有 `tabId` 的頁面動作會以 `no_tab` 失敗，指定已關閉分頁的指令會以 `tab_missing` 失敗。`close_tab` 之後，工作階段改在它最後開啟的分頁繼續，沒有的話則是它最後借用的分頁。
-
-## 限制 [#limits]
-
-| 限制               | 值                                                        |
-| ------------------ | --------------------------------------------------------- |
-| 工作階段           | 每個瀏覽器 128 個                                         |
-| 每個工作階段的分頁 | 32 個，任務分頁與借用的分頁合計                           |
-| 同時執行的指令     | 每個瀏覽器 128 個；`close_session` 與 `dialog` 另有 16 個 |
-| 每個工作階段的指令 | 32 個執行中或等待中                                       |
-| 工作階段名稱       | 1 到 96 個字母（含 CJK）、數字、`_`、`.` 或 `-`           |
-| `timeoutMs`        | 1 到 120000，預設 30000                                   |
-
-達到限制時，指令會以 `busy` 與 HTTP 429 失敗，而不是等待。請降低並行數量，或關閉已完成的工作階段。
-
-## 逾時與結果不確定 [#timeouts-and-uncertain-results]
-
-`timeoutMs` 涵蓋整個請求，包括在工作階段佇列中等待的時間。請求在傳輸寫入開始之前逾時或取消時，會回傳 `command_not_sent`。寫入之後逾時、取消或瀏覽器中斷連線時，可能回傳 `outcome_unknown`，訊息會指出原因。此時動作可能已經送達頁面：點擊可能已經發生，表單可能已經送出。條件未成立的 `wait` 則會在期限前稍早以 `wait_timeout` 失敗，它不會變更頁面。
-
-<Callout type="warn" title="收到 outcome_unknown 後重試">
-  重新使用指令之前，請先觀察頁面。`snapshot`、`read_page`、分頁 URL、`get`
-  與網路記錄會顯示頁面做了什麼。只有在狀態顯示動作沒有發生時，才再次送出指令；付款、發布或提交，絕不可自動重送。
+<Callout type="info" title="擴充功能商店與本機 Daemon 更新">
+oh-my-webbridge 已在 Chrome 線上應用程式商店與 Firefox
+附加元件商店上架，擴充功能會隨商店自動更新；`omw` Go daemon（`8.34 MiB` 執行檔）則需透過
+`install.sh`、`install.ps1` 或 `omw update`
+獨立更新。詳見[開始使用](https://oh-my-webbridge.github.io/md/zh-tw/getting-started/content.md#install-the-extension)。
 </Callout>
 
-## 登入狀態來自你的設定檔 [#logins-come-from-your-profile]
+## 最接近的 6 款工具核心功能比較 [#core-capabilities-of-the-six-closest-tools]
 
-任務分頁與借用的分頁都使用其瀏覽器設定檔的網站資料。使用同一 cookie 儲存區的兩個工作階段會共用該網站的登入狀態。清除網站 cookie 或登出時，兩項任務都可能受到影響。在 Firefox 中，借用的分頁可能屬於具有獨立 cookie 儲存區的容器。
+下圖依各專案的文件、發布頁面與原始碼，對 oh-my-webbridge 及 5 款最相近的 CLI/MCP 工具逐項核對 21 項核心功能。
 
+<Figure src="/media/diagrams/comparison-capability-matrix.png" alt="6 款核心工具分組功能熱力矩陣：涵蓋已登入安全邊界、平台與呼叫介面，以及網頁動作與除錯能力。" caption="6 款最接近工具的分組核心能力矩陣：已登入範圍與安全、支援平台與介面、網頁操作與 DevTools 原語。" width={1360} height={920} />
 
-# Windows (https://oh-my-webbridge.github.io/zh-tw/windows/)
+- **無供應鏈鎖定**：不綁定特定瀏覽器廠商或特定 AI Harness；可透過 Agent 技能、`omw call`、Node SDK 或帶本機 Bearer token 的 HTTP 用戶端呼叫。
+- **任意程式碼邊界**：僅列舉各工具的原生協定能力；必須在頁面注入任意 JavaScript 才能繞過實現的功能一律標為不支援。
+
+## 已登入瀏覽器取用範圍與本機安全邊界 [#access-isolation-and-local-security]
+
+工具取得你正在使用的瀏覽器登入狀態主要分兩條路：**擴充功能模式**透過瀏覽器 API 操作指定分頁，不需特殊啟動旗標；**遠端偵錯**則開放整個瀏覽器介面。從 Chrome 144 起，在運行中的瀏覽器必須於 `chrome://inspect/#remote-debugging` 手動允許連線，而 `--remote-debugging-port` 則強制要求使用預設目錄以外的設定檔（[遠端偵錯的變更](https://developer.chrome.com/blog/remote-debugging-port)）。
+
+<Figure src="/media/diagrams/comparison-access-isolation.png" alt="擴充功能隔離式橋接與遠端偵錯全瀏覽器存取架構對比：標註機制、分頁作用域、可見標示與本機驗證。" caption="11 款工具的瀏覽器取用機制、分頁隔離單位、頁面可見標示與本機存取控制邊界。" width={1360} height={820} />
+
+## 來源 [#sources]
+
+- **oh-my-webbridge（`0.6.0`）**：[CLI 參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md)、[基準測試套件](https://github.com/oh-my-webbridge/oh-my-webbridge/tree/main/benchmarks)與 CI 實測 commit `45c0ef5`。
+- **Kimi 瀏覽器擴充功能（`2.0.34 / 2.0.33`，CI `2.0.40 / 2.0.39`）**：[產品頁面](https://www.kimi.com/products/kimi-webbridge)、[安裝指令碼](https://cdn.kimi.com/webbridge/install.sh)、[版本清單](https://cdn.kimi.com/webbridge/latest/version.json)、`kimi-webbridge install-skill` 寫入的 Agent 指南與 Chrome 商店 manifest。
+- **Browser MCP（`2.4.0`）**：[伺服器 README](https://github.com/BrowserMCP/mcp/blob/main/packages/mcp/README.md)、[工具定義](https://github.com/BrowserMCP/mcp/blob/main/packages/mcp/src/tools/browser.ts)、[指令](https://github.com/BrowserMCP/mcp/blob/main/packages/mcp/src/commands/commands.ts)、[使用方式](https://browsermcp.io/docs/usage)與[運作方式](https://browsermcp.io/docs/how-it-works)。
+- **Playwright MCP（`0.0.85`）**：[README](https://github.com/microsoft/playwright-mcp/blob/main/README.md) 與[擴充功能 README](https://github.com/microsoft/playwright/blob/main/packages/extension/README.md)。
+- **Playwriter（`0.10.0`）**：[README](https://github.com/remorses/playwriter/blob/main/README.md) 與[工作階段](https://playwriter.dev/docs/sessions)。
+- **Chrome DevTools MCP（`1.13.0`）**：[README](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/README.md)、[設定](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/configuration.md)、[進階用法](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/advanced-usage.md)與[工具參考](https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/tool-reference.md)。
+- **agent-browser（`0.42.0`）**：[README](https://github.com/vercel-labs/agent-browser/blob/main/README.md)、[指令](https://github.com/vercel-labs/agent-browser/blob/main/docs/content/docs/commands.mdx)、[CDP 模式](https://github.com/vercel-labs/agent-browser/blob/main/docs/content/docs/cdp-mode.mdx)與[工作階段](https://github.com/vercel-labs/agent-browser/blob/main/docs/content/docs/sessions.mdx)。
+- **PinchTab（`0.15.2`）**：[README](https://github.com/pinchtab/pinchtab/blob/main/README.md)、[附加 Chrome](https://github.com/pinchtab/pinchtab/blob/main/docs/guides/attach-chrome.md)與[安全性](https://github.com/pinchtab/pinchtab/blob/main/docs/guides/security.md)。
+- **OpenCLI（`2.0.3`）**：[README](https://github.com/jackwener/OpenCLI/blob/main/README.md) 與[Browser Bridge](https://github.com/jackwener/OpenCLI/blob/main/docs/guide/browser-bridge.md)。
+- **OpenCode Browse 與 open-browser-use**：[anomalyco/browse](https://github.com/anomalyco/browse) 與[open-browser-use](https://github.com/open-browser-use/open-browser-use)。
+- **Claude in Chrome（`Claude Code 1.0.36+`）**：[Claude Code 文件](https://code.claude.com/docs/en/chrome) 與[入門](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome)。
+- **browser-use（`1.0.2`）與 Stagehand（`4.4.0`）**：[browser-use README](https://github.com/browser-use/browser-use/blob/main/README.md) 與[Stagehand README](https://github.com/browserbase/stagehand/blob/main/README.md)。
+
+# 架構 (https://oh-my-webbridge.github.io/zh-tw/architecture/)
 
 > **技術預覽**
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-oh-my-webbridge 在 Windows 上使用與 macOS、Linux 相同的 daemon、擴充功能與指令。daemon `omw.exe` 與瀏覽器都在 Windows 上執行。Agent 可以從 WSL2、Git Bash 或 Python 3 呼叫 `omw`。Agent 不得在 PowerShell 中以 JSON 引數執行 `omw`，請見[為 Agent 選擇 shell](#choose-a-shell-for-agents)。
+oh-my-webbridge 由兩個行程組成。daemon `omw` 是 Go 二進位檔，監聽 `127.0.0.1:17373`。擴充功能在 Chrome 或 Firefox 內執行，透過瀏覽器 API 操作分頁。Agent、CLI 與 SDK 透過 HTTP 呼叫 daemon；daemon 透過 WebSocket 呼叫擴充功能。
 
-<Figure
-  src="/media/diagrams/windows-paths-flow.png"
-  alt="Windows 架構圖：PowerShell、Git Bash 與 WSL2 透過回環介面共用原生 omw.exe daemon，並連接 Windows Chrome 或 Firefox。"
-  caption="單一原生 omw.exe daemon 同時服務 PowerShell、Git Bash 與 WSL2。"
-  width={1280}
-  height={360}
-/>
+<Figure src="/media/diagrams/architecture-overview.png" alt="系統架構圖：CLI 與 SDK 透過本機回環 HTTP 呼叫 Go daemon，daemon 經由加密的 omw.v2 WebSocket 路由至 Chrome 與 Firefox MV3 擴充功能，並與個人分頁隔離。" caption="本機架構與信任邊界：回環 HTTP 驗證、加密的 omw.v2 擴充功能通道，以及任務分頁、借用分頁與個人分頁之間的隔離。" width={1280} height={520} />
 
-## 系統需求 [#requirements]
+## 元件 [#components]
 
-- Windows 10 22H2 以上版本，或 Windows 11，x64 或 Arm64。
-- Chrome 156 或更新版本，或 Firefox 153 或更新版本，且與 daemon 在同一台電腦上。
-- `install.ps1` 需要 Windows PowerShell 5.1 或 PowerShell 7。`install.sh` 在 Git Bash 或 WSL 中執行。
+### Daemon [#daemon]
 
-每個發行版本提供 `omw-<version>-windows-amd64.zip` 與 `omw-<version>-windows-arm64.zip`，兩者都內含 `bin/omw.exe`。
+daemon 保存的狀態，不會隨瀏覽器視窗關閉而消失。
 
-## 安裝 [#install]
+- 驗證：除了 `GET /ping`、`POST /pair` 與加密的擴充功能連線（其交握證明持有 token），每個請求都在這裡以 token 檢查。
+- 路由：每個已連線的瀏覽器設定檔各自與 daemon 保持一條連線。
+- 並行與期限：daemon 決定是否受理請求，套用逾時，並在達到上限時回應 `busy`。
+- 檔案：daemon 把螢幕截圖與 PDF 寫到你指定的路徑，並為 Firefox 讀取上傳檔案，因為 Firefox 的擴充功能無法讀取本機檔案。
+- CDP 前端：`GET /json`、`GET /json/version` 與 `GET /devtools/page/{tab}` 向 CDP 用戶端呈現 Chrome 分頁，`omw serve --cdp` 則把 `/devtools/browser` 轉送到原生 DevTools 端點。
+- 工作階段綁定：儲存在組態目錄的 `bindings.json`。
 
-請依照「開始使用」中的[安裝指令碼](https://oh-my-webbridge.github.io/md/zh-tw/getting-started/content.md#install-the-daemon)操作。在 Windows 上，指令碼會：
+### 擴充功能 [#extension]
 
-- 把 `omw.exe` 安裝到 `%LOCALAPPDATA%\Programs\oh-my-webbridge`，或 `-InstallDir`、`--dir` 指定的目錄。
-- 把該目錄加入 Windows 使用者的 `Path`，新開啟的終端機會套用。
-- 從 WSL 執行時，把 `~/.local/bin/omw` 連結到 Windows 版的 `omw.exe`。
+擴充功能負責瀏覽器端的工作。
 
-組態目錄是 `%AppData%\oh-my-webbridge`，內含 `config.json`（存放 token）、`daemon.log` 與 `artifacts\`。請勿把 token 放進記錄檔或對話。
+- 任務分頁與其分頁群組，包括借用已存在的分頁。
+- DOM 與無障礙樹的 `snapshot`，以及由單一快照衍生的 `@e` 參照。
+- 輸入：點擊、懸停、輸入、選取、勾選、聚焦、捲動、拖曳與上傳。
+- Chrome：`chrome.debugger`，也就是 CDP。
+- Firefox：WebExtension API。`page.js` 依需求注入所選框架，`webRequest` 處理預設集與標頭，`tabs.captureTab` 擷取螢幕截圖，`userScripts.execute` 執行 `evaluate`。
+- 每個受控分頁的網路項目與主控台紀錄。
+- 繪製在受控頁面上方的活動層。
 
-## 啟動 daemon [#start-the-daemon]
+Firefox 對部分動作回應 `unsupported`，因為它的擴充功能 API 沒有對應的功能。差異列於 [Firefox](https://oh-my-webbridge.github.io/md/zh-tw/firefox/content.md)。
 
-```powershell
-omw start
-```
+一個分頁同一時間只屬於一個工作階段。建立分頁的工作階段把它們放在自己的分頁群組；借用的分頁留在你的群組，並在釋放時歸還。分頁群組不是 cookie 邊界，也不是安全邊界：設定檔內的每個分頁共用相同的登入狀態。
 
-`omw start` 以不含主控台視窗的方式執行 daemon。daemon 會脫離啟動它的終端機或 SSH 工作階段的 job object，所以關閉該終端機不會停止 daemon。
+## 多瀏覽器路由 [#multi-browser-routing]
 
-若要在登入時啟動 daemon，請執行：
+daemon 透過 WebSocket 的 Origin 辨識瀏覽器，再透過加密交握辨識已配對的設定檔。每個設定檔都有 ID 和本機別名。同一個配對只能建立一條連線。
 
-```powershell
-omw service install
-```
+daemon 第一次送出指令時，會把工作階段綁定到該設定檔。`bindings.json` 第 2 版會記錄設定檔 ID。擴充功能支援時，還會記錄各工作階段的世代識別碼。重新連線時，擴充功能會回報工作階段名稱與世代識別碼。更改別名會保留原有綁定。`close_session` 成功後，該識別碼隨即失效。
 
-這個指令會在 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 下寫入名為 `oh-my-webbridge` 的值，並立即啟動 daemon。該值以本機的路徑執行 `"C:\Windows\System32\conhost.exe" --headless "...\omw.exe" serve --home "..."`，所以登入時不會開啟視窗，也不需要系統管理員權限。`omw service uninstall` 會移除該值並停止 daemon。詳見 [CLI 參考](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#service-install-and-uninstall)。
+尚未綁定的工作階段優先使用已連線的 Chrome，其次是 Firefox。所選瀏覽器有多個設定檔在線時，請指定[設定檔 ID 或別名](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#profiles)。原設定檔離線時，daemon 回傳 `browser_offline`。多個 Chrome 設定檔同時連線時，透過擴充功能查詢 `/json/list` 會收到 HTTP 409。
 
-## 為 Agent 選擇 shell [#choose-a-shell-for-agents]
+## 請求生命週期與並行 [#request-lifecycle-and-concurrency]
 
-`omw call SESSION ACTION [JSON|-]` 以 JSON 物件作為引數。引數為 `-` 時，則從 stdin 讀取該物件。引號的處理方式決定物件能否完整送達。請依下列順序，使用 Agent 能執行的第一個 shell：
+請求以 `POST /command` 抵達，本文上限為 2 MiB；也可以作為擴充功能 WebSocket 上的框架抵達。請求若沒有 ID，daemon 會指派隨機 ID；回應只會與同一條連線上帶有該 ID 的待處理請求配對。連線中斷時，該連線上所有進行中的指令都以 `outcome_unknown` 結束。重新連線後，只接受新的請求。
 
-1. [WSL2](#wsl2)（建議）。可使用 bash 的引號規則，daemon 仍在 Windows 上執行。
-2. [Git Bash](#git-bash)。使用 bash 的引號規則，但要留意路徑被改寫。
-3. [Python 3](#python-3)。完全不經過 shell 引號。
+同一個工作階段的指令依序執行，不同的工作階段並行執行。擴充功能也依工作階段排隊，等待中的指令超過 32 個時回應 `busy`。`close_session` 與 `dialog` 不經過工作階段佇列，使用 16 個保留名額，因此卡住的工作階段或開啟中的對話框仍然可以被清除。頁面 CDP 連線保留協定的多工處理：同一個目標上有另一個指令在等待時，Fetch 或 Debugger 的接續仍會執行。
 
-<Callout type="error" title="不要在 PowerShell 中以 JSON 引數執行 omw">
+預設逾時為 30 秒，上限為 120 秒。請求超過期限會回傳 `outcome_unknown`，SDK 不會重試結果不確定的指令。
 
-Windows PowerShell 5.1 把引數傳給原生程式時，不會跳脫引數內的雙引號。這一行
+## 擴充功能生命週期 [#extension-lifecycle]
 
-```powershell
-omw call research navigate '{"url":"https://example.com"}'
-```
+Chrome 以 MV3 service worker 執行擴充功能背景。worker 與 daemon 保持一條 WebSocket，每 20 秒送出一次 ping，並在 45 秒沒有流量後關閉該 socket。`chrome.alarms` 計時器每 30 秒觸發一次，並在 worker 已停止時重新連線。重試間隔從 0.5 秒退避到 30 秒，並加入抖動。沒有 offscreen document、靜音音訊或輪詢迴圈讓 worker 保持存活，Chrome 仍可能隨時停止它。
 
-送到 `omw` 時變成 `{url:https://example.com}`，並以 `omw: args must be a JSON object` 失敗。PowerShell 7.3 以後改變了原生引數的傳遞方式（`$PSNativeCommandArgumentPassing`），所以同一行在不同版本上的行為不同。在雙引號字串中，`$` 會展開變數，反引號是跳脫字元，與 bash 不同。
+偵錯工作階段會比開啟它的 worker 更長壽，並維持附加在分頁上。下一個 worker 啟動時，不會有處理已暫停請求所需的狀態。它在啟動時會分離從前一個 worker 繼承的偵錯工作階段，這會釋放在那裡暫停的所有請求，然後在下一個指令時重新附加。工作階段中繼資料存放在 `chrome.storage.session`，而不是 worker 的全域變數。頁面 CDP 工作階段會隨開啟它們的 daemon 連線結束。
 
-如果 Agent 的 shell 工具只能執行 PowerShell，請讓它以指令碼檔案執行 `wsl -e bash -lc "..."` 或 Git for Windows 的 `bash`，或執行 `python file.py`。使用者本人可以用 PowerShell 執行 `install.ps1`，以及不含 JSON 的指令：`omw start`、`omw status`、`omw pair` 與 `omw doctor`。
+Firefox 執行 MV3 event page，瀏覽器在閒置 30 秒後會將它暫停。WebSocket 流量不算作活動，因此在連線開啟期間，每 20 秒的心跳也會呼叫 `tabs.query`。暫停後，由 30 秒的 alarm 重新連線。重新載入背景頁會丟掉 `webRequest` 監聽器與框架選擇。預設集會在該分頁下一次受控導覽時重新安裝。
 
-</Callout>
+## 本機信任模型 [#local-trust-model]
 
-## WSL2 [#wsl2]
+daemon 只能從它所在的機器連線，token 是唯一的憑證。
 
-在 Windows 上、瀏覽器旁邊執行 daemon。在 WSL 中執行 `omw`（`install.sh` 建立的連結），或透過 WSL 互通性執行 `omw.exe`。
+- 它綁定 `127.0.0.1:17373`，並拒絕 Host 不是 `127.0.0.1` 的請求。
+- 網頁來源會被拒絕。只接受由 32 個 a 到 p 字母組成的 `chrome-extension://` 來源，以及帶有 UUID 的 `moz-extension://` 來源，而且只限 `/extension`、`/ping` 與 `/pair`。
+- CLI 與 SDK 以 `Authorization: Bearer` 傳送 token。URL 中不會出現 token。
+- `GET /ping` 不需要 token 即可回報版本。`POST /pair` 需要擴充功能來源，並以六位數配對碼換取 token 與 daemon 的通道金鑰。
+- 擴充功能連線經過加密，請見[加密的擴充功能連線](#encrypted-extension-connection)。token 不會經過該 socket。
+- 配對碼的有效期為 5 分鐘，可嘗試 5 次。
+- 組態目錄以 0700 權限建立。存放 token 的 `config.json` 先寫入暫存檔，再以 0600 權限原子性地發布。
+- token 授予瀏覽器的完整控制權：任何分頁中的頁面 JavaScript、原始 CDP，以及寫入你指定之絕對路徑的檔案。它無法把你與以同一個作業系統使用者執行的其他行程隔離，而且設定檔的 cookie 對每個分頁都可用。
+- Chrome 擴充功能沒有 `<all_urls>` 主機權限、沒有常駐的 content script，也沒有外部訊息入口。Firefox 宣告 `<all_urls>`，螢幕截圖、請求過濾、cookie 與跨來源框架都需要它；`userScripts` 維持為選用權限，在初始設定頁面或在 **設定** 下的 **網頁** 中授予。
 
-請勿為此在 WSL 中安裝 Linux 版的 `omw`。在 WSL2 預設的 NAT 網路下，WSL 內的 `127.0.0.1` 不是 Windows 的 `127.0.0.1`，所以 Linux 版的 `omw` 連不到 Windows 上的 daemon。Windows 上的瀏覽器也讀不到 Linux 路徑。
+## 加密的擴充功能連線 [#encrypted-extension-connection]
 
-以加引號的 heredoc 從 stdin 傳入 JSON，讓 bash 與互通性都不會更動引號：
+daemon 與每個擴充功能之間的 WebSocket 使用子協定 `omw.v2`，在交握後加密每個訊框。
+
+**金鑰。** daemon 在設定目錄的 `channel.json`（權限 0600）保存一把靜態 X25519 金鑰，以及已配對擴充功能的公開金鑰，每個瀏覽器最多八把（每個設定檔一把）。設定頁面兌換配對碼時，擴充功能會連同配對碼送出一把新的靜態公開金鑰，並收到 daemon 的公開金鑰。只持有 token 的擴充功能（例如在加密功能推出前配對，或在**設定**中填入 token）會先以 `GET /ping` 詢問 daemon 是否接受加密，再於下方的交握中登記一把新金鑰：它設定 `enroll`，daemon 回覆自己的靜態金鑰，並在密封的 hello 成功解開後記錄擴充功能金鑰，這證明擴充功能持有 token。擴充功能在收到 daemon 密封的 hello 時儲存金鑰。擴充功能一旦持有金鑰，就只會以 `omw.v2` 連線；交握被拒時，連線會顯示為已拒絕，直到重新配對瀏覽器。
+
+**交握。** 擴充功能送出它的臨時金鑰、靜態金鑰與 16 位元組的 nonce。daemon 確認該靜態金鑰已為連線來源所屬的瀏覽器登記（擴充功能正在登記時除外），然後回覆自己的臨時金鑰與 nonce，或回覆原因並關閉連線。雙方計算 Noise KK 模式的四個 X25519 結果（臨時對臨時、臨時對靜態、靜態對臨時、靜態對靜態），再以 HKDF-SHA256 為每個方向導出一把 AES-256-GCM 金鑰。token 是 HKDF 的 salt，info 綁定瀏覽器名稱、雙方臨時金鑰、雙方靜態金鑰與雙方 nonce 的 SHA-256 雜湊。
+
+**訊框。** 交握之後的每個訊框（包括 hello）都是二進位訊息：8 位元組的序號，加上 JSON 訊框的 AES-256-GCM 密文。nonce 由方向與序號組成。每一方只接受另一方的下一個序號，所以重送、遺失、重新排序或反射的訊框都會使連線關閉；臨時金鑰則讓一條連線的訊框無法用在另一條連線。單一方向達到 2³² 個訊框時連線會關閉，下一條連線使用新的金鑰。
+
+**指紋。** `omw connection` 會印出 daemon 金鑰指紋、已登記擴充功能金鑰的指紋，以及每條現有連線的加密狀態。擴充功能設定會顯示目前連線的擴充功能金鑰與 daemon 金鑰指紋。指紋是公開金鑰 SHA-256 的前 16 位元組，以四個十六進位數字為一組。
+
+daemon 仍接受加密功能推出前的擴充功能版本以 `omw.v1` 連線，並以 `omw-token.<token>` 子協定中的 token 驗證。沒有金鑰的擴充功能只在 daemon 的 `/ping` 未提供加密時（即加密功能推出前的 daemon 版本）使用它。`omw status` 與 `omw connection` 會把這類連線回報為未加密。
+
+## 資源限制 [#resource-limits]
+
+這些是容量防護，不是 RSS 的上限：同時進行的螢幕截圖，以及 Chrome 自己的分頁與網路快取，仍會增加記憶體用量。
+
+| 資源                                                                              | 限制                                                                    |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| HTTP 請求本文                                                                     | 2 MiB                                                                   |
+| 正在讀取或處理的 HTTP 請求                                                        | 288                                                                     |
+| 每個瀏覽器的一般指令                                                              | 128                                                                     |
+| 每個瀏覽器為 `close_session`、`dialog`、`cdp_detach`、`artifact_close` 保留的名額 | 16                                                                      |
+| 擴充功能中每個工作階段的等待指令                                                  | 32                                                                      |
+| 每個瀏覽器的工作階段                                                              | 128                                                                     |
+| 每個工作階段的分頁                                                                | 32                                                                      |
+| WebSocket 訊息                                                                    | 32 MiB                                                                  |
+| daemon 中緩衝的回應                                                               | 64 MiB，超過後指令回傳 `outcome_unknown`                                |
+| 擴充功能傳送緩衝區                                                                | 超過 4 MiB 後訊框開始排隊，排隊上限 64 MiB，30 秒無法傳送即關閉         |
+| 螢幕截圖與 PDF 工作                                                               | 同時 2 個                                                               |
+| 指令逾時                                                                          | 預設 30 秒，上限 120 秒                                                 |
+| `snapshot` 輸出                                                                   | 預設 24000 個字元，最多 4000 個節點或 192000 個字元，並設定 `truncated` |
+| 頁面 CDP 訂閱佇列                                                                 | 32 個事件，每個事件 256 KiB                                             |
+| 網路擷取                                                                          | 每個分頁 500 筆項目，Chrome 中緩衝的本文共 8 MiB                        |
+| Firefox 網路回應本文                                                              | 每個回應 1 MiB，每個分頁 8 MiB                                          |
+| Firefox 上傳                                                                      | 每個指令 16 MiB，進行中的所有指令合計 64 MiB                            |
+| PDF 輸出                                                                          | 100 MiB                                                                 |
+| 成品檔案                                                                          | 先寫入暫存檔，再以 0600 權限寫成，絕不覆寫既有路徑                      |
+
+# 開發 (https://oh-my-webbridge.github.io/zh-tw/development/)
+
+> **技術預覽**
+>
+> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+
+這個儲存庫產出一個 Go 二進位檔、兩個擴充功能套件、一個 SDK 檔案與文件網站。建置需要 Go 1.27.3 或更新版本、Node 24 與 pnpm 12。封裝發行版本還需要 `PATH` 中有 `tar` 與 `zstd`。
+
+## 儲存庫結構 [#repository-layout]
+
+| 路徑               | 內容                                                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `cmd/omw`          | CLI 進入點：`start`、`serve`、`stop`、`status`、`pair`、`connection`、`call`、`service`、`skill`、`install-skill`、`doctor`。       |
+| `internal/bridge`  | HTTP 與 WebSocket 伺服器、hub 與路由、配對、綁定、CDP 代理、上傳。                                                                  |
+| `internal/config`  | 組態目錄、token、位址、`OMW_HOME`。                                                                                                 |
+| `internal/service` | `omw service install` 寫入的 launchd 與 systemd 使用者服務。                                                                        |
+| `extension/src`    | 兩個瀏覽器共用的背景 worker、動作、快照、預設集、網路擷取、活動層。`extension/src/firefox` 存放 Firefox worker 與注入的 `page.js`。 |
+| `extension/ui`     | 彈出式視窗與應用程式頁面（初始設定、設定）。使用 Vite、React 19、來自 coss registry 的 Base UI 基礎元件，以及 Tailwind CSS 4。      |
+| `packages/brand`   | 圖示 SVG 與 `theme.css`，由擴充功能頁面與文件網站共用。                                                                             |
+| `sdk/`             | `index.ts`，也就是打包為 `dist/sdk.mjs` 的 JavaScript SDK。                                                                         |
+| `docs/`            | 以 Next 建置的 Fumadocs 網站，採靜態匯出。頁面位於 `docs/content/docs`；`meta.json` 決定頁面順序。                                  |
+| `scripts/`         | 建置、過濾清單編譯、發行封裝、發布、稽核。                                                                                          |
+| `tests/`           | Node 測試套件、端對端測試套件與測試資料。                                                                                           |
+
+`benchmarks/` 存放瀏覽器工具的基準測試，`examples/` 存放 SDK 指令碼，`skills/` 存放由 `omw install-skill` 安裝的 Agent 技能，`third_party/` 存放固定版本的過濾清單及其授權文字。
+
+`pnpm-workspace.yaml` 列出根套件、`docs`、`extension/ui` 與 `packages/*`，因此 Changesets 會讓根套件與工作區一起升版。
+
+## 工具鏈 [#toolchain]
+
+| 工具            | 版本與用途                                                                  |
+| --------------- | --------------------------------------------------------------------------- |
+| Go              | 1.27.3 或更新版本。唯一的第三方模組是 `github.com/coder/websocket`。        |
+| Node            | 24 或更新版本，設定於 `engines`。執行建置、測試、發行指令碼與文件網站。     |
+| pnpm            | 12，固定於 `packageManager`。執行任何指令碼之前，先用 `pnpm install` 安裝。 |
+| TypeScript      | 7，嚴格模式。擴充功能與 SDK 在 `pnpm run check` 中一併檢查。                |
+| oxlint 與 oxfmt | 靜態檢查與格式化。`oxlint` 透過 `oxlint-tsgolint` 以型別感知模式執行。      |
+| Vite            | 8，建置擴充功能頁面。esbuild 打包 worker 與 SDK。                           |
+
+## 建置 [#build]
 
 ```sh
-omw call research navigate - <<'JSON'
-{"url":"https://example.com"}
-JSON
+pnpm install
+pnpm run build
+go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
 ```
 
-daemon 與瀏覽器讀寫的是 Windows 路徑：
+`make build` 執行相同的三個步驟，其中 `pnpm install` 帶 `--frozen-lockfile`。
 
-- 轉換你傳入的每個路徑：`screenshot` 與 `save_as_pdf` 的 `path`、`upload` 的 `files`，以及 `install-skill` 的目錄。`wslpath -w` 會印出 Windows 格式。在 JSON 字串中，請把該格式的反斜線寫成兩個，或改用 `wslpath -m`，它會印出 `C:/Users/me/page.png`。
-- 在 WSL 中讀取之前，用 `wslpath -u` 轉換每個傳回的路徑。`screenshot` 回覆中的 `path` 是 Windows 路徑，例如位於組態目錄的 `artifacts\` 之下：
+`pnpm run build` 執行 `scripts/build.mjs`，它會：
+
+1. 檢查 `package.json`、兩份擴充功能 manifest，以及 `internal/bridge/protocol.go` 中的 `Version` 是否為同一個版本。
+2. 以 esbuild 將 `extension/src/worker.ts` 打包為 ES module，經過壓縮，目標為 `chrome156`。
+3. 將 `extension/src/firefox/worker.ts` 打包，目標為 `firefox153`，並將 `extension/src/firefox/page.ts` 打包為 IIFE。
+4. 在 `extension/ui` 執行 Vite 建置，並把 `popup.html`、`app.html` 與其資源複製到兩個擴充功能目錄。
+5. 以 resvg 從 `packages/brand/icons` 的 SVG 轉出工具列圖示與應用程式圖示。
+6. 編譯過濾清單，並複製所打包的 npm 套件與過濾清單來源的授權文字。
+7. 將 `sdk/index.ts` 打包為 `dist/sdk.mjs`，目標為 Node 24。
+8. 寫出 `dist/extension.sha256.json` 與 `dist/extension-firefox.sha256.json`。
+
+輸出為 `dist/omw`、Chrome 用的 `dist/extension`、Firefox 用的 `dist/extension-firefox`，以及 `dist/sdk.mjs`。Chrome 把 `dist/extension` 當作未封裝的擴充功能載入。Firefox 把 `dist/extension-firefox` 當作暫時性擴充功能載入。
+
+## 擴充功能頁面 [#extension-pages]
+
+彈出式視窗、初始設定頁面與設定頁面是同一個 Vite 專案。`extension/ui/vite.config.ts` 將 `popup.html` 與 `app.html` 列為輸入，以相對 base 建置，讓頁面能從 `chrome-extension://` URL 運作，並輸出到 `dist/extension-ui`。建置也會產生 `bundled-modules.json`，`scripts/build.mjs` 用它蒐集頁面套件中每個 npm 模組的授權。
+
+`app/app.tsx` 依 URL hash 選擇初始設定頁面或設定頁面，因此 `app.html#settings` 會直接開啟設定頁面。取自 coss registry 的元件位於 `extension/ui/src/components/ui`，保持 registry 提供的原樣；側欄、步驟清單等組合元件位於 `extension/ui/src/components`。儲存庫根目錄的 `design.md` 是這些頁面與文件網站的呈現規則。頁面從 `chrome.storage` 讀取連線狀態，並自行呼叫 `GET /ping` 與 `POST /pair`。WebSocket 由背景 worker 持有。
+
+## 檢查與測試 [#checks-and-tests]
 
 ```sh
-wslpath -u 'C:\Users\me\AppData\Roaming\oh-my-webbridge\artifacts\x.png'
-# /mnt/c/Users/me/AppData/Roaming/oh-my-webbridge/artifacts/x.png
+pnpm run check
+pnpm run format:check
+pnpm test
+go vet ./...
+go test -race ./...
 ```
+
+`make check` 執行 `go vet`、型別感知的靜態檢查與格式檢查。`make test` 執行 `go test -race` 與 Node 測試套件。
+
+| 指令                             | 執行內容                                                                                                 |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm run build`                 | 上述的完整建置。                                                                                         |
+| `pnpm run check`                 | `oxlint --type-aware --type-check --deny-warnings --format=agent`。                                      |
+| `pnpm run format`                | `oxfmt`，並寫入變更。`pnpm run format:check` 只回報，不寫入。                                            |
+| `pnpm test`                      | `tests/` 中的單元測試套件：SDK、worker、動作、預設集、預設集生命週期、狀態、Firefox、發行與基準測試。    |
+| `pnpm run test:e2e`              | 針對 Chrome 執行 `tests/e2e.test.mjs`。需要 `CHROME_BIN`。                                               |
+| `pnpm run test:e2e:firefox`      | 針對 Firefox 執行 `tests/e2e-firefox.test.mjs`。需要 `FIREFOX_BIN`。                                     |
+| `pnpm run test:e2e:dual`         | 兩個瀏覽器連到同一個 daemon。需要兩個變數。                                                              |
+| `pnpm run test:e2e:firefox-page` | 在 Firefox 內執行 `page.js`。需要 `FIREFOX_BIN`。                                                        |
+| `pnpm run bench`                 | `benchmarks/run.mjs`。                                                                                   |
+| `pnpm run release:plan`          | 預覽下一個版本，不消耗變更片段。                                                                         |
+| `pnpm run release:check`         | 檢查各處版本是否一致，以及變更片段能否解析；CI 會傳入基準 commit，額外要求已發布的變更必須附有變更片段。 |
+| `pnpm run release:version`       | 消耗變更片段，並在本機準備版本。                                                                         |
+| `pnpm run release:pack`          | 建置發行封存檔。`pnpm run release:audit` 驗證它們。                                                      |
+
+端對端測試套件會啟動 `dist/omw`，並載入 `dist/extension` 或 `dist/extension-firefox`，因此請先執行建置。`CHROME_BIN` 與 `FIREFOX_BIN` 是瀏覽器二進位檔的絕對路徑。缺少對應變數的測試套件會被略過。
+
+## 文件網站 [#documentation-site]
 
 ```sh
-omw install-skill "$(wslpath -w ~/.agents/skills)"
+pnpm --filter @oh-my-webbridge/docs dev
 ```
 
-## Git Bash [#git-bash]
+開發伺服器監聽連接埠 3884。頁面是 `docs/content/docs` 中的 MDX。`docs/content/docs/meta.json` 依側邊欄順序列出頁面，新頁面必須加到該檔案。每個路徑都以語言段開頭，例如 `/zh-tw/sessions/`；網站根目錄會依瀏覽器的第一個語言把讀者帶到對應的文件。`pnpm --filter @oh-my-webbridge/docs build` 產生供 GitHub Pages 使用的靜態匯出。建置時會讀取每個頁面的 Git 歷史，列出貢獻者與頁面歷史，因此需要完整的 clone。
 
-Git Bash（Git for Windows）會在使用者的 `Path` 中找到 `omw.exe`。與 WSL 相同，從 stdin 傳入 JSON：
+示範影片與螢幕截圖放在孤立分支 `assets`，Pages 工作流程會把它 checkout 到 `docs/public/media`。`pnpm run media` 用 Chrome for Testing 把它們錄到 `dist/media`；`pnpm run media --language zh-TW` 以其他介面語言錄製含有擴充功能文字的場景。
 
-```sh
-omw call research navigate - <<'JSON'
-{"url":"https://example.com"}
-JSON
-```
+## 翻譯 [#translations]
 
-- MSYS 會改寫看起來像 POSIX 路徑的命令列引數。以 `/` 開頭的引數會變成 `C:/Program Files/Git/...`。stdin 上的 JSON 不會被改寫。若某個指令的引數必須以 `/` 開頭，請設定 `MSYS_NO_PATHCONV=1`。
-- 以 `cygpath -w` 轉換路徑。
-- 在 JSON 字串中，Windows 路徑請寫成正斜線（`C:/Users/me/page.png`）或兩個反斜線。
+英文是來源語言。繁體中文（台灣）由英文人工翻譯。`pnpm run i18n` 用 OpenCC 把 zh-TW 文字轉成簡體中文（zh-CN）以及香港、澳門用字（zh-HK、zh-MO），再用 oxfmt 格式化輸出。只編輯英文與 zh-TW 檔案：其他檔案會被腳本覆寫。產生的檔案與來源不一致時，`pnpm run i18n:check` 會失敗，CI 會執行這項檢查。
 
-## Python 3 [#python-3]
+| 文字                 | 英文                    | zh-TW 來源                              | 產生的檔案                                                      |
+| -------------------- | ----------------------- | --------------------------------------- | --------------------------------------------------------------- |
+| `extension/locales/` | `en.json`               | `zh-TW.json`                            | `zh-CN.json`、`zh-HK.json`、`zh-MO.json`、`extension/_locales/` |
+| `docs/content/docs/` | `page.mdx`、`meta.json` | `page.zh-tw.mdx`、`meta.zh-tw.json`     | `page.zh-cn.mdx`、`page.zh-hk.mdx`、`page.zh-mo.mdx`、`meta.*`  |
+| `docs/messages/`     | `site.en.json`          | `site.zh-tw.json`、`history.zh-tw.json` | `zh-cn`、`zh-hk` 與 `zh-mo` 檔案                                |
 
-以引數清單呼叫 `omw`，並從 stdin 傳入 JSON。把程式碼放進 `.py` 檔案，再執行 `python file.py`。不要在 PowerShell 中使用 `python -c "..."`，那會把 PowerShell 的引號問題帶回來。
+zh-CN 的轉換先套用 OpenCC 的詞彙表（`twp` 轉 `cn`），再套用 `scripts/i18n.mjs` 裡的中國大陸軟體用語表。zh-HK 與 zh-MO 的轉換只改字形（`tw` 轉 `hk`）；OpenCC 沒有獨立的澳門標準。
 
-```python
-import json, subprocess
+`en.json` 的每個鍵都必須出現在 `zh-TW.json`，而且 `{placeholders}` 相同，否則腳本會停止。翻譯頁面的標題沿用英文標題的錨點，例如 `## 選擇器 [#selectors]`，讓指向章節的連結在每種語言都有效。
 
-def omw(session, action, **args):
-    done = subprocess.run(
-        ["omw", "call", session, action, "-"],
-        input=json.dumps(args),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-    )
-    reply = json.loads(done.stdout) if done.stdout else {}
-    if done.returncode != 0:
-        raise RuntimeError(done.stderr.strip() or reply)
-    return reply["result"]
+擴充功能頁面、彈出式視窗、工具列標題與活動層使用設定頁選擇的語言，或瀏覽器的語言。瀏覽器擴充功能清單中的擴充功能名稱與說明來自 `extension/_locales`，一律依瀏覽器語言顯示。
 
-print(omw("research", "navigate", url="https://example.com"))
-```
+## Changesets 與發行 [#changesets-and-releases]
 
-`json.dumps` 會跳脫反斜線，所以 Windows 路徑可以直接傳入。
+版本號與發行說明來自變更片段，而不是來自 commit 訊息，也不會發布到 npm。
 
-## 疑難排解 [#troubleshooting]
+- 每個使用者可見的變更，在 `.changeset/` 下新增一個檔案，並以該變更命名。front matter 記錄升版類型：修正用 `patch`，新功能用 `minor`，破壞性行為用 `major`。
+- 在 1.0 之前，若次版本需要手動遷移，請將 `<!-- breaking -->` 獨立成段。發行說明會把遷移步驟列在 Breaking changes，daemon 會等到你執行 `omw update` 才更新。
+- 內文先寫一個簡短的 H1 標題，接著寫使用者看到的結果、適用的遷移或範圍說明，以及 PR 建立後的 PR 連結。變更片段以 GitHub Flavored Markdown 呈現，因此每個區塊都要正確關閉，原始 HTML 只用於註解，連結以行內方式書寫。
+- PR 若變更已發布的輸入，例如原始碼、建置指令碼、相依套件、發行工作流程或擴充功能 manifest，沒有新的變更片段就會讓 CI 失敗。測試與內部文件可以不附。編輯既有的變更片段不算數。
+- 推送到 `main` 會維護一個草稿 `release/next` 版本 PR。它的工作流程執行 `scripts/release-pr.mjs`，以 `scripts/release.mjs version` 消耗變更片段，同步套件、鎖定檔、daemon 與 manifest 的版本，並寫出 `CHANGELOG.md` 與 `docs/releases/<version>.md`。
+- 版本 PR 合併後，版本工作流程會為 `chore(release): prepare <version>` 這個 commit 建立標籤。該標籤觸發發行工作流程：它重新建置、稽核每個封存檔、上傳資產、驗證其 SHA-256 摘要，之後才發布 GitHub Release。
+- GitHub Release 發布後，商店工作流程（`.github/workflows/stores.yml`）把 `omw-<version>-chrome-mv3.zip` 提交到 Chrome Web Store，並把未簽章的附加元件連同標籤 commit 的 `git archive` 與給審查人員的建置說明提交到 addons.mozilla.org。兩個套件都從已發布的 GitHub Release 下載，並以其摘要與 `SHA256SUMS` 驗證。各商店審查通過後才發布該版本。商店已有的版本保持不變，因此發行可以重新執行。Chrome 若有另一個版本仍在審查或等待發布，Chrome 的提交會停止。
+- Chrome 的工作在 `chrome-web-store` 環境中執行。Google Workload Identity Federation 把工作的 GitHub OIDC token 換成發布者服務帳戶的短期 access token。Workload Identity 提供者只接受本儲存庫在該環境中執行的 `stores.yml`，因此不保存任何 Google 金鑰。AMO 的工作從 `addons-mozilla-org` 環境的 `AMO_JWT_ISSUER` 與 `AMO_JWT_SECRET` 這兩個 secret 讀取 AMO 的 JWT issuer 與 JWT secret。被呼叫的工作流程只會收到呼叫端傳入的環境 secret，因此發行工作流程以名稱把這兩個 secret 傳給商店工作流程。兩個環境都只允許從 `main` 與 `v*` 標籤部署。
+- 從 `main` 手動執行商店工作流程會列出各商店的狀態，藉此檢查兩組憑證。在 `tag` 輸入填入發行標籤時，這次執行會簽出該標籤，並像發行工作流程一樣提交該標籤已發布的 GitHub Release：`gh workflow run stores.yml --ref main -f tag=v0.2.1`。商店資訊、螢幕截圖與隱私權問答在各商店的開發人員主控台中編輯。
+- 封存檔使用 zstd 層級 3，以 `zstd -dc archive.tar.zst | tar -xf - -C DIR` 解開。
 
-- `omw doctor` 會印出組態路徑、狀態 JSON，以及每個瀏覽器各一行的連線狀態。請先執行它。
-- `%AppData%\oh-my-webbridge\daemon.log` 記錄 daemon 的輸出。
-- 當另一個 daemon，或使用其他 `OMW_HOME` 的 daemon 佔用 `127.0.0.1:17373` 時，`omw start` 會回報 `port occupied or credential mismatch`。請在啟動它時所用的同一個 `OMW_HOME` 下執行 `omw stop` 來停止它。
-- 對執行中的 daemon 再次執行安裝指令碼是安全的：指令碼會停止 daemon、取代執行檔，再重新啟動。
+## 授權 [#license]
 
-## 解除安裝 [#uninstall]
+本專案採用 Apache-2.0 授權。`NOTICE` 存放聲明，`THIRD_PARTY.md` 列出所打包的過濾清單與 npm 套件。擴充功能建置在 `licenses/` 下附上完整的授權文字。
 
-1. 若安裝過登入項目，請執行 `omw service uninstall`。
-2. 執行 `omw stop`。
-3. 刪除 `%LOCALAPPDATA%\Programs\oh-my-webbridge` 與 `%AppData%\oh-my-webbridge`。
-4. 在**環境變數**中，從使用者的 `Path` 移除 `%LOCALAPPDATA%\Programs\oh-my-webbridge`。
-5. 從 Chrome 或 Firefox 移除擴充功能。
+# 隱私權 (https://oh-my-webbridge.github.io/zh-tw/privacy/)
+
+> **技術預覽**
+>
+> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+
+瀏覽器擴充功能與 omw daemon 都在你的電腦上執行。本專案不經營任何伺服器，也不從兩者接收任何資料。
+
+## 擴充功能讀取的資料 [#data-the-extension-reads]
+
+為了執行 daemon 送來的指令，擴充功能會讀取瀏覽器中的資料。依指令不同，它會讀取：
+
+- 工作階段所用分頁，或 [CDP](https://oh-my-webbridge.github.io/md/zh-tw/reference/cdp/content.md) 用戶端所連線分頁中網頁的網址、標題與內容：文字、無障礙樹、元素的值、螢幕截圖與 PDF
+- Cookie 與網頁儲存空間，供 `cookies` 與 `storage` 動作使用
+- 工作階段記錄網路流量期間，分頁的請求與回應
+- 已開啟分頁的網址與標題，供 CDP 目標清單（`/json/list`）使用，以及工作階段尋找要借用的分頁時
+
+開啟彈出式視窗時，它會讀取目前分頁的網址與標題。在擴充功能可以存取的網頁上，它也會讀取網頁語言、結構化資料類型、所選文字的長度，以及網頁中表格、表單欄位、程式碼區塊、影片、圖片與文章的數量。彈出式視窗只用這些值排序提示詞建議，不會把它們送往任何地方。
+
+## 資料的去向 [#where-the-data-goes]
+
+配對後，擴充功能把指令結果送給同一台電腦上 `127.0.0.1:17373` 的 daemon。daemon 只接受來自同一台電腦的連線，並把結果交給送出指令的程式，例如 Agent 或指令碼。資料之後如何處理由該程式決定，Agent 可能把網頁內容傳給它使用的模型服務商。
+
+擴充功能大約每天向 `api.github.com` 查詢公開的發行版本資料。GitHub 會收到一般連線資訊，例如你的 IP 位址。請求不包含 Cookie、憑證、已安裝的版本、daemon token 或瀏覽活動。你可以在擴充功能設定中關閉「自動檢查發行版本」。
+
+daemon 啟動 30 秒後與之後每六小時會向 `api.github.com` 查詢公開的發行版本清單，安裝更新時會從 `github.com` 下載發行版本封存檔。請求的 `User-Agent` 帶有 daemon 版本，不包含 token、瀏覽器資料或設定。設定 `OMW_UPDATE=off`，或在 `config.json` 中設定 `"update": "off"`，即可停止這些請求；請見[更新](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#update)。
+
+## 磁碟上的資料 [#data-on-disk]
+
+- 擴充功能把 daemon token、設定與版本檢查快取保存在瀏覽器的擴充功能儲存空間。工作階段狀態保存在工作階段儲存空間，瀏覽器重新啟動時會清除。
+- daemon 把設定（包括 token）、工作階段綁定與上次更新檢查的結果保存在設定目錄：macOS 為 `~/Library/Application Support/oh-my-webbridge`，Linux 為 `~/.config/oh-my-webbridge`，Windows 為 `%AppData%\oh-my-webbridge`，或 `OMW_HOME` 指定的目錄。螢幕截圖與 PDF 寫入指令指定的路徑，未指定時寫入該目錄下的 `artifacts`。
+- `download` 動作儲存的檔案位於瀏覽器的下載資料夾。
+- [貢獻者模式](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md#contributor-mode)預設關閉。開啟後，CLI 會在設定目錄中儲存動作統計與手動回報的問題次數。記錄不含指令引數、頁面內容、工作階段名稱或錯誤訊息原文。`omw contributor off` 停止記錄，`omw contributor clear` 清除記錄。
+
+## 分析 [#analytics]
+
+CLI 不會上傳統計資料或提交 Issue。`omw report-issue` 會印出草稿，供你檢閱。擴充功能與 daemon 都不會傳送使用情況或崩潰報告。[頁面預設集](https://oh-my-webbridge.github.io/md/zh-tw/presets/content.md)使用的過濾清單隨擴充功能一起提供。
+
+## 問題 [#questions]
+
+隱私權相關問題請在 [GitHub Issues](https://github.com/oh-my-webbridge/oh-my-webbridge/issues) 提出。若要私密回報安全性漏洞，請使用 [GitHub Security Advisories](https://github.com/oh-my-webbridge/oh-my-webbridge/security/advisories/new)（本專案唯一受理的漏洞回報管道，詳見 [SECURITY.md](https://github.com/oh-my-webbridge/oh-my-webbridge/blob/main/SECURITY.md)）。

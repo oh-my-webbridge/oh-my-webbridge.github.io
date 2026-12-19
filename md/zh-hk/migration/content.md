@@ -4,8 +4,6 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from migration.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 oh-my-webbridge 的每個指令都指定一個工作階段、一個動作，以及一個參數 JSON 物件。本頁的表格把其他工具的常用指令對應到這些動作。搬移任務之前，請先在[與其他工具比較](https://oh-my-webbridge.github.io/md/zh-hk/comparison/content.md)中確認 oh-my-webbridge 沒有提供的功能。
 
 ## 開始之前 [#before-you-start]

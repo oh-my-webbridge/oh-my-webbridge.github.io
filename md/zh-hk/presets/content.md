@@ -4,8 +4,6 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from presets.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 預設集是工作階段組態的一部分。它套用在工作階段擁有的任務分頁上，包括之後才開啓的分頁。
 
 | 模式      | 網路                       | 環境                         | 用途                                 |
@@ -14,21 +12,14 @@
 | `zen`     | `anti-ad` 加上資源類型限制 | 選用，`zen` 封鎖指令碼時略過 | 靜態頁面或封存頁面、大量閲讀         |
 | `none`    | 不做預設集攔截             | 關閉                         | 被預設集弄壞的頁面，或不要過濾的執行 |
 
-<Tabs items={["anti-ad", "none"]}>
-  <Tab value="anti-ad">
-    <Demo
-      name="presets"
-      still
-      alt="任務分頁中的新聞首頁套用 anti-ad 預設集：報導占滿頁面，廣告版位都不見了。"
-    />
-  </Tab>
-  <Tab value="none">
-    <Demo
-      name="presets-none"
-      still
-      alt="同一個新聞首頁，預設集設為 none：橫幅廣告、側欄方塊與資訊流中的方塊都顯示廣告。"
-    />
-  </Tab>
+<Tabs items={["anti-ad","none"]}>
+<Tab value="anti-ad">
+<Demo name="presets" still alt="任務分頁中的新聞首頁套用 anti-ad 預設集：報導占滿頁面，廣告版位都不見了。" />
+</Tab>
+
+<Tab value="none">
+<Demo name="presets-none" still alt="同一個新聞首頁，預設集設為 none：橫幅廣告、側欄方塊與資訊流中的方塊都顯示廣告。" />
+</Tab>
 </Tabs>
 
 ## 設定預設集 [#set-a-preset]

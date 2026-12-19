@@ -4,8 +4,6 @@
 >
 > omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
 
-{/* Generated from sdk.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 SDK 是单一模块 `sdk/index.ts`，由 `pnpm run build` 构建为 `dist/sdk.mjs`。它是供 Node.js 24 及更新版本使用的 ESM 模块。它从[配置目录](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#configuration-directory)读取 `config.json`，并把动作送到 `POST /command`。
 
 `connect` 返回一个绑定到单一会话名称的 task 对象。如同 `omw call`，扩展程序会依需求打开该会话的标签页与标签页分组。
@@ -29,7 +27,8 @@ const task = await connect("research", { browser: "firefox" });
 | 参数              | 类型                    | 意义                                                                                           |
 | ----------------- | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | `session`         | `string`                | 会话名称：由 1 到 96 个字符组成，可用字母（包括 CJK）、数字、`_`、`.` 或 `-`。由 daemon 验证。 |
-| `options.browser` | `"chrome" \| "firefox"` | 把每个命令送往这个浏览器。省略时，daemon 依序依据会话绑定、唯一已连接的浏览器、Chrome 来路由。 |
+| `options.browser` | `"chrome" \| "firefox"` | 指定浏览器。两项选项都省略时，一般命令会使用现有绑定或默认浏览器。                             |
+| `options.profile` | `string`                | 以 [profiles](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#profiles) 列出的 ID 或别名指定配对。个人资料和浏览器只能指定其中一项。 |
 
 在下列情况，`connect` 会被拒绝：
 
@@ -37,13 +36,20 @@ const task = await connect("research", { browser: "firefox" });
 - 文件中的 `address` 不是 `127.0.0.1:17373`；消息为 `unsupported daemon address`。
 - `browser` 是其他字符串；消息为 `unsupported browser: safari`。
 
-返回的对象含有 `session`、`browser`（未指定浏览器时为 undefined），以及下列方法。
+返回的对象含有 `session`、`browser`、`profile` 和下列方法。省略的选项为 `undefined`。调用 `capabilities` 前须先指定浏览器或个人资料。查找时会省略会话名称，因此可以在打开第一个标签页前查找。
+
+```js
+const reading = await connect("reading", { profile: "research" });
+const wait = await reading.capabilities("wait");
+console.log(wait.state, wait.argumentPermissions?.expression);
+```
 
 ## Task 方法 [#task-methods]
 
 | 方法                              | 发送                    | 解析为                                                                                 |
 | --------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
 | `call(action, args, options)`     | 带有 `args` 的 `action` | 命令结果；除非传入类型参数，否则没有类型。                                             |
+| `capabilities(action?)`           | `capabilities`          | [动作清单或详细数据](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#capabilities)。                                         |
 | `navigate(url, newTab = false)`   | `navigate`              | `{ success, tabId, url }`                                                              |
 | `preset(preset, options)`         | `preset`                | `{ config, tabs }`，含每个任务标签页的状态。`options` 接受 `zen` 与 `environment`。    |
 | `snapshot(options)`               | `snapshot`              | `{ url, title, truncated, tree }`。`options` 接受 `snapshot` 的参数，例如 `maxChars`。 |

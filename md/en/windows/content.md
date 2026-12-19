@@ -6,13 +6,7 @@
 
 oh-my-webbridge runs on Windows with the same daemon, extensions and commands as macOS and Linux. The daemon `omw.exe` and the browser run on Windows. Agents can call `omw` from WSL2, Git Bash or Python 3. Agents must not pass JSON arguments to `omw` from PowerShell; see [Choose a shell for agents](#choose-a-shell-for-agents).
 
-<Figure
-  src="/media/diagrams/windows-paths-flow.png"
-  alt="Windows setup architecture showing PowerShell, Git Bash, and WSL2 connecting to the native Windows omw.exe daemon and Windows Chrome or Firefox."
-  caption="One native omw.exe daemon serves PowerShell, Git Bash, and WSL2 over loopback."
-  width={1280}
-  height={360}
-/>
+<Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows setup architecture showing PowerShell, Git Bash, and WSL2 connecting to the native Windows omw.exe daemon and Windows Chrome or Firefox." caption="One native omw.exe daemon serves PowerShell, Git Bash, and WSL2 over loopback." width={1280} height={360} />
 
 ## Requirements [#requirements]
 
@@ -57,7 +51,6 @@ The command writes the value `oh-my-webbridge` under `HKCU\Software\Microsoft\Wi
 3. [Python 3](#python-3). No shell quoting at all.
 
 <Callout type="error" title="Do not pass JSON arguments to omw from PowerShell">
-
 Windows PowerShell 5.1 passes arguments to native programs without escaping the double quotes inside them. This line
 
 ```powershell
@@ -67,7 +60,6 @@ omw call research navigate '{"url":"https://example.com"}'
 reaches `omw` as `{url:https://example.com}` and fails with `omw: args must be a JSON object`. PowerShell 7.3 and later changed how native arguments are passed (`$PSNativeCommandArgumentPassing`), so the same line behaves differently across versions. In double-quoted strings, `$` expands variables and the backtick is the escape character, which differs from bash.
 
 If the agent's shell tool runs only PowerShell, have it run `wsl -e bash -lc "..."` or `bash` from Git for Windows on a script file, or run `python file.py`. People can use PowerShell for `install.ps1` and for commands without JSON: `omw start`, `omw status`, `omw pair` and `omw doctor`.
-
 </Callout>
 
 ## WSL2 [#wsl2]

@@ -12,21 +12,14 @@ A preset is part of the session configuration. It applies to the task tabs the s
 | `zen`     | `anti-ad` plus resource type restrictions | Optional, skipped when `zen` blocks scripts | Static or archive pages, bulk reading             |
 | `none`    | No preset interception                    | Off                                         | Pages a preset breaks, or a run without filtering |
 
-<Tabs items={["anti-ad", "none"]}>
-  <Tab value="anti-ad">
-    <Demo
-      name="presets"
-      still
-      alt="A news front page in a task tab with the anti-ad preset: the stories fill the page and the ad slots are gone."
-    />
-  </Tab>
-  <Tab value="none">
-    <Demo
-      name="presets-none"
-      still
-      alt="The same news front page with the preset set to none: a leaderboard, a sidebar box and an in-feed box show ads."
-    />
-  </Tab>
+<Tabs items={["anti-ad","none"]}>
+<Tab value="anti-ad">
+<Demo name="presets" still alt="A news front page in a task tab with the anti-ad preset: the stories fill the page and the ad slots are gone." />
+</Tab>
+
+<Tab value="none">
+<Demo name="presets-none" still alt="The same news front page with the preset set to none: a leaderboard, a sidebar box and an in-feed box show ads." />
+</Tab>
 </Tabs>
 
 ## Set a preset [#set-a-preset]

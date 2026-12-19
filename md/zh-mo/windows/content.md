@@ -4,17 +4,9 @@
 >
 > omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
 
-{/* Generated from windows.zh-tw.mdx by scripts/i18n.mjs. Edit the zh-TW page instead. */}
-
 oh-my-webbridge 在 Windows 上使用與 macOS、Linux 相同的 daemon、擴充功能與指令。daemon `omw.exe` 與瀏覽器都在 Windows 上執行。Agent 可以從 WSL2、Git Bash 或 Python 3 呼叫 `omw`。Agent 不得在 PowerShell 中以 JSON 引數執行 `omw`，請見[為 Agent 選擇 shell](#choose-a-shell-for-agents)。
 
-<Figure
-  src="/media/diagrams/windows-paths-flow.png"
-  alt="Windows 架構圖：PowerShell、Git Bash 與 WSL2 透過回環介面共用原生 omw.exe daemon，並連接 Windows Chrome 或 Firefox。"
-  caption="單一原生 omw.exe daemon 同時服務 PowerShell、Git Bash 與 WSL2。"
-  width={1280}
-  height={360}
-/>
+<Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows 架構圖：PowerShell、Git Bash 與 WSL2 透過回環介面共用原生 omw.exe daemon，並連接 Windows Chrome 或 Firefox。" caption="單一原生 omw.exe daemon 同時服務 PowerShell、Git Bash 與 WSL2。" width={1280} height={360} />
 
 ## 系統需求 [#requirements]
 
@@ -59,7 +51,6 @@ omw service install
 3. [Python 3](#python-3)。完全不經過 shell 引號。
 
 <Callout type="error" title="不要在 PowerShell 中以 JSON 引數執行 omw">
-
 Windows PowerShell 5.1 把引數傳給原生程式時，不會跳脱引數內的雙引號。這一行
 
 ```powershell
@@ -69,7 +60,6 @@ omw call research navigate '{"url":"https://example.com"}'
 送到 `omw` 時變成 `{url:https://example.com}`，並以 `omw: args must be a JSON object` 失敗。PowerShell 7.3 以後改變了原生引數的傳遞方式（`$PSNativeCommandArgumentPassing`），所以同一行在不同版本上的行為不同。在雙引號字串中，`$` 會展開變數，反引號是跳脱字元，與 bash 不同。
 
 如果 Agent 的 shell 工具只能執行 PowerShell，請讓它以指令碼檔案執行 `wsl -e bash -lc "..."` 或 Git for Windows 的 `bash`，或執行 `python file.py`。使用者本人可以用 PowerShell 執行 `install.ps1`，以及不含 JSON 的指令：`omw start`、`omw status`、`omw pair` 與 `omw doctor`。
-
 </Callout>
 
 ## WSL2 [#wsl2]
