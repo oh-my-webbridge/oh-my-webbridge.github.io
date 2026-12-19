@@ -4,4 +4,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"oc","k":"reference/cdp","s":[]},"h":131136,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"lang","t":"d","k":"zh-tw","s":["api","llms.txt","md","og"]},"h":393264,"c":"$Q2"}]]
-0:{"b":"2qiTm4GIMtgwO7AmvST0R","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"8uPRFkYOqgvyBHoWVMZ7H","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
