@@ -1,7 +1,7 @@
-:HL["/_next/static/chunks/2r_w--e464oot.css","style"]
+:HL["/_next/static/chunks/096fvm9pg8-s3.css","style"]
 :HL["/wordmark.svg","image"]
 :HL["/wordmark-dark.svg","image"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"oc","k":"firefox","s":[]},"h":131136,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"lang","t":"d","k":"zh-tw","s":["api","llms.txt","md","og"]},"h":393264,"c":"$Q2"}]]
-0:{"b":"8uPRFkYOqgvyBHoWVMZ7H","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"HAP1gg3gx-N3D8OUyml42","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
