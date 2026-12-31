@@ -260,7 +260,12 @@ Options:
       return $false
     }
 
-    if (-not $NoSkill) {
+    $nextCommand = "omw pair"
+    if (-not $NoSkill -and ((& $exe help) -match '^omw install-skill --auto')) {
+      & $exe install-skill --auto
+      if ($LASTEXITCODE -ne 0) { Warn "some agent skills could not be installed" }
+      $nextCommand = "omw setup"
+    } elseif (-not $NoSkill) {
       $canonicalDir = Join-Path $HOME ".agents\skills"
       $skillDirs = @($canonicalDir)
       if (Test-ClaudeCode) {
@@ -271,8 +276,8 @@ Options:
       foreach ($skills in $skillDirs) {
         $skillTarget = Join-Path $skills "oh-my-webbridge"
         if ($skills -ne $canonicalDir -and $canonicalResolved) {
-          $resolved = Resolve-SkillTarget $skillTarget
-          if ($resolved -and $resolved.Equals($canonicalResolved, [StringComparison]::OrdinalIgnoreCase)) { continue }
+          $resolvedTarget = Resolve-SkillTarget $skillTarget
+          if ($resolvedTarget -and $resolvedTarget.Equals($canonicalResolved, [StringComparison]::OrdinalIgnoreCase)) { continue }
         }
         $existingItem = Get-Item -LiteralPath $skillTarget -Force -ErrorAction SilentlyContinue
         if ($existingItem -and ($existingItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -and -not (Test-Path -LiteralPath $skillTarget)) {
@@ -308,6 +313,7 @@ Options:
         if ($pruned) { Invoke-Quiet $exe @("install-skill", "--refresh") | Out-Null }
       }
     }
+    if ($NoStart -and $nextCommand -eq "omw pair") { $nextCommand = "omw start; omw pair" }
   } finally {
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
   }
@@ -319,8 +325,8 @@ oh-my-webbridge $resolved is installed.
 Next:
   1. Add the extension: https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi
      or https://addons.mozilla.org/firefox/addon/oh-my-webbridge/
-  2. Run "omw pair" and type the code into the extension's setup page.
-  3. Check with "omw doctor".
+  2. Pair your browser with "$nextCommand".
+  3. Verify anytime with "omw doctor".
 
 Agents on Windows: run omw from WSL2 or Git Bash, or call it from a Python
 script with the JSON arguments on stdin ("omw call SESSION ACTION -").

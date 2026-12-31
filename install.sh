@@ -395,7 +395,12 @@ cleanup_legacy_codex_skill() {
   return 1
 }
 
-if [ "$SKILL" = 1 ]; then
+next_command=pair
+# Older releases and the Windows binary in WSL need explicit shell paths.
+if [ "$SKILL" = 1 ] && [ "$WSL" = 0 ] && [[ "$("$DEST" help)" == *"omw install-skill --auto"* ]]; then
+  "$DEST" install-skill --auto || warn "some agent skills could not be installed"
+  next_command=setup
+elif [ "$SKILL" = 1 ]; then
   canonical_dir="$HOME/.agents/skills"
   dirs=("$canonical_dir")
   if has_claude_code; then
@@ -430,7 +435,8 @@ if [ "$SKILL" = 1 ]; then
       fi
       codex_skills="$codex_home/skills"
       if [ -e "$codex_skills/oh-my-webbridge" ] || [ -L "$codex_skills/oh-my-webbridge" ]; then
-        if ! same_dir "$codex_skills" "$canonical_dir"; then
+        if ! same_dir "$codex_skills" "$canonical_dir" &&
+           { [ -L "$codex_skills/oh-my-webbridge" ] || ! same_dir "$codex_skills/oh-my-webbridge" "$canonical_dir/oh-my-webbridge"; }; then
           if cleanup_legacy_codex_skill "$codex_skills"; then
             pruned=1
           fi
@@ -443,16 +449,22 @@ fi
 
 # ---- next steps ------------------------------------------------------------
 
+cli_cmd=omw
 case ":$PATH:" in
   *":$INSTALL_DIR:"*) ;;
   *)
     if [ "$TARGET" != windows ]; then
-      warn "$INSTALL_DIR is not on PATH; add it in your shell profile:"
+      printf -v cli_cmd '%q' "$DEST"
+      warn "$INSTALL_DIR is not on PATH; add it to your shell profile (~/.zshrc or ~/.bashrc):"
       # shellcheck disable=SC2016 # $PATH is for the user's profile.
       printf '    export PATH="%s:$PATH"\n' "$INSTALL_DIR" >&2
     fi
     ;;
 esac
+setup_cmd="$cli_cmd $next_command"
+if [ "$START" = 0 ] && [ "$next_command" = pair ]; then
+  setup_cmd="$cli_cmd start && $setup_cmd"
+fi
 cat <<EOF
 
 ${GREEN}oh-my-webbridge $VERSION is installed.${RESET}
@@ -460,8 +472,8 @@ ${GREEN}oh-my-webbridge $VERSION is installed.${RESET}
 Next:
   1. Add the extension: https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi
      or https://addons.mozilla.org/firefox/addon/oh-my-webbridge/
-  2. Run "omw pair" and type the code into the extension's setup page.
-  3. Check with "omw doctor".
+  2. Pair your browser with "$setup_cmd".
+  3. Check the connection with "$cli_cmd doctor".
 EOF
 if [ "$TARGET" = windows ]; then
   cat <<'EOF'
@@ -471,4 +483,10 @@ script with the JSON arguments on stdin ("omw call SESSION ACTION -").
 Do not pass JSON through PowerShell arguments. Guide:
 https://oh-my-webbridge.github.io/en/windows/
 EOF
+fi
+if [ "$START" = 1 ] && [ "${OMW_NON_INTERACTIVE:-0}" != 1 ] && [ -t 0 ] && [ -r /dev/tty ]; then
+  printf '\nRun "%s" now to pair your browser? [y/N] ' "$setup_cmd" >/dev/tty
+  if IFS= read -r reply </dev/tty && [[ "$reply" == [yY] ]]; then
+    "$DEST" "$next_command"
+  fi
 fi
