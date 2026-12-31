@@ -67,7 +67,7 @@ In Windows PowerShell:
 irm https://oh-my-webbridge.github.io/install.ps1 | iex
 ```
 
-The script downloads the latest release for your system and checks it against `SHA256SUMS`. It installs `omw` to `~/.local/bin`, or `omw.exe` to `%LOCALAPPDATA%\Programs\oh-my-webbridge` and adds that directory to the user `Path`. Then it starts the daemon and installs the agent skill into `~/.agents/skills` (used by Codex and other Agent Skills clients), and into `~/.claude/skills` as well when Claude Code is installed. Running it again upgrades in place: a running daemon stops, the binary is replaced and the daemon starts again.
+The script downloads the latest release for your system and checks it against `SHA256SUMS`. It installs `omw` to `~/.local/bin`, or `omw.exe` to `%LOCALAPPDATA%\Programs\oh-my-webbridge` and adds that directory to the user `Path`. It starts the daemon and installs the skill in `~/.agents/skills` and the directories of [detected clients](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#install-skill-and-skill). In WSL, the script uses the Linux home directory for Agent Skills and Claude Code. Running the installer again stops the daemon, replaces the binary and restarts the daemon.
 
 | `install.sh`      | `install.ps1`     | Effect                                                |
 | ----------------- | ----------------- | ----------------------------------------------------- |
@@ -153,25 +153,27 @@ Installing the extension opens the setup page. The popup reopens it with **Open 
 <Step>
 ### Start the daemon [#start-the-daemon]
 
-Run `omw start`. It starts the daemon in the background and prints `started`, or `already running` when one is up. The step completes by itself once the page reaches the daemon; until then it reads "Waiting for the daemon on 127.0.0.1:17373".
+Run [`omw setup`](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#setup) in your terminal to start the daemon, sync skills and begin pairing. If you installed with `--no-skill` or `-NoSkill`, use `omw start` followed by `omw pair` to keep the skill directories unchanged.
 </Step>
 
 <Step>
 ### Pair this browser [#pair-this-browser]
 
-Run `omw pair`. It prints a six-digit code such as `482 913`, valid for 5 minutes and 5 attempts. Type the code into the pairing code field. The extension saves the daemon token and shows "This browser is paired."
+When the setup page opens, compare its verification code with the `SAS` code in the terminal. Confirm in the terminal only if they match. If your browser is already open on the setup page, choose **Request pairing**. To add another profile, run `omw pair --no-open` and open the printed link in that profile.
+
+For manual pairing, run `omw pair --code` and enter the six digits in the extension. The code expires after 5 minutes or 5 failed attempts. Starting another pairing session replaces the current one.
 </Step>
 
 <Step>
 ### Try it with an agent [#try-it-with-an-agent]
 
-Install the agent skill with `omw install-skill ~/.agents/skills`, then ask the agent for a browser task, for example to read the active tab.
+Check the skill directories on the setup page. If your client is missing, run `omw setup --skills` or [specify its directory](#install-the-agent-skill). Ask the agent to summarize the active tab.
 </Step>
 </Steps>
 
 Firefox adds a step of its own before the last one, **Allow scripts**, whose button carries the same label. The `evaluate` action needs the optional user script permission; you can grant it there, or later under **Settings**, then **Pages**.
 
-The extension pages, the popup and the toolbar tooltip use the language of the browser. To choose another language, open the language menu at the bottom of the side rail on the setup or settings page. The extension has English, Traditional Chinese (Taiwan, Hong Kong and Macau) and Simplified Chinese.
+The extension pages, the popup and the toolbar tooltip use the language of the browser. To choose another language, open the language menu in the top bar on the setup or settings page. The extension has English, Traditional Chinese (Taiwan, Hong Kong and Macau) and Simplified Chinese.
 
 <Demo name="setup" alt="The setup page with its steps, the pairing code field and the connected state." />
 
@@ -565,10 +567,10 @@ Firefox ESR, Developer Edition, Nightly and unbranded builds install the unsigne
 
 Installing the extension opens the setup page (`app.html`), which lists the setup steps:
 
-1. **Start the daemon**: `omw start`, or `omw service install` to start at login. The step completes when the page reaches the daemon.
-2. **Pair this browser**: run `omw pair`. It prints a six-digit code that is valid for 5 minutes and 5 attempts. Type it into the pairing code field.
-3. **Allow scripts**: grants the optional `userScripts` permission.
-4. **Try it with an agent**: `omw install-skill ~/.agents/skills`, then ask the agent something.
+1. Run `omw start`, or `omw service install` to start at login.
+2. Run `omw pair --no-open` and open the printed link in Firefox. Confirm in the terminal only if the verification codes match. For [manual pairing](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair), run `omw pair --code` and type the six digits in Firefox.
+3. Choose **Allow scripts** to grant the optional `userScripts` permission.
+4. Run `omw setup --skills` to refresh skills for detected clients, then ask the agent to summarize the active tab.
 
 - **Access to all websites** is the `<all_urls>` host permission, requested at installation. You can turn it off under Permissions in `about:addons`. Without it, page actions, `screenshot`, `cookies`, `network` with `cmd: "start"` and `emulate` with `data` return `restricted_tab` and presets stop filtering requests. A `navigate` to a URL that answers 204 No Content or 205 Reset Content then waits until the command deadline. Turning the permission back on restores filtering. Pages that Firefox protects from extensions, such as `about:` pages and addons.mozilla.org, return `restricted_tab` with the permission on. A page action that meets a navigation of the tab returns `outcome_unknown`, and `wait` keeps checking on the new page.
 - **User scripts** is the optional `userScripts` permission. Choose **Allow scripts** in step 3, or under **Settings**, then **Pages**, and confirm the Firefox prompt. Firefox accepts the request only from a user action, so these buttons are the only place to grant it. Until it is granted, `evaluate` and `wait` with `expression` return `unsupported`.
@@ -993,10 +995,11 @@ You can use `contributor`, `stats` and `report-issue` to manage local statistics
 | ----------------------- | ---------------------------------------------------------------- |
 | `omw serve`             | Run the daemon in the foreground.                                |
 | `omw start`             | Start a background daemon; safe to run when one is running.      |
+| `omw setup`             | Start the daemon, sync agent skills and pair a browser.          |
 | `omw stop`              | Stop the daemon and leave tabs open.                             |
 | `omw status`            | Print the daemon status and one line per browser.                |
 | `omw doctor`            | Same as `status`, plus the configuration path.                   |
-| `omw pair`              | Print a pairing code for a browser extension.                    |
+| `omw pair`              | Confirm a browser request or print a manual pairing code.        |
 | `omw connection`        | Print the token, key fingerprints and connection encryption.     |
 | `omw call`              | Send one action to a session.                                    |
 | `omw profiles`          | List paired profiles, set an alias or confirm a session binding. |
@@ -1071,23 +1074,31 @@ update: auto; latest 0.3.2, checked 2026-11-29T17:00:00+09:00
 
 `status` is an authenticated request. Without a running daemon it exits with status 1 and the connection error.
 
+## setup [#setup]
+
+```sh
+omw setup [--non-interactive] [--skills] [--no-open]
+```
+
+`omw setup` starts the daemon if needed and installs or refreshes the skill for detected clients. If no browser profile is connected, it runs [pair](#pair). To add another profile when one is already connected, run `omw pair` directly.
+
+- `--skills` only syncs skills. It works while the daemon is stopped.
+- `--non-interactive` starts the daemon and syncs skills, then reports whether a browser is connected and exits.
+- `--no-open` keeps the pairing prompt in the terminal and leaves the browser choice to you.
+
 ## pair [#pair]
 
 ```sh
-omw pair
+omw pair [--no-open] [--code]
 ```
 
-Asks the daemon for a pairing code and prints it in two groups of three digits:
+Run `omw pair` in an interactive terminal with the daemon running. It opens a local link in the default browser. To choose the browser yourself, use `--no-open` and open the printed link in the profile you want to pair. You can also choose **Request pairing** on the extension's setup page.
 
-```text
-Enter this code in the oh-my-webbridge extension:
+Compare the verification code in the extension with the code labeled `SAS` in the terminal. If they match, press Enter for a single request or enter the matching request number for multiple requests. Enter `n` to reject the listed requests. The separate manual code is for typing into the extension.
 
-    482 913
+`--code` or redirected standard input selects manual pairing. Enter the six digits from the terminal on the setup page. The code works once, with a limit of 5 attempts in 5 minutes.
 
-It works once and expires in 5 minutes.
-```
-
-The code is valid for 5 minutes and 5 attempts. The command polls the daemon every 500 ms and prints `Paired with Chrome.` or `Paired with Firefox.` when the extension redeems the code. It exits with status 1 when the code expires. Without a running daemon it prints the hint to run `omw start`.
+Both modes wait for the extension and print `Paired with Chrome.` or `Paired with Firefox.` on success. Starting a new session replaces the previous one. The command exits with status 1 if its session expires or is replaced.
 
 ## connection [#connection]
 
@@ -1127,7 +1138,7 @@ chrome extension key: a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31
 chrome: encrypted (omw.v2), extension key a41c 0e9b 77d2 5f08 c3a6 19e4 b2d7 6f31
 ```
 
-The token is 32 random bytes in hex, the same value that `config.json` holds. It authorizes every request other than `GET /ping` and `POST /pair`, including CDP connections, and salts the keys of the encrypted extension connection. Treat it as a secret: do not paste it into issues, logs or pages.
+The token is 32 random bytes in hex, the same value that `config.json` holds. It authorizes commands, including CDP connections, and salts the keys of the encrypted extension connection. [Browser discovery and pairing](https://oh-my-webbridge.github.io/md/en/architecture/content.md#local-trust-model) can start before the extension has a token. Keep it out of issues, logs and pages.
 
 `channel` describes the encrypted extension connection. `daemon_key` is the fingerprint of the daemon key, and `extension_keys` lists the fingerprints of the keys that paired extensions enrolled, per browser. `connections` lists the connected browsers while the daemon runs: `omw.v2` is encrypted, and `omw.v1` is an extension release before encryption, which the daemon accepts with the token. Compare the fingerprints with the ones under **Settings**, **Connection** in the extension. See [Encrypted extension connection](https://oh-my-webbridge.github.io/md/en/architecture/content.md#encrypted-extension-connection) for the handshake.
 
@@ -1276,9 +1287,12 @@ omw filters update [--file PATH]
 
 ```sh
 omw install-skill DIRECTORY
+omw install-skill --auto [--quiet]
 omw install-skill --refresh [DIRECTORY]
 omw skill
 ```
+
+`--auto` installs or refreshes the skill in `~/.agents/skills` and in the directories of detected clients such as Claude Code, Cursor, Windsurf, Antigravity, OpenCode and Pi. Directories that point to the same installation are updated once. `--quiet` suppresses the per-client output.
 
 `install-skill` installs the guide and its offline references under `DIRECTORY/oh-my-webbridge/` and records `DIRECTORY` in `skills.json` inside the configuration directory. Use `omw install-skill --refresh DIRECTORY` to update one directory, or omit `DIRECTORY` to refresh every tracked directory. A daemon starting on a newer version also refreshes tracked directories in `skills.json` automatically. Concurrent refreshes of one directory take turns through the lock file `DIRECTORY/.oh-my-webbridge.lock`.
 
@@ -2301,9 +2315,10 @@ Firefox runs an MV3 event page, which the browser suspends after 30 seconds idle
 The daemon is reachable only from the machine it runs on, and the token is the only credential.
 
 - It binds `127.0.0.1:17373` and rejects a request whose Host is not `127.0.0.1`.
-- Web origins are rejected. Only `chrome-extension://` origins with 32 letters from a to p and `moz-extension://` origins with a UUID are accepted, and only on `/extension`, `/ping` and `/pair`.
+- Requests with an Origin header must come from a Chrome or Firefox extension. The daemon accepts these origins on `/extension`, `/ping`, `/pair`, `/pair/v1/propose`, `/pair/v1/claim`, `/skills` and `/filters/payload`. Reading or refreshing skills requires the token.
 - The CLI and the SDK send the token as `Authorization: Bearer`. No token appears in the URL.
-- `GET /ping` reports the version without a token. `POST /pair` requires an extension origin and redeems the six-digit code for the token and the daemon's channel key.
+- `GET /ping` reports the version and any active Pair v1 session. The local `/pair/launch` link opens setup for that session. The extension proposes a pairing, the user compares verification codes and confirms in the terminal, then the approved extension claims its connection details. The [CLI reference](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair) covers both modes.
+- For manual pairing, `POST /pair` requires an extension origin and redeems the six-digit code for the token and the daemon's channel key.
 - The extension connection is encrypted; see [Encrypted extension connection](#encrypted-extension-connection). The token never crosses that socket.
 - A pairing code is valid for 5 minutes and 5 attempts.
 - The config directory is created with mode 0700. `config.json`, which holds the token, is written to a temporary file and published atomically with mode 0600.
