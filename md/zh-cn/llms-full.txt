@@ -1228,7 +1228,7 @@ omw update --check
 omw update --daemon
 ```
 
-daemon 启动 30 秒后会到 GitHub 查找发布版本（过去六小时内已查找过则略过），之后每六小时查找一次。遇到较新的发布版本时，处理方式取决于更新模式：
+daemon 启动 30 秒后会到 GitHub Pages 查找发布版本（过去六小时内已查找过则略过），之后每六小时查找一次。遇到较新的发布版本时，处理方式取决于更新模式：
 
 | 模式           | 没有破坏性变更的发布版本       | 含破坏性变更的发布版本 |
 | -------------- | ------------------------------ | ---------------------- |
@@ -1238,7 +1238,7 @@ daemon 启动 30 秒后会到 GitHub 查找发布版本（过去六小时内已�
 
 `OMW_UPDATE` 设置模式，并优先于 `config.json` 中的 `"update"`。发布说明列出破坏性变更的发布版本即视为含破坏性变更；提醒涵盖所有比运行中版本更新的发布版本，所以含破坏性变更的版本之后即使还有修正版，仍需要运行 `omw update`。
 
-自动更新会下载适用于该平台的封存盘（`.tar.gz`，Windows 为 `.zip`），以该发布版本的 `SHA256SUMS` 与 GitHub 回报的摘要核对，运行新的可执行文件确认版本，再取代同一目录中运行中的可执行文件。没有命令在处理中时，daemon 会重新启动：`omw service install` 的 launchd 工作或 systemd 单元会再次启动它，否则 daemon 会像 `omw start` 一样自行启动新的可执行文件。位于套件管理工具目录（Homebrew、Nix、Scoop、Snap）或用户无法写入之目录的可执行文件不会被更动，提醒中会显示原因。
+自动更新会下载适用于该平台的封存盘（`.tar.gz`，Windows 为 `.zip`），以该发布版本的 `SHA256SUMS` 与发布索引中的摘要核对，运行新的可执行文件确认版本，再取代同一目录中运行中的可执行文件。没有命令在处理中时，daemon 会重新启动：`omw service install` 的 launchd 工作或 systemd 单元会再次启动它，否则 daemon 会像 `omw start` 一样自行启动新的可执行文件。位于套件管理工具目录（Homebrew、Nix、Scoop、Snap）或用户无法写入之目录的可执行文件不会被更动，提醒中会显示原因。
 
 除了 `serve`，每个命令都会在自己的输出之前把提醒印到 stderr，所以 stdout 仍可供程序解析：
 
@@ -1258,7 +1258,7 @@ daemon 启动 30 秒后会到 GitHub 查找发布版本（过去六小时内已�
     Install it now: omw update
 ```
 
-`omw update` 会安装最新的发布版本（包括含破坏性变更的版本），然后要求运行中的 daemon 重新启动，并最多等待 20 秒让它回报新版本。`omw update --check` 只输出最新的发布版本，不安装任何东西。`omw update --daemon` 通过 `POST /update` 立即唤醒运行中的 daemon 运行更新检查（在 Unix 上发送 `SIGHUP` 也能立即唤醒检查循环），并在安装完成且没有在途命令后自动重新启动。`OMW_UPDATE_URL` 可把发布版本清单换成格式与 GitHub releases API 相同的镜像。
+`omw update` 会安装最新的发布版本（包括含破坏性变更的版本），然后要求运行中的 daemon 重新启动，并最多等待 20 秒让它回报新版本。`omw update --check` 只输出最新的发布版本，不安装任何东西。`omw update --daemon` 通过 `POST /update` 立即唤醒运行中的 daemon 运行更新检查（在 Unix 上发送 `SIGHUP` 也能立即唤醒检查循环），并在安装完成且没有在途命令后自动重新启动。`OMW_UPDATE_URL` 可把发布版本清单换成与发布索引或 GitHub releases API 格式相同的镜像。
 
 浏览器扩展程序通过 Chrome Web Store 与 Firefox Add-ons 更新。没有破坏性变更的发布版本保留相同的通信协议，所以更新后的 daemon 可与已安装的扩展程序搭配使用。
 
@@ -2455,7 +2455,7 @@ pnpm --filter @oh-my-webbridge/docs dev
 
 开发服务器监听连接端口 3884。页面是 `docs/content/docs` 中的 MDX。`docs/content/docs/meta.json` 依侧边栏顺串行出页面，新页面必须加到该文件。每个路径都以语言段开头，例如 `/zh-tw/sessions/`；网站根目录会依浏览器的第一个语言把读者带到对应的文档。`pnpm --filter @oh-my-webbridge/docs build` 产生供 GitHub Pages 使用的静态导出。构建时会读取每个页面的 Git 历史，列出贡献者与页面历史，因此需要完整的 clone。
 
-示范视频与屏幕截图放在孤立分支 `assets`，Pages 工作流程会把它 checkout 到 `docs/public/media`。`pnpm run media` 用 Chrome for Testing 把它们录到 `dist/media`；`pnpm run media --language zh-TW` 以其他界面语言录制含有扩展程序文字的场景。
+示范视频与屏幕截图放在孤立分支 `assets`，Pages 工作流程会直接将它同步到 `/media`，不需重建 Next.js 网站。安装脚本与发布中继数据（`/releases/latest.json`、`/releases/index.json` 与 `/releases/v*/SHA256SUMS`）也各自通过独立快速通道部署。`pnpm run media` 用 Chrome for Testing 把它们录到 `dist/media`；`pnpm run media --language zh-TW` 以其他界面语言录制含有扩展程序文字的场景。
 
 ## 翻译 [#translations]
 
@@ -2526,9 +2526,9 @@ zh-CN 的转换先套用 OpenCC 的词汇表（`twp` 转 `cn`），再套用 `sc
 
 选择“发送到 OMW”时，你可以先查看网页、链接、图片网址或所选文字，再选择接收内容的任务。扩展程序默认会移除网址中从 `?` 或 `#` 开始的部分，所选文字则会原样发送。收件箱中的项目保存在浏览器的会话保存空间，30 分钟后到期。
 
-扩展程序大约每天向 `api.github.com` 查找公开的发布版本数据。GitHub 会收到一般连接信息，例如你的 IP 地址。请求不包含 Cookie、凭证、已安装的版本、daemon token 或浏览活动。你可以在扩展程序设置中关闭“自动检查发布版本”。
+扩展程序大约每天向 `oh-my-webbridge.github.io` 查找公开的发布版本数据。GitHub Pages 会收到一般连接信息，例如你的 IP 地址。请求不包含 Cookie、凭证、已安装的版本、daemon token 或浏览活动。你可以在扩展程序设置中关闭“自动检查发布版本”。
 
-daemon 启动 30 秒后会向 `api.github.com` 查找公开的发布版本清单，之后每六小时查找一次。安装更新时，daemon 会从 `github.com` 下载安装套件。请求的 `User-Agent` 带有 daemon 版本，不包含 token、浏览器数据或设置。设置 `OMW_UPDATE=off`，或在 `config.json` 中设置 `"update": "off"`，即可停止这些请求。详见[更新](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#update)。
+daemon 启动 30 秒后会向 `oh-my-webbridge.github.io` 查找公开的发布版本清单，之后每六小时查找一次。安装更新时，daemon 会从 `github.com` 下载安装套件。请求的 `User-Agent` 带有 daemon 版本，不包含 token、浏览器数据或设置。设置 `OMW_UPDATE=off`，或在 `config.json` 中设置 `"update": "off"`，即可停止这些请求。详见[更新](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#update)。
 
 ## 磁盘上的数据 [#data-on-disk]
 

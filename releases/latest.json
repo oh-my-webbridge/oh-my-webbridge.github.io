@@ -1,0 +1,106 @@
+{
+  "tag_name": "v0.7.0",
+  "version": "0.7.0",
+  "draft": false,
+  "prerelease": false,
+  "html_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/tag/v0.7.0",
+  "published_at": "2026-12-19T16:55:35Z",
+  "body": "# 0.7.0\n\n<!-- omw-release: {\"breaking\":true,\"security\":false} -->\n\n### Breaking changes\n\n#### Update the daemon manually\n\n<!-- breaking -->\n\nThe v0.6.2 daemon skips automatic installation of v0.7.0. Finish active tasks, run `omw update` and update each browser extension. If a package manager installed OMW, use it for the upgrade.\n\nIf an older task reports `session_profile`, reconnect its original profile. Run `omw profiles list`, then `omw profiles bind ID SESSION` with the ID of the connected profile that reported the task and the task name.\n\n**Downgrading** requires a separate `OMW_HOME`. As soon as v0.7.0 saves a paired profile, it writes version 2 of `bindings.json`. A v0.6.2 daemon ignores that file and can overwrite it. ([#128](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/128))\n\n### New capabilities\n\n#### Review changes in the extension\n\n![OMW 0.7.0. The studio profile previews adding Moon Garden to its Reading list.](https://raw.githubusercontent.com/oh-my-webbridge/oh-my-webbridge/87cdf9cbb96d044a8db997c66afe680f430ebe65/releases/0.7.0/cover.png)\n\nYou bookmarked _Moon Garden_ at home and _Field Notes_ in the studio. The studio preview above shows where _Moon Garden_ will go. At home, the preview adds _Field Notes_. Approve both to keep the same three links in both folders.\n\nThe new review panels show the affected items, the confirmation deadline and the action you’re about to take. They follow your system theme and reduced motion setting. [Watch the bookmark review](https://raw.githubusercontent.com/oh-my-webbridge/oh-my-webbridge/87cdf9cbb96d044a8db997c66afe680f430ebe65/releases/0.7.0/sync.mp4) · [#130](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/130)\n\n#### Check which browser actions are available\n\n`omw capabilities --browser firefox wait` checks whether you can run an expression before opening a tab. Selector waits work without the `userScripts` grant. The daemon reports `unknown` for older extensions. ([#128](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/128))\n\n#### Preview bookmark edits before applying them\n\nBookmark access starts read-only. Enable editing to see a link’s old and new locations before you move it. The extension saves a recovery copy of the affected entries before writing. Manual previews require the full bookmark tree to fit within 2,000 entries. ([#130](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/130))\n\n#### Find pages you return to on different days\n\n`bookmark_suggestions` counts the days you visited each address and skips pages you already bookmarked. Reloading a dashboard all afternoon counts as one day. ([#129](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/129))\n\n#### Recognize a synced bookmark after its address changes\n\nWith approval in both profiles, a migration report can use the bookmark IDs saved by the last sync. It can then identify the edited link even if another bookmark still points to its old address. ([#138](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/138))\n\n#### Resume an interrupted workspace restore\n\nAfter a disconnect, check the tabs already open and pass the last `planId` to `plan`. The next preview lists only pages the browser has yet to try. A page whose load status is uncertain stays out of the list. ([#132](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/132))\n\n#### Review recurring CLI failures locally\n\nRun `omw contributor on` to keep statistics for the last 512 calls. `omw stats` shows timings and failures. `omw report-issue` prints a draft for review. Recording is off by default. `omw contributor off` stops it and `omw contributor clear` erases the history. ([#127](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/127))\n\n#### Trace a download across redirects\n\nThe `source` command in `downloads` reports the origins of the initial request, final destination and referring page. If the browser omits the final URL, `finalOrigin` is `null`. Nearby visits appear separately with your permission. ([#133](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/133))\n\n#### Keep table headers across pages of results\n\nWhen `extract` splits a table into pages, each page includes the column headers and any cells that still span its rows. A label from one row group stops at the next group, even when the HTML sets `rowspan=\"0\"`. ([#134](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/134))\n\n#### Find background tabs by last visit\n\n`lastAccessedBefore` filters task tabs by the last time you visited them. The result groups duplicate addresses among matching tabs, skips the selected tab in each window and counts missing timestamps separately. ([#133](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/133))\n\n#### Keep the page number when repairing a file bookmark\n\nOn macOS and Linux, choose the moved file in Settings and approve the new address. The bookmark keeps its title, folder, position and any URL fragment such as `#page=7`. ([#137](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/137))\n\n#### Compare bookmark folders after a transfer\n\nApprove one folder in each profile to compare the two trees without changing them. The report shows which bookmarks match and where titles or positions differ. An incomplete scan leaves the totals unknown. ([#138](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/138))\n\n#### See what intercepts a click\n\n`diagnose` reports how much of a control is visible and which elements would receive a click at three points in the visible area. You can see when a transparent overlay covers the button. ([#136](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/136))\n\n#### Keep a task with its browser profile\n\nA task stays with the same profile across restarts and renames. If only another profile reconnects, the task stays offline. Pick a profile by name or ID with `--profile`. ([#128](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/128))\n\n#### Find the same page across tabs, bookmarks and history\n\n`search` groups results by full URL across the sources you enable. Query strings and fragments stay hidden by default. A date range still finds an earlier visit if you opened the page again later. ([#129](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/129))\n\n#### Reopen task tabs in their saved order\n\nA workspace saves up to 32 task tabs, including repeated addresses. Review the pages in Settings before opening them in an empty task. The active tab stays selected. ([#132](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/132))\n\n![The dark workspace preview marks the repeated purchase order and shows three selected tabs.](https://raw.githubusercontent.com/oh-my-webbridge/oh-my-webbridge/87cdf9cbb96d044a8db997c66afe680f430ebe65/releases/0.7.0/workspace-narrow.png)\n\n[Watch the workspace review](https://raw.githubusercontent.com/oh-my-webbridge/oh-my-webbridge/87cdf9cbb96d044a8db997c66afe680f430ebe65/releases/0.7.0/workspace.mp4)\n\n#### Sync bookmarks in both directions\n\nEach profile shows the changes to its own folder. Both previews need approval before either browser writes. Sync covers direct HTTP(S) bookmarks, up to 25 edits per side. If a connection drops, `sync_status` shows which changes each browser confirmed. ([#130](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/130))\n\n#### Send selected text or pages to a running task\n\nChoose **Send to OMW** to review a selection, link or page and pick the task that can read it. The tab stays under your control. The extension leaves out URL parameters and fragments unless you choose to share them. ([#131](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/131))\n\n![Send a purchase order to the purchasing task with URL parameters and fragments turned off.](https://raw.githubusercontent.com/oh-my-webbridge/oh-my-webbridge/87cdf9cbb96d044a8db997c66afe680f430ebe65/releases/0.7.0/inbox.png)\n\n[Watch the handoff](https://raw.githubusercontent.com/oh-my-webbridge/oh-my-webbridge/87cdf9cbb96d044a8db997c66afe680f430ebe65/releases/0.7.0/inbox.mp4)\n\n#### Review which task tabs to mute\n\nReview the selected tabs in Settings before muting or unmuting them. If a tab changes address after approval, the extension skips that tab and continues with the others. ([#133](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/133))\n\n#### Watch part of a page for changes\n\nAfter you approve a schedule, the browser revisits the page with your current login for up to seven days. Only changes to the selected text trigger an event. If a reply editor appears inside that area, the watch pauses before saving the next version. ([#135](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/135))\n\n### Improvements and fixes\n\n#### Build OMW with pnpm 12\n\nUse the pnpm version pinned in `package.json` to install the workspace. Contributors building the docs can run `pnpm --filter @oh-my-webbridge/docs run build` directly after installation.\n\n#### Let background views render during Chrome waits\n\nWhen waiting for text, a selector or an idle page, Chrome can run pending animation frames in a background task tab. The tab stays in the background. Borrowed tabs keep their existing focus state. ([#124](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/124))\n\n#### Click text labels in Chrome snapshots\n\nPointer actions on a `StaticText` reference use the enclosing text-only element. For mixed content, the error asks you to select the enclosing element explicitly. ([#124](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/124))\n\n#### Count bookmark and workspace calls by name\n\nWith local statistics enabled, `omw stats` lists the new actions separately. You can also use their names with `omw report-issue`. Unknown names still count as `other`. ([#127](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/127))\n\n### Downloads\n\nChoose the archive for your operating system and CPU. Check its digest against `SHA256SUMS`, or use the installer to download and verify it.\n\n- **macOS, Linux, WSL or Git Bash** · `curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash`\n- **Windows PowerShell** · `irm https://oh-my-webbridge.github.io/install.ps1 | iex`\n\nWindows archives include `bin/omw.exe`. macOS and Linux builds come as `.tar.gz` and `.tar.zst`. The agent kit contains the SDK and guide.\n\n### Browser extensions\n\nThe Chrome Web Store and Firefox Add-ons publish updates after review.\n\n**Chrome** · Unzip `omw-0.7.0-chrome-mv3.zip`. Load the extracted Chrome MV3 directory in Chrome.\n\n**Firefox** · Firefox release builds install `omw-0.7.0-firefox-mv3-unsigned.xpi` permanently only after it is signed. For development, load the extracted Firefox MV3 directory as a temporary add-on in `about:debugging`. See [Firefox installation](https://oh-my-webbridge.github.io/en/firefox/#install).\n\n### Benchmarks\n\nThe benchmark files report interface costs on a fixed test site. Real sites may behave differently.\n",
+  "assets": [
+    {
+      "name": "omw-0.7.0-agent-kit.tar.zst",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-agent-kit.tar.zst",
+      "digest": "sha256:0987cfab7c6d61fdc3c750fbbb7e1f3e77a24b6d5a91c003c5aab2ea2055da38"
+    },
+    {
+      "name": "omw-0.7.0-benchmark-raw.tar.zst",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-benchmark-raw.tar.zst",
+      "digest": "sha256:95542be043d9f3ed59df0bdddf94ca0e27ec7009d6d8562406ae018250a661a9"
+    },
+    {
+      "name": "omw-0.7.0-benchmark.md",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-benchmark.md",
+      "digest": "sha256:4ff76e4f32beadbee5a44f2073f6fdbd68922787a20d61f2637487b08e0bf60a"
+    },
+    {
+      "name": "omw-0.7.0-chrome-mv3.tar.zst",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-chrome-mv3.tar.zst",
+      "digest": "sha256:1e279d88b2fc826018592c1f83e3be67e9758f7fca719444b4cec8c829264c77"
+    },
+    {
+      "name": "omw-0.7.0-chrome-mv3.zip",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-chrome-mv3.zip",
+      "digest": "sha256:9aa5e60f9383d47ab1f3f52e2261e427c4a56c1240c1e100d481a138313fa297"
+    },
+    {
+      "name": "omw-0.7.0-darwin-amd64.tar.gz",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-darwin-amd64.tar.gz",
+      "digest": "sha256:3cf230d443f2bef12779b275bd3213a3d45baecc3af1ccf4c46653868764ea98"
+    },
+    {
+      "name": "omw-0.7.0-darwin-amd64.tar.zst",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-darwin-amd64.tar.zst",
+      "digest": "sha256:a1a7e114bab9d93bc8e2c2a9187e1fc35ad0afcec197665964eff7ad7d605557"
+    },
+    {
+      "name": "omw-0.7.0-darwin-arm64.tar.gz",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-darwin-arm64.tar.gz",
+      "digest": "sha256:636d712917c39db2810ad7da188cd4f65518e0eb10bb671b49875ac5c8300e95"
+    },
+    {
+      "name": "omw-0.7.0-darwin-arm64.tar.zst",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-darwin-arm64.tar.zst",
+      "digest": "sha256:858e94093d836c05dbec4fc2ba83a8e195516964d06087838b02638019da439d"
+    },
+    {
+      "name": "omw-0.7.0-firefox-mv3-unsigned.xpi",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-firefox-mv3-unsigned.xpi",
+      "digest": "sha256:e20e7e6392c7cf5070ee160106951689d6730dfc931b077ca18d4342d5b1ed06"
+    },
+    {
+      "name": "omw-0.7.0-firefox-mv3.tar.zst",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-firefox-mv3.tar.zst",
+      "digest": "sha256:ae952237d6fde3b5531ce51f6b0ef932fbf96f8aba33f0777ccdab22ae9e2a60"
+    },
+    {
+      "name": "omw-0.7.0-linux-amd64.tar.gz",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-linux-amd64.tar.gz",
+      "digest": "sha256:16121d219f472f4f02dd59e6f8703de6d3258596bc27366d7a29feb66c804e80"
+    },
+    {
+      "name": "omw-0.7.0-linux-amd64.tar.zst",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-linux-amd64.tar.zst",
+      "digest": "sha256:3bc526701f4889894663fcb99fb7bbadef39c98e5364a8a3da79ac08b64a7b1f"
+    },
+    {
+      "name": "omw-0.7.0-linux-arm64.tar.gz",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-linux-arm64.tar.gz",
+      "digest": "sha256:0ce3973759cc43b19acbfc98ddbc9b4af7fd1070210a6532d0112b1d36918b82"
+    },
+    {
+      "name": "omw-0.7.0-linux-arm64.tar.zst",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-linux-arm64.tar.zst",
+      "digest": "sha256:0d230c795f882ef920e48a7db81dda2e9e80b5aef46d185c951b86c8db7b4c94"
+    },
+    {
+      "name": "omw-0.7.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-windows-amd64.zip",
+      "digest": "sha256:3256a4300a3b71f1f9f41b31fa9005cef5e0e9aaa1220467701be7ed7785cf6a"
+    },
+    {
+      "name": "omw-0.7.0-windows-arm64.zip",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/omw-0.7.0-windows-arm64.zip",
+      "digest": "sha256:c1c7cf0dc3426e6af600ce63c16065afa643346497cf6d79de9d0aa25f0b4f72"
+    },
+    {
+      "name": "provenance.json",
+      "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.0/provenance.json",
+      "digest": "sha256:f81e08bd226550f3f2bf65db280f25eeffb8d3e86f0831a548b1440d01a80109"
+    },
+    {
+      "name": "SHA256SUMS",
+      "browser_download_url": "https://oh-my-webbridge.github.io/releases/v0.7.0/SHA256SUMS",
+      "digest": "sha256:94dfd232c3555f4b094e571c3feee0ccc3837a0811a1ba33ff1daf6a49fd2a24"
+    }
+  ]
+}
