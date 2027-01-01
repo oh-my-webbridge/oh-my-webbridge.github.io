@@ -1,5 +1,111 @@
 [
   {
+    "tag_name": "v0.7.1",
+    "version": "0.7.1",
+    "draft": false,
+    "prerelease": false,
+    "html_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/tag/v0.7.1",
+    "published_at": "2027-01-01T06:07:27Z",
+    "body": "# 0.7.1\n\n<!-- omw-release: {\"breaking\":false,\"security\":false} -->\n\n### Improvements and fixes\n\n#### Let benchmark tools finish writing before cleanup\n\nThe benchmark runner waits for its child processes to exit before removing their profiles. A relay writing its final state could previously cause a completed run to fail with `ENOTEMPTY`. ([#161](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/161))\n\n#### Host release metadata on GitHub Pages\n\nPublish `latest.json`, `index.json`, and per-version `SHA256SUMS` files on GitHub Pages so `install.sh`, `install.ps1`, the browser extensions, and `omw update` resolve releases without querying `api.github.com` or `raw.githubusercontent.com`. Separate the Pages workflow into independent fast-deploy lanes for install scripts, release metadata, media assets, and documentation builds. ([#155](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/155))\n\n#### Unified setup wizard, Pair v1 discovery, and Vercel extension UI\n\nAdded `omw setup` and automatic multi-client skill detection, origin-bound X25519 `Pair v1` browser launch and SAS verification, and redesigned the extension popup, setup, and settings pages into a Vercel architectural grid with split approval triage. ([#158](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/158))\n\n#### Keep an approved pairing through a brief disconnect\n\nIf the daemon cannot save an approved pairing, the setup page keeps **Retry saving** available when the same session reconnects, even if the connection drops during a retry. A new session needs a separate request and approval. ([#161](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/161))\n\n#### Confirm the current browser request\n\n`omw pair` asks you to check the codes again if the list of browser requests changes while you type. Use `omw pair --code` to pair manually. All six digits fit on narrow screens, and the extension reconnects after you pair the same browser again.\n\nSetup keeps extra reference files and links that other skill installations use. The extension reports skill refresh errors and counts only requests that still need a decision. ([#159](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/159))\n\n#### Release a session's queue when a stuck command reaches its deadline\n\nIn Chrome, a command whose browser call never settles, such as `evaluate` on a page that called `window.print()`, held its session until the tab closed, so every later command in that session, `list_tabs` included, timed out with `outcome_unknown`. The next command now starts once the stuck one's deadline or cancellation has passed; the stuck command keeps its slot until the browser ends it, and order between commands within their deadlines is unchanged. ([#142](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/142))\n\n#### Retry an approved pairing after a save error\n\nIf the daemon cannot save a pairing, choose **Retry saving** to use the approved request before it expires. Pausing or pairing again cancels pending commands when the connection settings change. A browser action already in progress can still finish.\n\nSettings counts a local bookmark repair only when it needs your input. Skill updates keep older installations that other clients still use and report a damaged `skills.json` without overwriting it. ([#160](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/160))\n\n#### Keep shared skills available across profiles\n\nSetup and skill refresh keep the old Codex path when another client needs it, even through a linked parent directory or an inactive Claude Code profile. They remove unused duplicate links and preserve local edits to a shared copy of the guide or its references. Adding personal notes in separate files still lets the shared copy receive updates. ([#161](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/161))\n\n#### Smaller Linux and macOS downloads\n\nThe native `.tar.zst` archives for Linux and macOS now use Zstandard level 19 to reduce download size. ([#157](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/157))\n\n#### Document the upload switch reload, evaluate scope and idle limits\n\nThe action reference and skill now note that changing Chrome's \"Allow access to file URLs\" switch reloads the extension and releases every session's tabs, that top-level declarations in `evaluate` stay in the page's global scope between calls, and that `wait {\"idle\":true}` never settles while a request stays open, such as a long poll. ([#140](https://github.com/oh-my-webbridge/oh-my-webbridge/pull/140))\n\n### Downloads\n\nChoose the archive for your operating system and CPU. Check its digest against `SHA256SUMS`, or use the installer to download and verify it.\n\n- **macOS, Linux, WSL or Git Bash** · `curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash`\n- **Windows PowerShell** · `irm https://oh-my-webbridge.github.io/install.ps1 | iex`\n\nWindows archives include `bin/omw.exe`. macOS and Linux builds come as `.tar.gz` and `.tar.zst`. The agent kit contains the SDK and guide.\n\n### Browser extensions\n\nThe Chrome Web Store and Firefox Add-ons publish updates after review.\n\n**Chrome** · Unzip `omw-0.7.1-chrome-mv3.zip`. Load the extracted Chrome MV3 directory in Chrome.\n\n**Firefox** · Firefox release builds install `omw-0.7.1-firefox-mv3-unsigned.xpi` permanently only after it is signed. For development, load the extracted Firefox MV3 directory as a temporary add-on in `about:debugging`. See [Firefox installation](https://oh-my-webbridge.github.io/en/firefox/#install).\n\n### Benchmarks\n\nThe benchmark files report interface costs on a fixed test site. Real sites may behave differently.\n",
+    "assets": [
+      {
+        "name": "omw-0.7.1-agent-kit.tar.zst",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-agent-kit.tar.zst",
+        "digest": "sha256:3b38cbe7c5030291376f51e8bf7144ba73a54f75b877eda09a79a3eb8d7d7010"
+      },
+      {
+        "name": "omw-0.7.1-benchmark-raw.tar.zst",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-benchmark-raw.tar.zst",
+        "digest": "sha256:a89875f0abe571f38b0eba567be354c953af32953ca3df188d144edebe1db20c"
+      },
+      {
+        "name": "omw-0.7.1-benchmark.md",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-benchmark.md",
+        "digest": "sha256:45c31941b041318c1a9eb2318aadf17a561a19af2a5f818acf11fdfea533cb51"
+      },
+      {
+        "name": "omw-0.7.1-chrome-mv3.tar.zst",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-chrome-mv3.tar.zst",
+        "digest": "sha256:f5544d8c4a50c8614459d1c90d5545ae558e994f5b7920d1c839da1926941136"
+      },
+      {
+        "name": "omw-0.7.1-chrome-mv3.zip",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-chrome-mv3.zip",
+        "digest": "sha256:0a304c292724db222c72ab7e431e8dc85061d7f78022081839df3c2e65258400"
+      },
+      {
+        "name": "omw-0.7.1-darwin-amd64.tar.gz",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-darwin-amd64.tar.gz",
+        "digest": "sha256:6bdf77b1b600f530c6a77d1ccd4b3f902bf1740d291c21c3a93ccf055ac38a9a"
+      },
+      {
+        "name": "omw-0.7.1-darwin-amd64.tar.zst",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-darwin-amd64.tar.zst",
+        "digest": "sha256:d37547ca0a282d9832776614d99f5e31427de98db922766b0177b7a417c30f10"
+      },
+      {
+        "name": "omw-0.7.1-darwin-arm64.tar.gz",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-darwin-arm64.tar.gz",
+        "digest": "sha256:6a0a174f16e1549c99eee674ed8f85ac1ff2984df867bf9cb5f5b1c861a00a17"
+      },
+      {
+        "name": "omw-0.7.1-darwin-arm64.tar.zst",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-darwin-arm64.tar.zst",
+        "digest": "sha256:4831243efeb230d296f3c5a19d78a169049d5cb77ab9e34319e77b48c2bbe9cc"
+      },
+      {
+        "name": "omw-0.7.1-firefox-mv3-unsigned.xpi",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-firefox-mv3-unsigned.xpi",
+        "digest": "sha256:5969bdc519bcbe9ad5d933e32eb6b43ebd30c4315a4bb070d8b864caeb4d67a6"
+      },
+      {
+        "name": "omw-0.7.1-firefox-mv3.tar.zst",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-firefox-mv3.tar.zst",
+        "digest": "sha256:c6a969db8b5d9b0a6529c9b73e7130b040fa34199f3c9b954da5d47a78b0ab39"
+      },
+      {
+        "name": "omw-0.7.1-linux-amd64.tar.gz",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-linux-amd64.tar.gz",
+        "digest": "sha256:1beb1032cfda93f1d396e220761e86a06009711190d4f4f8112623076c95f82d"
+      },
+      {
+        "name": "omw-0.7.1-linux-amd64.tar.zst",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-linux-amd64.tar.zst",
+        "digest": "sha256:ecebb4ef1d5438c7effda9ff7d654bf98d6ee28e284914d9c588757afc5c3bca"
+      },
+      {
+        "name": "omw-0.7.1-linux-arm64.tar.gz",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-linux-arm64.tar.gz",
+        "digest": "sha256:c9a952aa18bab9b03ec6b20503992faa2edddaaed7c1dc622225c2af5606b717"
+      },
+      {
+        "name": "omw-0.7.1-linux-arm64.tar.zst",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-linux-arm64.tar.zst",
+        "digest": "sha256:f112eeeb78891f9e2130d7dd44b7e188d70593737c94021b27c0ac4289a2bc86"
+      },
+      {
+        "name": "omw-0.7.1-windows-amd64.zip",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-windows-amd64.zip",
+        "digest": "sha256:813aabfe2fa4b555b796208f5c688b1fd9764835f8fc2b825dce90175a70bdf3"
+      },
+      {
+        "name": "omw-0.7.1-windows-arm64.zip",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/omw-0.7.1-windows-arm64.zip",
+        "digest": "sha256:06927bac0e86a5b9e329c4c24396c492840e52b2e56153b997ff6cd215e80ac5"
+      },
+      {
+        "name": "provenance.json",
+        "browser_download_url": "https://github.com/oh-my-webbridge/oh-my-webbridge/releases/download/v0.7.1/provenance.json",
+        "digest": "sha256:c211e95155da77ea0aa50e59b0803465ef35b081ca1a6f08e51a1f15ee58d0c7"
+      },
+      {
+        "name": "SHA256SUMS",
+        "browser_download_url": "https://oh-my-webbridge.github.io/releases/v0.7.1/SHA256SUMS",
+        "digest": "sha256:86fa1e56d2bb6f14b40219f744157b9270b4e0e611776b4a508a2e267f5a080e"
+      }
+    ]
+  },
+  {
     "tag_name": "v0.7.0",
     "version": "0.7.0",
     "draft": false,
