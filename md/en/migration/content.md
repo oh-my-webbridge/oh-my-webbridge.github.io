@@ -2,7 +2,7 @@
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 Every oh-my-webbridge command names a session, an action and a JSON object of arguments. The tables on this page map common commands of other tools to these actions. Before you move a task, check [Comparison with other tools](https://oh-my-webbridge.github.io/md/en/comparison/content.md) for capabilities that oh-my-webbridge does not have.
 

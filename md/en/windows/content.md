@@ -2,9 +2,9 @@
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
-oh-my-webbridge runs on Windows with the same daemon, extensions and commands as macOS and Linux. The daemon `omw.exe` and the browser run on Windows. Agents can call `omw` from WSL2, Git Bash or Python 3. Agents must not pass JSON arguments to `omw` from PowerShell; see [Choose a shell for agents](#choose-a-shell-for-agents).
+Run `omw.exe` and the browser on Windows. For JSON arguments, [use WSL2, Git Bash or Python 3](#choose-a-shell-for-agents) to avoid PowerShell quoting issues.
 
 <Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows setup architecture showing PowerShell, Git Bash, and WSL2 connecting to the native Windows omw.exe daemon and Windows Chrome or Firefox." caption="One native omw.exe daemon serves PowerShell, Git Bash, and WSL2 over loopback." width={1280} height={360} />
 

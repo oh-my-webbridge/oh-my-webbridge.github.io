@@ -2,15 +2,14 @@
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
-A command from an agent or a script runs in your ordinary Chrome or Firefox profile, so pages keep that profile's logins, cookies and extensions. The daemon runs on the same computer as the browser and listens only on `127.0.0.1:17373`.
+<StoreLinks>
+[Add to Chrome](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
+[Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
+</StoreLinks>
 
-1. An agent or script sends a command through `omw call` or the SDK.
-2. The `omw` daemon checks the token and forwards the command over a WebSocket to an extension in one browser.
-3. The extension runs the command in a tab and returns JSON.
-
-One daemon serves Chrome and Firefox at the same time. Each browser is paired once, and its extension stores the token.
+[Install the daemon and pair your browser](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#install-the-daemon). Tabs share your current profile’s logins, cookies and extensions. The daemon listens only on `127.0.0.1:17373`.
 
 <Demo name="activity-form" alt="An agent plays The Password Game in a borrowed tab: its pointer and a focus frame mark the password field, the password appears one character at a time, and the rules turn green one after another." />
 

@@ -2,7 +2,7 @@
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 This page compares oh-my-webbridge `0.6.0` with other tools that give an agent a browser. Benchmark numbers come from GitHub Actions runs on Chrome for Testing `158.0.8127.107` (Linux 4-vCPU, three rotated fresh-browser rounds, commit `45c0ef5`). Feature entries reflect each project's public documentation, releases, and source code; capabilities reached only by executing arbitrary code count as unsupported. To report a correction or a new release, open a [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues). To move an existing setup, see [Migrate to oh-my-webbridge](https://oh-my-webbridge.github.io/md/en/migration/content.md).
 

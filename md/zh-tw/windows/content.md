@@ -2,9 +2,9 @@
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閱讀發行說明。**後續版本將包含不相容的變更。**
 
-oh-my-webbridge 在 Windows 上使用與 macOS、Linux 相同的 daemon、擴充功能與指令。daemon `omw.exe` 與瀏覽器都在 Windows 上執行。Agent 可以從 WSL2、Git Bash 或 Python 3 呼叫 `omw`。Agent 不得在 PowerShell 中以 JSON 引數執行 `omw`，請見[為 Agent 選擇 shell](#choose-a-shell-for-agents)。
+在 Windows 上執行 `omw.exe` 和瀏覽器。傳遞 JSON 引數時，[請用 WSL2、Git Bash 或 Python 3](#choose-a-shell-for-agents)，避免 PowerShell 改寫引號。
 
 <Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows 架構圖：PowerShell、Git Bash 與 WSL2 透過回環介面共用原生 omw.exe daemon，並連接 Windows Chrome 或 Firefox。" caption="單一原生 omw.exe daemon 同時服務 PowerShell、Git Bash 與 WSL2。" width={1280} height={360} />
 

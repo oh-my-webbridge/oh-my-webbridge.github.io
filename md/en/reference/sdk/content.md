@@ -2,7 +2,7 @@
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 The SDK is one module, `sdk/index.ts`, built to `dist/sdk.mjs` by `pnpm run build`. It is an ESM module for Node.js 24 and later. It reads `config.json` from the [configuration directory](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#configuration-directory) and sends actions to `POST /command`.
 

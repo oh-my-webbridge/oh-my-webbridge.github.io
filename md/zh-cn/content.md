@@ -2,15 +2,14 @@
 
 > **技术预览**
 >
-> omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
+> 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
 
-Agent 或脚本发送的命令，会在你日常使用的 Chrome 或 Firefox 个人资料中运行，因此页面保有该个人资料的登录状态、cookie 与扩展程序。daemon 与浏览器在同一台电脑上运行，只监听 `127.0.0.1:17373`。
+<StoreLinks>
+[安装 Chrome 扩展程序](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
+[安装 Firefox 扩展程序](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
+</StoreLinks>
 
-1. Agent 或脚本通过 `omw call` 或 SDK 发送命令。
-2. `omw` daemon 检查 token，再通过 WebSocket 把命令转送给某个浏览器中的扩展程序。
-3. 扩展程序在标签页中运行命令，并返回 JSON。
-
-一个 daemon 可同时服务 Chrome 与 Firefox。每个浏览器只需配对一次，token 由其扩展程序保存。
+[安装 daemon 并配对浏览器](https://oh-my-webbridge.github.io/md/zh-cn/getting-started/content.md#install-the-daemon)。标签页沿用目前的登录状态、Cookie 和扩展程序。daemon 只监听 `127.0.0.1:17373`。
 
 <Demo name="activity-form" alt="Agent 在借用的标签页中玩 The Password Game：指针与焦点框标出密码字段，密码逐字出现，规则一条接一条变成绿色。" />
 

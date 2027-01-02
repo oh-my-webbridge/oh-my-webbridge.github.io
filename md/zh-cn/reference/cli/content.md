@@ -2,7 +2,7 @@
 
 > **技术预览**
 >
-> omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
+> 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
 
 `omw` 是 Go daemon，也是它的命令行客户端。它只监听 `127.0.0.1:17373`。使用 `serve` 或 `start` 启动 daemon 后，即可运行 `stop`、`status`、`doctor`、`pair`、`profiles`、`capabilities` 与 `call`。
 

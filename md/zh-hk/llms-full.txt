@@ -2,15 +2,14 @@
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
-Agent 或指令碼送出的指令，會在你日常使用的 Chrome 或 Firefox 設定檔中執行，因此頁面保有該設定檔的登入狀態、cookie 與擴充功能。daemon 與瀏覽器在同一台電腦上執行，只監聽 `127.0.0.1:17373`。
+<StoreLinks>
+[安裝 Chrome 擴充功能](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
+[安裝 Firefox 擴充功能](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
+</StoreLinks>
 
-1. Agent 或指令碼透過 `omw call` 或 SDK 送出指令。
-2. `omw` daemon 檢查 token，再透過 WebSocket 把指令轉送給某個瀏覽器中的擴充功能。
-3. 擴充功能在分頁中執行指令，並回傳 JSON。
-
-一個 daemon 可同時服務 Chrome 與 Firefox。每個瀏覽器只需配對一次，token 由其擴充功能保存。
+[安裝 daemon 並配對瀏覽器](https://oh-my-webbridge.github.io/md/zh-hk/getting-started/content.md#install-the-daemon)。分頁沿用目前的登入狀態、Cookie 和擴充功能。daemon 只監聽 `127.0.0.1:17373`。
 
 <Demo name="activity-form" alt="Agent 在借用的分頁中玩 The Password Game：指標與焦點框標出密碼欄位，密碼逐字出現，規則一條接一條變成綠色。" />
 
@@ -34,19 +33,19 @@ Agent 或指令碼送出的指令，會在你日常使用的 Chrome 或 Firefox 
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
-Chrome 與 Firefox 可以並行使用，且各自獨立配對。
+## 安裝擴充功能 [#install-the-extension]
 
-<Figure src="/media/diagrams/getting-started-steps.png" alt="四步驟快速開始流程：安裝 omw daemon、載入並配對擴充功能、開啓任務工作階段、執行操作並清理分頁。" caption="從安裝本機 daemon 到執行第一個隔離工作階段的四步流程總覽。" width={1280} height={360} />
+<StoreLinks>
+[安裝 Chrome 擴充功能](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
+[安裝 Firefox 擴充功能](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
+</StoreLinks>
+
+兩個瀏覽器可分別與同一個 daemon 配對。也可以[手動安裝](#manual-installation)。
 
 ## 系統需求 [#requirements]
 
-擴充功能和 daemon 使用相同的通訊協定即可連線；新動作可能需要更新。`omw doctor` 會分別顯示每個瀏覽器的擴充功能版本和相容狀態。連線設定會列出雙方版本。舊元件若未提供版本，會顯示為未知。
-
-更新時請安裝對應的 daemon 執行檔與瀏覽器商店版本。透過服務管理員重新啓動使用者服務；手動啓動的 daemon 可用 `omw stop` 和 `omw start` 重新啓動。保留設定和配對，並從同一發行版本的 agent kit 更新 Skill。兩個瀏覽器重新連線後，執行 `omw doctor` 確認。
-
-- Chrome 156 或更新版本，或 Firefox 153 或更新版本。
 - macOS、Linux、Windows 10 22H2 以上版本或 Windows 11（見 [Windows](https://oh-my-webbridge.github.io/md/zh-hk/windows/content.md)），且與瀏覽器在同一台電腦上。
 - 安裝指令碼需要 `curl` 與 `tar`，或 Windows PowerShell 5.1 以上版本。解開 `.tar.zst` 發行版本封存檔需要 `zstd`。
 - 從原始碼建置需要 Go 1.27.3、Node 24 與 pnpm 12。
@@ -55,13 +54,13 @@ Chrome 與 Firefox 可以並行使用，且各自獨立配對。
 
 <Tabs items={["安裝指令碼","發行版本封存檔","從原始碼建置"]}>
 <Tab value="安裝指令碼">
-在 macOS、Linux、WSL 與 Git Bash 中：
+<UnixShell /> **macOS、Linux、WSL 與 Git Bash**
 
 ```sh
 curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash
 ```
 
-在 Windows PowerShell 中：
+<PowerShell /> **Windows PowerShell**
 
 ```powershell
 irm https://oh-my-webbridge.github.io/install.ps1 | iex
@@ -113,17 +112,13 @@ go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
 </Tab>
 </Tabs>
 
-## 安裝擴充功能 [#install-the-extension]
-
-<Cards>
-<Card title="Chrome 線上應用程式商店" description="將 oh-my-webbridge 加到 Chrome。" href="https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi" external />
-
-<Card title="Firefox 附加元件" description="將 oh-my-webbridge 加到 Firefox。" href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/" external />
-</Cards>
-
-從商店安裝的擴充功能由瀏覽器更新。本機的 `omw` daemon 請另外從 [GitHub 發行版本](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)更新。
+## 手動安裝 [#manual-installation]
 
 <Accordions>
+<Accordion title="更新現有版本">
+瀏覽器會更新從商店安裝的擴充功能。請另行更新 [daemon 和 agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)，重新啓動服務，或依序執行 `omw stop` 和 `omw start`。保留原有配對，執行 `omw doctor` 檢查相容性。
+</Accordion>
+
 <Accordion title="手動載入 Chrome 版本">
 <Steps>
 <Step>
@@ -244,7 +239,7 @@ firefox: not connected
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 工作階段是 oh-my-webbridge 的工作單位。每個指令都會指定一個工作階段，daemon 再把指令送往該工作階段持有的分頁。工作階段開啓的分頁會放進一個分頁羣組，羣組標題為工作階段名稱，或 Agent 傳入的標題。因此任務的頁面會聚在一起，並與你自己使用的頁面分開。
 
@@ -344,7 +339,7 @@ omw call research find_tab '{"url":"example.com","active":true}'
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 Agent 在你自己瀏覽器的分頁中工作，所以擴充功能會標示它所控制的分頁。標示出現在工具列圖示、彈出式視窗，以及畫在頁面上方的活動層。
 
@@ -402,7 +397,7 @@ Agent 在你自己瀏覽器的分頁中工作，所以擴充功能會標示它�
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 預設集是工作階段組態的一部分。它套用在工作階段擁有的任務分頁上，包括之後才開啓的分頁。
 
@@ -520,20 +515,18 @@ Firefox 版本使用相同的模式、清單與工作階段設定。網路過濾
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
-
-Firefox 版本是適用於 Firefox 153 以上的 MV3 擴充功能。它與同一個 daemon 配對，並提供與 Chrome 擴充功能相同的動作，差異列於[動作](#actions)。Chrome 擴充功能使用 CDP 之處，Firefox 擴充功能改用 WebExtension API：頁面動作在內容指令碼中執行；預設集、網路擷取與額外的請求標頭使用會阻擋的 `webRequest` 監聽器；螢幕截圖使用 `tabs.captureTab`；`evaluate` 使用 `userScripts`。
-
-<Figure src="/media/diagrams/firefox-setup-steps.png" alt="Firefox 擴充功能三步設定流程：從 AMO 或 about:debugging 安裝、輸入 omw token 配對，並使用 --browser firefox 指定工作階段。" caption="三個步驟完成 Firefox 安裝、配對與多瀏覽器路由，可單獨使用或與 Chrome 並行。" width={1280} height={360} />
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 ## 安裝 [#install]
 
-<Card title="從 Firefox 附加元件商店安裝" description="將已簽章的擴充功能加到 Firefox。" href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/" external />
+<StoreLinks>
+[安裝 Firefox 擴充功能](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
+</StoreLinks>
 
-Firefox 開啓初始設定頁面後，請[與本機 daemon 配對](#pairing-and-permissions)。
+第一次使用 omw，請在同一台電腦上[安裝 daemon](https://oh-my-webbridge.github.io/md/zh-hk/getting-started/content.md#install-the-daemon)。
 
 <Accordions>
-<Accordion title="開發或自行發布時手動安裝" id="manual-installation">
+<Accordion title="載入本機版本或簽署 XPI" id="manual-installation">
 每個發行版本有兩個 Firefox 檔案。請都以 `SHA256SUMS` 核對。
 
 - `omw-<version>-firefox-mv3.tar.zst` 內含擴充功能目錄。以 `zstd -dc archive.tar.zst | tar -xf - -C <directory>` 解開。
@@ -564,31 +557,38 @@ Firefox ESR、Developer Edition、Nightly 與未加品牌的建置版本，在 `
 
 ## 配對與權限 [#pairing-and-permissions]
 
-安裝擴充功能後，會開啓初始設定頁面（`app.html`），列出設定步驟：
+1. 執行 `omw start`，再執行 `omw pair --no-open`。
+2. 用 Firefox 開啓終端機顯示的連結。**兩邊的驗證碼一致時**，才在終端機確認。
+3. 執行 `omw doctor`，確認 Firefox 已連線。
 
-1. 執行 `omw start`，或執行 `omw service install` 以便登入時啓動。
-2. 執行 `omw pair --no-open`，用 Firefox 開啓終端機印出的連結。兩邊的驗證碼相同時才在終端機確認。若要[手動配對](https://oh-my-webbridge.github.io/md/zh-hk/reference/cli/content.md#pair)，請執行 `omw pair --code`，在 Firefox 中輸入六位數配對碼。
-3. 按**允許指令碼**，授予選用的 `userScripts` 權限。
-4. 執行 `omw setup --skills` 為偵測到的用户端更新技能，再請 Agent 摘要目前分頁的內容。
+若要[手動配對](https://oh-my-webbridge.github.io/md/zh-hk/reference/cli/content.md#pair)，執行 `omw pair --code`，在 Firefox 輸入六位數配對碼。
 
-- **存取所有網站**是 `<all_urls>` 主機權限，在安裝時請求。你可以在 `about:addons` 的「權限」中關閉它。關閉後，頁面動作、`screenshot`、`cookies`、帶有 `cmd: "start"` 的 `network` 與帶有 `data` 的 `emulate` 會回傳 `restricted_tab`，預設集也會停止過濾請求。此時 `navigate` 到回應 204 No Content 或 205 Reset Content 的 URL，會一直等到指令的期限。重新開啓這項權限即可恢復過濾。Firefox 不讓擴充功能存取的頁面（例如 `about:` 頁面與 addons.mozilla.org），即使開啓這項權限也會回傳 `restricted_tab`。頁面動作遇到分頁正在導覽時回傳 `outcome_unknown`，`wait` 則在新頁面上繼續檢查。
-- **使用者指令碼**是選用的 `userScripts` 權限。請在步驟 3 選擇**允許指令碼**，或到**設定**，再到**網頁**，並確認 Firefox 的提示。Firefox 只接受來自使用者操作的請求，所以這些按鈕是授予權限的唯一入口。在授予之前，`evaluate` 與帶有 `expression` 的 `wait` 會回傳 `unsupported`。
+<Accordions>
+<Accordion title="網站存取與選用的指令碼權限">
+- 在 `about:addons` 開啓**存取所有網站**，才能操作網頁、借用分頁、截圖、讀取 Cookie、錄製網路請求、加入標頭及套用預設集過濾規則。Firefox 仍會封鎖 `about:` 和 addons.mozilla.org 等受保護頁面（`restricted_tab`）。
+- 使用 `evaluate` 或帶運算式的 `wait` 時，請在配對頁面或**設定 → 網頁**選擇**允許指令碼**。未授予 `userScripts` 時，兩者會回傳 `unsupported`。
 
-`borrow_tab` 需要**存取所有網站**權限。執行頁面動作時，Firefox 會再次檢查目標頁面。addons.mozilla.org 等受保護的頁面會回傳 `restricted_tab`。
-
-彈出式視窗中的**暫停**會讓擴充功能與 daemon 中斷連線，直到你選擇**繼續**。
+未授予網站存取權限時，遇到 204 或 205 回應，`navigate` 可能會等到逾時。若網頁在操作期間跳轉並回傳 `outcome_unknown`，請先檢查新頁面再決定是否重試。
+</Accordion>
+</Accordions>
 
 ## Chrome 與 Firefox 並用 [#chrome-and-firefox-together]
 
-daemon 同一時間各保持一個 Chrome 連線與一個 Firefox 連線。同一個瀏覽器的第二個連線會得到 HTTP 409。
+兩個瀏覽器都已連線時，新工作階段預設使用 Chrome。要指定 Firefox，請執行：
 
-- 帶有 `browser` 的指令會送往該瀏覽器：命令列用 `omw call --browser firefox SESSION ACTION`，SDK 用 `connect(session, { browser: "firefox" })`。
-- 不帶 `browser` 的指令會送往工作階段所綁定的瀏覽器。未綁定的工作階段會送往唯一已連線的瀏覽器，兩個瀏覽器都已連線時則送往 Chrome。
-- daemon 送出的第一個指令，會把工作階段綁定到那個瀏覽器。綁定儲存在 `bindings.json`，在擴充功能重新連線與 daemon 重新啓動後仍然保留。
-- `browser` 指定另一個瀏覽器時，會回傳 `session_browser`（HTTP 409）。所綁定的瀏覽器未連線時，會回傳 `browser_offline`；daemon 不會把工作階段移到另一個瀏覽器。`close_session` 會移除綁定。
-- `/json`、`/json/list`、`/json/version` 與 `/devtools/page/*` 使用 Chrome。只有 Firefox 連線時，它們會回傳 `unsupported`（HTTP 501）。
+```sh
+omw call --browser firefox research list_tabs
+```
 
-`omw status` 與 `omw doctor` 會為每個瀏覽器各印出一行連線資訊。
+SDK 使用 `connect(session, { browser: "firefox" })`。重新啓動後，工作階段仍會使用原來的瀏覽器。若要切換，請建立新工作階段，或先執行 `close_session`。
+
+<Accordions>
+<Accordion title="連線錯誤">
+- `session_browser`（409）表示工作階段已綁定另一個瀏覽器。同類瀏覽器的第二個連線也會收到 409。
+- `browser_offline` 表示瀏覽器已中斷連線。執行 `omw status` 檢查，若已暫停，請選擇**繼續**。
+- 只有 Firefox 連線時，CDP 端點會回傳 `unsupported`（501）。
+</Accordion>
+</Accordions>
 
 ## 動作 [#actions]
 
@@ -649,9 +649,9 @@ Firefox 預設集使用與 Chrome 相同的模式、過濾清單、引擎與工�
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
-oh-my-webbridge 在 Windows 上使用與 macOS、Linux 相同的 daemon、擴充功能與指令。daemon `omw.exe` 與瀏覽器都在 Windows 上執行。Agent 可以從 WSL2、Git Bash 或 Python 3 呼叫 `omw`。Agent 不得在 PowerShell 中以 JSON 引數執行 `omw`，請見[為 Agent 選擇 shell](#choose-a-shell-for-agents)。
+在 Windows 上執行 `omw.exe` 和瀏覽器。傳遞 JSON 引數時，[請用 WSL2、Git Bash 或 Python 3](#choose-a-shell-for-agents)，避免 PowerShell 改寫引號。
 
 <Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows 架構圖：PowerShell、Git Bash 與 WSL2 透過回環介面共用原生 omw.exe daemon，並連接 Windows Chrome 或 Firefox。" caption="單一原生 omw.exe daemon 同時服務 PowerShell、Git Bash 與 WSL2。" width={1280} height={360} />
 
@@ -795,7 +795,7 @@ print(omw("research", "navigate", url="https://example.com"))
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 oh-my-webbridge 的每個指令都指定一個工作階段、一個動作，以及一個參數 JSON 物件。本頁的表格把其他工具的常用指令對應到這些動作。搬移任務之前，請先在[與其他工具比較](https://oh-my-webbridge.github.io/md/zh-hk/comparison/content.md)中確認 oh-my-webbridge 沒有提供的功能。
 
@@ -984,7 +984,7 @@ await task.close();
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 `omw` 是 Go daemon，也是它的命令列用户端。它只監聽 `127.0.0.1:17373`。使用 `serve` 或 `start` 啓動 daemon 後，即可執行 `stop`、`status`、`doctor`、`pair`、`profiles`、`capabilities` 與 `call`。
 
@@ -1339,7 +1339,7 @@ CLI、daemon、使用者服務與 [SDK](https://oh-my-webbridge.github.io/md/zh-
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 每個瀏覽器動作都經由 daemon 的 `POST /command`，位址為 `http://127.0.0.1:17373`。請求帶有 `omw connection` 印出的 Bearer token。CLI 以 `omw call` 包裝它，SDK 以 `call` 包裝它（請見 [CLI](https://oh-my-webbridge.github.io/md/zh-hk/reference/cli/content.md) 與 [SDK](https://oh-my-webbridge.github.io/md/zh-hk/reference/sdk/content.md)）。
 
@@ -1804,7 +1804,7 @@ daemon 在內部使用 `cdp_attach`、`cdp_detach`、`artifact_read`、`artifact
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 SDK 是單一模組 `sdk/index.ts`，由 `pnpm run build` 建置為 `dist/sdk.mjs`。它是供 Node.js 24 及更新版本使用的 ESM 模組。它從[組態目錄](https://oh-my-webbridge.github.io/md/zh-hk/reference/cli/content.md#configuration-directory)讀取 `config.json`，並把動作送到 `POST /command`。
 
@@ -1998,7 +1998,7 @@ const box = await task.call<{ x: number; y: number }>("get", {
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 daemon 以兩種模式在 `127.0.0.1:17373` 提供 Chrome DevTools Protocol，位址與連接埠和它其餘的 API 相同：
 
@@ -2163,7 +2163,7 @@ const browser = await chromium.connectOverCDP("http://127.0.0.1:17373", {
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 本頁比較 oh-my-webbridge `0.6.0` 與其他讓 Agent 使用瀏覽器的工具。效能數據來自 GitHub Actions 上的 Chrome for Testing `158.0.8127.107` 實測（Linux 4-vCPU、3 輪順序輪轉的新瀏覽器實例，commit `45c0ef5`）。功能與架構項目取自各專案的公開文件、發布頁面與原始碼；只能靠在頁面執行任意程式碼繞過的功能記為不支援。發現錯誤或新版本時，請開一個 [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues)。要搬移現有設定，請見[遷移到 oh-my-webbridge](https://oh-my-webbridge.github.io/md/zh-hk/migration/content.md)。
 
@@ -2254,7 +2254,7 @@ oh-my-webbridge 已在 Chrome 線上應用程式商店與 Firefox
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 oh-my-webbridge 由兩個行程組成。daemon `omw` 是 Go 二進位檔，監聽 `127.0.0.1:17373`。擴充功能在 Chrome 或 Firefox 內執行，透過瀏覽器 API 操作分頁。Agent、CLI 與 SDK 透過 HTTP 呼叫 daemon；daemon 透過 WebSocket 呼叫擴充功能。
 
@@ -2372,7 +2372,7 @@ daemon 仍接受加密功能推出前的擴充功能版本以 `omw.v1` 連線，
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 這個儲存庫產出一個 Go 二進位檔、兩個擴充功能套件、一個 SDK 檔案與文件網站。建置需要 Go 1.27.3 或更新版本、Node 24 與 pnpm 12。封裝發行版本還需要 `PATH` 中有 `tar` 與 `zstd`。
 
@@ -2515,7 +2515,7 @@ zh-CN 的轉換先套用 OpenCC 的詞彙表（`twp` 轉 `cn`），再套用 `sc
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 瀏覽器擴充功能與 omw daemon 都在你的電腦上執行。本專案不經營任何伺服器，也不從兩者接收任何資料。
 

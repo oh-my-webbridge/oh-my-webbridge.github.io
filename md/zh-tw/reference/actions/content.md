@@ -2,7 +2,7 @@
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閱讀發行說明。**後續版本將包含不相容的變更。**
 
 每個瀏覽器動作都經由 daemon 的 `POST /command`，位址為 `http://127.0.0.1:17373`。請求帶有 `omw connection` 印出的 Bearer token。CLI 以 `omw call` 包裝它，SDK 以 `call` 包裝它（請見 [CLI](https://oh-my-webbridge.github.io/md/zh-tw/reference/cli/content.md) 與 [SDK](https://oh-my-webbridge.github.io/md/zh-tw/reference/sdk/content.md)）。
 

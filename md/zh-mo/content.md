@@ -2,15 +2,14 @@
 
 > **技術預覽**
 >
-> omw 目前是技術預覽版，正在快速迭代。**之後的版本一定會有破壞相容性的變更。**
+> 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
-Agent 或指令碼送出的指令，會在你日常使用的 Chrome 或 Firefox 設定檔中執行，因此頁面保有該設定檔的登入狀態、cookie 與擴充功能。daemon 與瀏覽器在同一台電腦上執行，只監聽 `127.0.0.1:17373`。
+<StoreLinks>
+[安裝 Chrome 擴充功能](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
+[安裝 Firefox 擴充功能](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
+</StoreLinks>
 
-1. Agent 或指令碼透過 `omw call` 或 SDK 送出指令。
-2. `omw` daemon 檢查 token，再透過 WebSocket 把指令轉送給某個瀏覽器中的擴充功能。
-3. 擴充功能在分頁中執行指令，並回傳 JSON。
-
-一個 daemon 可同時服務 Chrome 與 Firefox。每個瀏覽器只需配對一次，token 由其擴充功能保存。
+[安裝 daemon 並配對瀏覽器](https://oh-my-webbridge.github.io/md/zh-mo/getting-started/content.md#install-the-daemon)。分頁沿用目前的登入狀態、Cookie 和擴充功能。daemon 只監聽 `127.0.0.1:17373`。
 
 <Demo name="activity-form" alt="Agent 在借用的分頁中玩 The Password Game：指標與焦點框標出密碼欄位，密碼逐字出現，規則一條接一條變成綠色。" />
 

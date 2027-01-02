@@ -2,15 +2,14 @@
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
-A command from an agent or a script runs in your ordinary Chrome or Firefox profile, so pages keep that profile's logins, cookies and extensions. The daemon runs on the same computer as the browser and listens only on `127.0.0.1:17373`.
+<StoreLinks>
+[Add to Chrome](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
+[Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
+</StoreLinks>
 
-1. An agent or script sends a command through `omw call` or the SDK.
-2. The `omw` daemon checks the token and forwards the command over a WebSocket to an extension in one browser.
-3. The extension runs the command in a tab and returns JSON.
-
-One daemon serves Chrome and Firefox at the same time. Each browser is paired once, and its extension stores the token.
+[Install the daemon and pair your browser](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#install-the-daemon). Tabs share your current profile’s logins, cookies and extensions. The daemon listens only on `127.0.0.1:17373`.
 
 <Demo name="activity-form" alt="An agent plays The Password Game in a borrowed tab: its pointer and a focus frame mark the password field, the password appears one character at a time, and the rules turn green one after another." />
 
@@ -34,19 +33,19 @@ One daemon serves Chrome and Firefox at the same time. Each browser is paired on
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
-Chrome and Firefox can run side by side, and each browser is paired on its own.
+## Install the extension [#install-the-extension]
 
-<Figure src="/media/diagrams/getting-started-steps.png" alt="Four-step quick start workflow: install the omw daemon, load and pair the extension, open a task session, and run actions or close the session." caption="Four-step setup overview from installing the local daemon to running your first isolated browser session." width={1280} height={360} />
+<StoreLinks>
+[Add to Chrome](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
+[Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
+</StoreLinks>
+
+You can pair both browsers with one daemon. [Load a local build](#manual-installation).
 
 ## Requirements [#requirements]
 
-The wire protocol determines whether the extension and daemon can connect. Matching protocols allow different releases to work together; newer actions can still require an upgrade. `omw doctor` reports the extension release and compatibility for each browser separately. Connection settings show the extension and daemon releases; older peers may report an unknown release. Browser engine requirements are listed below.
-
-To upgrade, install the matching native binary and browser store update. Restart the user service through its service manager (or run `omw stop` and `omw start` for a manually started daemon). Keep the existing configuration and pairing. Refresh the installed Skill from the same release's agent kit. Run `omw doctor` after reconnecting both browsers.
-
-- Chrome 156 or later, or Firefox 153 or later.
 - macOS, Linux, Windows 10 22H2 or later, or Windows 11 (see [Windows](https://oh-my-webbridge.github.io/md/en/windows/content.md)), on the same computer as the browser.
 - The install script needs `curl` and `tar`, or Windows PowerShell 5.1 or later. A `.tar.zst` release archive needs `zstd`.
 - Go 1.27.3, Node 24 and pnpm 12 to build from source.
@@ -55,13 +54,13 @@ To upgrade, install the matching native binary and browser store update. Restart
 
 <Tabs items={["Install script","Release archive","Build from source"]}>
 <Tab value="Install script">
-On macOS, Linux, WSL and Git Bash:
+<UnixShell /> **macOS, Linux, WSL & Git Bash**
 
 ```sh
 curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash
 ```
 
-In Windows PowerShell:
+<PowerShell /> **Windows PowerShell**
 
 ```powershell
 irm https://oh-my-webbridge.github.io/install.ps1 | iex
@@ -113,17 +112,13 @@ go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
 </Tab>
 </Tabs>
 
-## Install the extension [#install-the-extension]
-
-<Cards>
-<Card title="Chrome Web Store" description="Add oh-my-webbridge to Chrome." href="https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi" external />
-
-<Card title="Firefox Add-ons" description="Add oh-my-webbridge to Firefox." href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/" external />
-</Cards>
-
-Store installs receive extension updates through the browser. Update the local `omw` daemon separately from the [GitHub release](https://github.com/oh-my-webbridge/oh-my-webbridge/releases).
+## Manual installation [#manual-installation]
 
 <Accordions>
+<Accordion title="Update an existing installation">
+The browser updates store extensions. Update the [daemon and agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases) separately. Restart the service or run `omw stop` and `omw start`. Keep your pairing and run `omw doctor` to check compatibility.
+</Accordion>
+
 <Accordion title="Load a Chrome build manually">
 <Steps>
 <Step>
@@ -244,7 +239,7 @@ firefox: not connected
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 A session is the unit of work in oh-my-webbridge. Every command names a session, and the daemon routes it to the tabs that session holds. Tabs opened by a session sit in a tab group titled with the session name or the title the agent passed, so a task's pages stay together and apart from the pages you use.
 
@@ -345,7 +340,7 @@ Task tabs and borrowed tabs use their browser profile's site data. Two sessions 
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 An agent works in tabs of your own browser, so the extension marks the tab it controls. The mark appears in the toolbar icon, the popup and the activity layer drawn over the page.
 
@@ -403,7 +398,7 @@ The layer follows the system's reduced motion and reduced transparency settings:
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 A preset is part of the session configuration. It applies to the task tabs the session owns, including tabs it opens later.
 
@@ -521,20 +516,18 @@ The Firefox build uses the same modes, lists and session settings. Network filte
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
-
-The Firefox build is an MV3 extension for Firefox 153 and later. It pairs with the same daemon and exposes the same actions as the Chrome extension, with the differences listed under [Actions](#actions). Where the Chrome extension uses CDP, the Firefox extension uses WebExtension APIs: page actions run in a content script, presets, network capture and extra request headers use blocking `webRequest` listeners, screenshots use `tabs.captureTab`, and `evaluate` uses `userScripts`.
-
-<Figure src="/media/diagrams/firefox-setup-steps.png" alt="Three-step Firefox extension setup: install from AMO or about:debugging, pair with the omw daemon token, and route sessions with --browser firefox." caption="Install, pair, and route sessions to Firefox standalone or alongside Chrome." width={1280} height={360} />
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 ## Install [#install]
 
-<Card title="Install from Firefox Add-ons" description="Add the signed extension to Firefox." href="https://addons.mozilla.org/en-US/firefox/addon/oh-my-webbridge/" external />
+<StoreLinks>
+[Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
+</StoreLinks>
 
-Once Firefox opens the setup page, [pair it with the local daemon](#pairing-and-permissions).
+New to omw? [Install the daemon](https://oh-my-webbridge.github.io/en/getting-started/#install-the-daemon) on the same computer.
 
 <Accordions>
-<Accordion title="Manual installation for development or self-distribution" id="manual-installation">
+<Accordion title="Load a local build or sign an XPI" id="manual-installation">
 Each release has two Firefox files. Check both against `SHA256SUMS`.
 
 - `omw-<version>-firefox-mv3.tar.zst` holds the extension directory. Extract it with `zstd -dc archive.tar.zst | tar -xf - -C <directory>`.
@@ -565,31 +558,38 @@ Firefox ESR, Developer Edition, Nightly and unbranded builds install the unsigne
 
 ## Pairing and permissions [#pairing-and-permissions]
 
-Installing the extension opens the setup page (`app.html`), which lists the setup steps:
+1. Run `omw start`, then `omw pair --no-open`.
+2. Open the printed link in Firefox. Confirm in the terminal **only if both codes match**.
+3. Run `omw doctor` to check the Firefox connection.
 
-1. Run `omw start`, or `omw service install` to start at login.
-2. Run `omw pair --no-open` and open the printed link in Firefox. Confirm in the terminal only if the verification codes match. For [manual pairing](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair), run `omw pair --code` and type the six digits in Firefox.
-3. Choose **Allow scripts** to grant the optional `userScripts` permission.
-4. Run `omw setup --skills` to refresh skills for detected clients, then ask the agent to summarize the active tab.
+To [pair manually](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair), run `omw pair --code` and enter the six digits in Firefox.
 
-- **Access to all websites** is the `<all_urls>` host permission, requested at installation. You can turn it off under Permissions in `about:addons`. Without it, page actions, `screenshot`, `cookies`, `network` with `cmd: "start"` and `emulate` with `data` return `restricted_tab` and presets stop filtering requests. A `navigate` to a URL that answers 204 No Content or 205 Reset Content then waits until the command deadline. Turning the permission back on restores filtering. Pages that Firefox protects from extensions, such as `about:` pages and addons.mozilla.org, return `restricted_tab` with the permission on. A page action that meets a navigation of the tab returns `outcome_unknown`, and `wait` keeps checking on the new page.
-- **User scripts** is the optional `userScripts` permission. Choose **Allow scripts** in step 3, or under **Settings**, then **Pages**, and confirm the Firefox prompt. Firefox accepts the request only from a user action, so these buttons are the only place to grant it. Until it is granted, `evaluate` and `wait` with `expression` return `unsupported`.
+<Accordions>
+<Accordion title="Website access and optional script permissions">
+- **Access to all websites** in `about:addons` enables page actions, borrowing tabs, screenshots, cookies, network recording, extra headers and preset filtering. Firefox still blocks protected pages such as `about:` and addons.mozilla.org (`restricted_tab`).
+- For `evaluate` or `wait` with an expression, choose **Allow scripts** during setup or under **Settings → Pages**. Without `userScripts`, both return `unsupported`.
 
-`borrow_tab` requires **Access to all websites**. Firefox checks the target page again when a page action runs. Protected pages such as addons.mozilla.org return `restricted_tab`.
-
-**Pause** in the popup disconnects the extension from the daemon until you select **Resume**.
+Without website access, a 204 or 205 response can leave `navigate` waiting until its deadline. If a page navigates during an action, check the new page before retrying an `outcome_unknown` result.
+</Accordion>
+</Accordions>
 
 ## Chrome and Firefox together [#chrome-and-firefox-together]
 
-The daemon keeps one Chrome connection and one Firefox connection at the same time. A second connection from the same browser gets HTTP 409.
+With both browsers connected, new sessions default to Chrome. To choose Firefox:
 
-- A command with `browser` goes to that browser: `omw call --browser firefox SESSION ACTION` on the command line, `connect(session, { browser: "firefox" })` in the SDK.
-- A command without `browser` goes to the browser the session is bound to. An unbound session goes to the only connected browser, or to Chrome when both are connected.
-- The first command the daemon sends binds the session to that browser. Bindings are stored in `bindings.json` and survive extension reconnects and daemon restarts.
-- `browser` naming the other browser returns `session_browser` (HTTP 409). A bound browser that is not connected returns `browser_offline`; the daemon does not move the session to the other browser. `close_session` removes the binding.
-- `/json`, `/json/list`, `/json/version` and `/devtools/page/*` use Chrome. With only Firefox connected they return `unsupported` (HTTP 501).
+```sh
+omw call --browser firefox research list_tabs
+```
 
-`omw status` and `omw doctor` print one connection line for each browser.
+In the SDK, use `connect(session, { browser: "firefox" })`. A session stays with its browser across restarts. Use a new session or `close_session` to switch browsers.
+
+<Accordions>
+<Accordion title="Connection errors">
+- `session_browser` (409) means the session belongs to the other browser. A second connection of the same browser type also returns 409.
+- `browser_offline` means the paired browser disconnected. Check `omw status` and select **Resume** if paused.
+- CDP endpoints return `unsupported` (501) when only Firefox is connected.
+</Accordion>
+</Accordions>
 
 ## Actions [#actions]
 
@@ -650,9 +650,9 @@ Firefox presets use the same modes, filter lists, engine and session settings as
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
-oh-my-webbridge runs on Windows with the same daemon, extensions and commands as macOS and Linux. The daemon `omw.exe` and the browser run on Windows. Agents can call `omw` from WSL2, Git Bash or Python 3. Agents must not pass JSON arguments to `omw` from PowerShell; see [Choose a shell for agents](#choose-a-shell-for-agents).
+Run `omw.exe` and the browser on Windows. For JSON arguments, [use WSL2, Git Bash or Python 3](#choose-a-shell-for-agents) to avoid PowerShell quoting issues.
 
 <Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows setup architecture showing PowerShell, Git Bash, and WSL2 connecting to the native Windows omw.exe daemon and Windows Chrome or Firefox." caption="One native omw.exe daemon serves PowerShell, Git Bash, and WSL2 over loopback." width={1280} height={360} />
 
@@ -796,7 +796,7 @@ print(omw("research", "navigate", url="https://example.com"))
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 Every oh-my-webbridge command names a session, an action and a JSON object of arguments. The tables on this page map common commands of other tools to these actions. Before you move a task, check [Comparison with other tools](https://oh-my-webbridge.github.io/md/en/comparison/content.md) for capabilities that oh-my-webbridge does not have.
 
@@ -985,7 +985,7 @@ For raw protocol access in extension mode, send commands with the `cdp` action, 
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 `omw` is the Go daemon and its command line client. It listens on `127.0.0.1:17373` and has no option to bind another address or a network interface. `serve` and `start` run the daemon. `stop`, `status`, `doctor`, `pair`, `profiles`, `capabilities` and `call` need one already running.
 
@@ -1340,7 +1340,7 @@ The token in `config.json` is the only credential. Anyone who reads the file can
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 Every browser action goes through `POST /command` on the daemon at `http://127.0.0.1:17373`. Requests carry the Bearer token printed by `omw connection`. The CLI wraps it in `omw call`, the SDK in `call` (see [CLI](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md) and [SDK](https://oh-my-webbridge.github.io/md/en/reference/sdk/content.md)).
 
@@ -1805,7 +1805,7 @@ Every fault carries `code` and `message`. The HTTP status is shown below; a code
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 The SDK is one module, `sdk/index.ts`, built to `dist/sdk.mjs` by `pnpm run build`. It is an ESM module for Node.js 24 and later. It reads `config.json` from the [configuration directory](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#configuration-directory) and sends actions to `POST /command`.
 
@@ -1999,7 +1999,7 @@ const box = await task.call<{ x: number; y: number }>("get", {
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 The daemon exposes Chrome DevTools Protocol in two modes at `127.0.0.1:17373`, the same address and port as the rest of its API:
 
@@ -2164,7 +2164,7 @@ Native mode does not replace extension mode. `/json/list` still lists targets th
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 This page compares oh-my-webbridge `0.6.0` with other tools that give an agent a browser. Benchmark numbers come from GitHub Actions runs on Chrome for Testing `158.0.8127.107` (Linux 4-vCPU, three rotated fresh-browser rounds, commit `45c0ef5`). Feature entries reflect each project's public documentation, releases, and source code; capabilities reached only by executing arbitrary code count as unsupported. To report a correction or a new release, open a [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues). To move an existing setup, see [Migrate to oh-my-webbridge](https://oh-my-webbridge.github.io/md/en/migration/content.md).
 
@@ -2255,7 +2255,7 @@ A tool reaches a signed-in browser in one of two ways: **extension APIs** drive 
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 Two processes make up oh-my-webbridge. The daemon `omw` is a Go binary that listens on `127.0.0.1:17373`. The extension runs inside Chrome or Firefox and drives tabs through browser APIs. Agents, the CLI and the SDK call the daemon over HTTP; the daemon calls the extension over a WebSocket.
 
@@ -2373,7 +2373,7 @@ These are capacity guards, not a bound on RSS: concurrent screenshots and Chrome
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 The repository produces one Go binary, two extension bundles, one SDK file and the documentation site. Building needs Go 1.27.3 or newer, Node 24 and pnpm 12. Packaging a release also needs `tar` and `zstd` on `PATH`.
 
@@ -2516,7 +2516,7 @@ The project is licensed under Apache-2.0. `NOTICE` holds the notices, and `THIRD
 
 > **Developer preview**
 >
-> omw is in developer preview and iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+> Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 The browser extension and the omw daemon run on your computer. The project runs no server and receives no data from either of them.
 

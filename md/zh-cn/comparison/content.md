@@ -2,7 +2,7 @@
 
 > **技术预览**
 >
-> omw 目前是技术预览版，正在快速迭代。**之后的版本一定会有破坏兼容性的变更。**
+> 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
 
 本页比较 oh-my-webbridge `0.6.0` 与其他让 Agent 使用浏览器的工具。性能数据来自 GitHub Actions 上的 Chrome for Testing `158.0.8127.107` 实测（Linux 4-vCPU、3 轮顺序轮转的新浏览器实例，commit `45c0ef5`）。功能与架构项目取自各项目的公开文档、发布页面与源代码；只能靠在页面运行任意代码绕过的功能记为不支持。发现错误或新版本时，请开一个 [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues)。要搬移现有设置，请见[迁移到 oh-my-webbridge](https://oh-my-webbridge.github.io/md/zh-cn/migration/content.md)。
 
