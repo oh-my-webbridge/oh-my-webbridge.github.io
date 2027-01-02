@@ -6,4 +6,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"oc","k":"firefox","s":[]},"h":131136,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"lang","t":"d","k":"en","s":["api","llms-full.txt","llms.txt","md","og"]},"h":393264,"c":"$Q2"}]]
-0:{"b":"ER7gPI2oaueFgvBJhU8Jo","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+0:{"b":"qJP86nl5CoB3PxuVuT1Vp","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
