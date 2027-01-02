@@ -45,7 +45,17 @@ Install the daemon and the browser extension, pair a browser and run the first c
 [Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
 
 
-You can pair both browsers with one daemon. [Load a local build](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#manual-installation).
+Chrome and Firefox can share one daemon. [Load a local build](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#manual-installation).
+
+### Edge, Brave and Vivaldi [#edge-brave-and-vivaldi]
+
+Check the Chromium version (Chromium 156+) on your desktop browser’s version page, then open the Chrome Web Store link above in that browser. Features can vary by browser.
+
+- [Microsoft Edge](https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge) (`edge://version`): select **Get** and allow extensions from other stores if prompted.
+- [Brave](https://brave.com/learn/using-chrome-extensions-in-brave/) (`brave://version`): select **Add to Brave** and confirm the permissions.
+- [Vivaldi](https://help.vivaldi.com/desktop/appearance-customization/extensions/) (`vivaldi://about`): select **Add to Vivaldi**. If the button is missing, enable **Web Store** under **Google Extensions** in the privacy settings.
+
+Once the daemon is running, run `omw pair --no-open`. Open the printed link in the profile where you installed the extension. Confirm only if the codes match.
 
 ## Requirements [#requirements]
 
@@ -569,7 +579,7 @@ To [pair manually](https://oh-my-webbridge.github.io/md/en/reference/cli/content
 **Website access and optional script permissions**
 
 - **Access to all websites** in `about:addons` enables page actions, borrowing tabs, screenshots, cookies, network recording, extra headers and preset filtering. Firefox still blocks protected pages such as `about:` and addons.mozilla.org (`restricted_tab`).
-- For `evaluate` or `wait` with an expression, choose **Allow scripts** during setup or under **Settings → Pages**. Without `userScripts`, both return `unsupported`.
+- For `evaluate` or `wait` with an expression, choose **Allow scripts** during setup or open **Settings** and select **Pages** to grant it later. Without `userScripts`, both return `unsupported`.
 
 Without website access, a 204 or 205 response can leave `navigate` waiting until its deadline. If a page navigates during an action, check the new page before retrying an `outcome_unknown` result.
 
@@ -2223,7 +2233,7 @@ Track A Agent Bridge benchmarks on Chrome 158 (v0.6.0, 3 rotated rounds, N=120 p
 
 ![OMW bridge stack latency breakdown from Raw CDP to MV3 debugger to full bridge, alongside KPI improvements across eval latency, throughput, memory, snapshot tokens, and canary filtering.](https://oh-my-webbridge.github.io/media/benchmarks/03-layer-waterfall-summary.png)
 
-End-to-end eval stack decomposition (L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 channel) and verified v0.6.0 improvements across PRs #99–#104.
+Eval time for raw CDP (L0), the MV3 debugger (L1) and the Go daemon with the omw.v2 channel (L2), including v0.6.0 results from PRs #99–#104.
 
 **Latency & Throughput Ablation**
 

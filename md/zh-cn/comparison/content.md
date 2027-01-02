@@ -39,7 +39,7 @@ Track A Agent Bridge 在 Chrome 158（v0.6.0，3 轮轮转，N=120 汇总 eval�
 
 ![OMW Bridge 从 Raw CDP、MV3 debugger 到完整链路的延迟拆解，以及新版在延迟、吞吐量、内存、Snapshot Token 与隐藏陷阱过滤上的实测提升。](https://oh-my-webbridge.github.io/media/benchmarks/03-layer-waterfall-summary.png)
 
-端对端 eval 分层开销（L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 通道）与 PR #99–#104 实测改进总览。
+比较原生 CDP（L0）、MV3 调试工具（L1）及 Go daemon 搭配 omw.v2 通道（L2）的 eval 耗时，包含 v0.6.0 的 PR #99–#104 实测结果。
 
 **延迟与吞吐消融**
 

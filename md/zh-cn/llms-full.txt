@@ -45,7 +45,17 @@
 [安装 Firefox 扩展程序](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
 
 
-两个浏览器可分别与同一个 daemon 配对。也可以[手动安装](https://oh-my-webbridge.github.io/md/zh-cn/getting-started/content.md#manual-installation)。
+Chrome 和 Firefox 可共用同一个 daemon。也可以[手动安装](https://oh-my-webbridge.github.io/md/zh-cn/getting-started/content.md#manual-installation)。
+
+### Edge、Brave 和 Vivaldi [#edge-brave-and-vivaldi]
+
+请在桌面版浏览器的版本页面确认 Chromium 内核版本（Chromium 156+），再用该浏览器打开上方的 Chrome 商店链接。可用功能依浏览器而异。
+
+- [Microsoft Edge](https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge)（`edge://version`）：按一下安装按钮，若出现提示，请允许安装来自其他商店的扩展程序。
+- [Brave](https://brave.com/learn/using-chrome-extensions-in-brave/)（`brave://version`）：将扩展程序加到 Brave，确认所需权限。
+- [Vivaldi](https://help.vivaldi.com/desktop/appearance-customization/extensions/)（`vivaldi://about`）：将扩展程序加到 Vivaldi。若找不到按钮，请在隐私权设置的 **Google 扩展程序**中激活 **Web Store**。
+
+启动 daemon 后，运行 `omw pair --no-open`，用已安装扩展程序的浏览器个人资料打开终端显示的链接。两边的验证码相同时才确认配对。
 
 ## 系统需求 [#requirements]
 
@@ -567,7 +577,7 @@ Firefox ESR、Developer Edition、Nightly 与未加品牌的构建版本，在 `
 **网站访问与选用的脚本权限**
 
 - 在 `about:addons` 打开**访问所有网站**，才能操作网页、借用标签页、截屏、读取 Cookie、录制网络请求、加入标头及套用预设过滤规则。Firefox 仍会拦截 `about:` 和 addons.mozilla.org 等受保护页面（`restricted_tab`）。
-- 使用 `evaluate` 或带表达式的 `wait` 时，请在配对页面或**设置 → 网页**选择**允许脚本**。未授予 `userScripts` 时，两者会返回 `unsupported`。
+- 使用 `evaluate` 或带表达式的 `wait` 时，请在配对页面选择**允许脚本**，或打开**设置**，在**网页**中授权。未授予 `userScripts` 时，两者会返回 `unsupported`。
 
 未授予网站访问权限时，遇到 204 或 205 响应，`navigate` 可能会等到超时。若网页在操作期间跳转并返回 `outcome_unknown`，请先检查新页面再决定是否重试。
 
@@ -2221,7 +2231,7 @@ Track A Agent Bridge 在 Chrome 158（v0.6.0，3 轮轮转，N=120 汇总 eval�
 
 ![OMW Bridge 从 Raw CDP、MV3 debugger 到完整链路的延迟拆解，以及新版在延迟、吞吐量、内存、Snapshot Token 与隐藏陷阱过滤上的实测提升。](https://oh-my-webbridge.github.io/media/benchmarks/03-layer-waterfall-summary.png)
 
-端对端 eval 分层开销（L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 通道）与 PR #99–#104 实测改进总览。
+比较原生 CDP（L0）、MV3 调试工具（L1）及 Go daemon 搭配 omw.v2 通道（L2）的 eval 耗时，包含 v0.6.0 的 PR #99–#104 实测结果。
 
 **延迟与吞吐消融**
 

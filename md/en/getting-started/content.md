@@ -12,7 +12,17 @@ Install the daemon and the browser extension, pair a browser and run the first c
 [Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
 
 
-You can pair both browsers with one daemon. [Load a local build](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#manual-installation).
+Chrome and Firefox can share one daemon. [Load a local build](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#manual-installation).
+
+### Edge, Brave and Vivaldi [#edge-brave-and-vivaldi]
+
+Check the Chromium version (Chromium 156+) on your desktop browser’s version page, then open the Chrome Web Store link above in that browser. Features can vary by browser.
+
+- [Microsoft Edge](https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge) (`edge://version`): select **Get** and allow extensions from other stores if prompted.
+- [Brave](https://brave.com/learn/using-chrome-extensions-in-brave/) (`brave://version`): select **Add to Brave** and confirm the permissions.
+- [Vivaldi](https://help.vivaldi.com/desktop/appearance-customization/extensions/) (`vivaldi://about`): select **Add to Vivaldi**. If the button is missing, enable **Web Store** under **Google Extensions** in the privacy settings.
+
+Once the daemon is running, run `omw pair --no-open`. Open the printed link in the profile where you installed the extension. Confirm only if the codes match.
 
 ## Requirements [#requirements]
 

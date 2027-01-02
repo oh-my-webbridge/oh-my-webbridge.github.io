@@ -39,7 +39,7 @@ Track A Agent Bridge benchmarks on Chrome 158 (v0.6.0, 3 rotated rounds, N=120 p
 
 ![OMW bridge stack latency breakdown from Raw CDP to MV3 debugger to full bridge, alongside KPI improvements across eval latency, throughput, memory, snapshot tokens, and canary filtering.](https://oh-my-webbridge.github.io/media/benchmarks/03-layer-waterfall-summary.png)
 
-End-to-end eval stack decomposition (L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 channel) and verified v0.6.0 improvements across PRs #99–#104.
+Eval time for raw CDP (L0), the MV3 debugger (L1) and the Go daemon with the omw.v2 channel (L2), including v0.6.0 results from PRs #99–#104.
 
 **Latency & Throughput Ablation**
 
