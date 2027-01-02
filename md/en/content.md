@@ -1,17 +1,18 @@
 # oh-my-webbridge (https://oh-my-webbridge.github.io/en/)
 
+A local daemon and browser extensions that let an agent or script work in the Chrome or Firefox you already use.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
 
-<StoreLinks>
 [Add to Chrome](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
 [Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
+
 
 [Install the daemon and pair your browser](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#install-the-daemon). Tabs share your current profile’s logins, cookies and extensions. The daemon listens only on `127.0.0.1:17373`.
 
-<Demo name="activity-form" alt="An agent plays The Password Game in a borrowed tab: its pointer and a focus frame mark the password field, the password appears one character at a time, and the rules turn green one after another." />
+[![An agent plays The Password Game in a borrowed tab: its pointer and a focus frame mark the password field, the password appears one character at a time, and the rules turn green one after another.](https://oh-my-webbridge.github.io/media/activity-form.png)](https://oh-my-webbridge.github.io/media/activity-form.mp4)
 
 ## What an agent can do [#what-an-agent-can-do]
 

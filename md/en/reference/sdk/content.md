@@ -1,5 +1,7 @@
 # JavaScript SDK (https://oh-my-webbridge.github.io/en/reference/sdk/)
 
+The Node.js client that sends actions to a daemon session.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**

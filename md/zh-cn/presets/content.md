@@ -1,5 +1,7 @@
 # 页面预设 (https://oh-my-webbridge.github.io/zh-cn/presets/)
 
+以 anti-ad、zen 与 none 预设，控制会话所拥有的标签页可以发出哪些网络请求。
+
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
@@ -12,15 +14,14 @@
 | `zen`     | `anti-ad` 加上资源类型限制 | 选用，`zen` 拦截脚本时略过 | 静态页面或封存页面、大量阅读       |
 | `none`    | 不做预设拦截               | 关闭                       | 被预设弄坏的页面，或不要过滤的运行 |
 
-<Tabs items={["anti-ad","none"]}>
-<Tab value="anti-ad">
-<Demo name="presets" still alt="任务标签页中的新闻首页套用 anti-ad 预设：报导占满页面，广告版位都不见了。" />
-</Tab>
+**anti-ad**
 
-<Tab value="none">
-<Demo name="presets-none" still alt="同一个新闻首页，预设设为 none：横幅广告、侧栏方块与信息流中的方块都显示广告。" />
-</Tab>
-</Tabs>
+![任务标签页中的新闻首页套用 anti-ad 预设：报导占满页面，广告版位都不见了。](https://oh-my-webbridge.github.io/media/presets.png)
+
+**none**
+
+![同一个新闻首页，预设设为 none：横幅广告、侧栏方块与信息流中的方块都显示广告。](https://oh-my-webbridge.github.io/media/presets-none.png)
+
 
 ## 设置预设 [#set-a-preset]
 

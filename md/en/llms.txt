@@ -2,6 +2,10 @@
 
 > A local daemon and browser extensions that let an agent or script work in the Chrome or Firefox you already use.
 
+[Full documentation (English)](https://oh-my-webbridge.github.io/md/en/llms-full.txt)
+
+[Sitemap](https://oh-my-webbridge.github.io/sitemap.xml) · [Source code](https://github.com/oh-my-webbridge/oh-my-webbridge)
+
 <tips>
 This index lists the pages in English (en). Each language has its own index at `https://oh-my-webbridge.github.io/md/[language code]/llms.txt`:
 

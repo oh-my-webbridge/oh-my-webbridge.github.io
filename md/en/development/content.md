@@ -1,5 +1,7 @@
 # Development (https://oh-my-webbridge.github.io/en/development/)
 
+Repository layout, toolchain, build output, test commands, and the release path.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**

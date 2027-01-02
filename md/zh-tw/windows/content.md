@@ -1,12 +1,16 @@
 # Windows (https://oh-my-webbridge.github.io/zh-tw/windows/)
 
+在 Windows 安裝 omw，透過 PowerShell、Git Bash 或 WSL 執行指令。
+
 > **技術預覽**
 >
 > 更新前請先閱讀發行說明。**後續版本將包含不相容的變更。**
 
-在 Windows 上執行 `omw.exe` 和瀏覽器。傳遞 JSON 引數時，[請用 WSL2、Git Bash 或 Python 3](#choose-a-shell-for-agents)，避免 PowerShell 改寫引號。
+在 Windows 上執行 `omw.exe` 和瀏覽器。傳遞 JSON 引數時，[請用 WSL2、Git Bash 或 Python 3](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md#choose-a-shell-for-agents)，避免 PowerShell 改寫引號。
 
-<Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows 架構圖：PowerShell、Git Bash 與 WSL2 透過回環介面共用原生 omw.exe daemon，並連接 Windows Chrome 或 Firefox。" caption="單一原生 omw.exe daemon 同時服務 PowerShell、Git Bash 與 WSL2。" width={1280} height={360} />
+![Windows 架構圖：PowerShell、Git Bash 與 WSL2 透過回環介面共用原生 omw.exe daemon，並連接 Windows Chrome 或 Firefox。](https://oh-my-webbridge.github.io/media/diagrams/windows-paths-flow.png)
+
+單一原生 omw.exe daemon 同時服務 PowerShell、Git Bash 與 WSL2。
 
 ## 系統需求 [#requirements]
 
@@ -46,11 +50,12 @@ omw service install
 
 `omw call SESSION ACTION [JSON|-]` 以 JSON 物件作為引數。引數為 `-` 時，則從 stdin 讀取該物件。引號的處理方式決定物件能否完整送達。請依下列順序，使用 Agent 能執行的第一個 shell：
 
-1. [WSL2](#wsl2)（建議）。可使用 bash 的引號規則，daemon 仍在 Windows 上執行。
-2. [Git Bash](#git-bash)。使用 bash 的引號規則，但要留意路徑被改寫。
-3. [Python 3](#python-3)。完全不經過 shell 引號。
+1. [WSL2](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md#wsl2)（建議）。可使用 bash 的引號規則，daemon 仍在 Windows 上執行。
+2. [Git Bash](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md#git-bash)。使用 bash 的引號規則，但要留意路徑被改寫。
+3. [Python 3](https://oh-my-webbridge.github.io/md/zh-tw/windows/content.md#python-3)。完全不經過 shell 引號。
 
-<Callout type="error" title="不要在 PowerShell 中以 JSON 引數執行 omw">
+**不要在 PowerShell 中以 JSON 引數執行 omw**
+
 Windows PowerShell 5.1 把引數傳給原生程式時，不會跳脫引數內的雙引號。這一行
 
 ```powershell
@@ -60,7 +65,7 @@ omw call research navigate '{"url":"https://example.com"}'
 送到 `omw` 時變成 `{url:https://example.com}`，並以 `omw: args must be a JSON object` 失敗。PowerShell 7.3 以後改變了原生引數的傳遞方式（`$PSNativeCommandArgumentPassing`），所以同一行在不同版本上的行為不同。在雙引號字串中，`$` 會展開變數，反引號是跳脫字元，與 bash 不同。
 
 如果 Agent 的 shell 工具只能執行 PowerShell，請讓它以指令碼檔案執行 `wsl -e bash -lc "..."` 或 Git for Windows 的 `bash`，或執行 `python file.py`。使用者本人可以用 PowerShell 執行 `install.ps1`，以及不含 JSON 的指令：`omw start`、`omw status`、`omw pair` 與 `omw doctor`。
-</Callout>
+
 
 ## WSL2 [#wsl2]
 

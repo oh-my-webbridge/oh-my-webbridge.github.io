@@ -1,19 +1,20 @@
 # Firefox (https://oh-my-webbridge.github.io/en/firefox/)
 
+Firefox 153 or later. If you already use Chrome, keep the same omw daemon.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 ## Install [#install]
 
-<StoreLinks>
 [Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
+
 
 New to omw? [Install the daemon](https://oh-my-webbridge.github.io/en/getting-started/#install-the-daemon) on the same computer.
 
-<Accordions>
-<Accordion title="Load a local build or sign an XPI" id="manual-installation">
+**Load a local build or sign an XPI** [#manual-installation]
+
 Each release has two Firefox files. Check both against `SHA256SUMS`.
 
 - `omw-<version>-firefox-mv3.tar.zst` holds the extension directory. Extract it with `zstd -dc archive.tar.zst | tar -xf - -C <directory>`.
@@ -39,8 +40,7 @@ Firefox Release and Beta install only extensions signed by Mozilla. A signed ext
 AMO validates each submission before it signs it. Signing can take up to 24 hours, and each version needs its own signature.
 
 Firefox ESR, Developer Edition, Nightly and unbranded builds install the unsigned `.xpi` when `xpinstall.signatures.required` is `false` in `about:config`.
-</Accordion>
-</Accordions>
+
 
 ## Pairing and permissions [#pairing-and-permissions]
 
@@ -50,14 +50,13 @@ Firefox ESR, Developer Edition, Nightly and unbranded builds install the unsigne
 
 To [pair manually](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair), run `omw pair --code` and enter the six digits in Firefox.
 
-<Accordions>
-<Accordion title="Website access and optional script permissions">
+**Website access and optional script permissions**
+
 - **Access to all websites** in `about:addons` enables page actions, borrowing tabs, screenshots, cookies, network recording, extra headers and preset filtering. Firefox still blocks protected pages such as `about:` and addons.mozilla.org (`restricted_tab`).
 - For `evaluate` or `wait` with an expression, choose **Allow scripts** during setup or under **Settings → Pages**. Without `userScripts`, both return `unsupported`.
 
 Without website access, a 204 or 205 response can leave `navigate` waiting until its deadline. If a page navigates during an action, check the new page before retrying an `outcome_unknown` result.
-</Accordion>
-</Accordions>
+
 
 ## Chrome and Firefox together [#chrome-and-firefox-together]
 
@@ -69,13 +68,12 @@ omw call --browser firefox research list_tabs
 
 In the SDK, use `connect(session, { browser: "firefox" })`. A session stays with its browser across restarts. Use a new session or `close_session` to switch browsers.
 
-<Accordions>
-<Accordion title="Connection errors">
+**Connection errors**
+
 - `session_browser` (409) means the session belongs to the other browser. A second connection of the same browser type also returns 409.
 - `browser_offline` means the paired browser disconnected. Check `omw status` and select **Resume** if paused.
 - CDP endpoints return `unsupported` (501) when only Firefox is connected.
-</Accordion>
-</Accordions>
+
 
 ## Actions [#actions]
 
@@ -103,7 +101,7 @@ Actions behave as in Chrome unless the table lists a difference. An action or pa
 | `screenshot`                                             | Captures the tab without activating it; `selector` and `fullPage` need the main frame                                               |
 | `save_as_pdf`                                            | `unsupported`; `tabs.saveAsPDF` opens a save dialog and returns no PDF bytes                                                        |
 | `network`                                                | Up to 500 entries; a body over 1 MiB returns `result_too_large`, and a body Firefox did not keep returns `body_unavailable`         |
-| `preset`                                                 | Uses blocking `webRequest`; see [Presets](#presets)                                                                                 |
+| `preset`                                                 | Uses blocking `webRequest`; see [Presets](https://oh-my-webbridge.github.io/md/en/firefox/content.md#presets)                                                                                 |
 | `cdp`, `cdp_attach`, `cdp_detach`, `list_targets`        | `unsupported`; Firefox has no CDP                                                                                                   |
 | `artifact_read`, `artifact_close`                        | `unsupported`; Firefox actions return no artifact streams                                                                           |
 

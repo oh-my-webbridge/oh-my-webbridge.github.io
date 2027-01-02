@@ -1,5 +1,7 @@
 # CDP (https://oh-my-webbridge.github.io/en/reference/cdp/)
 
+Chrome DevTools Protocol access through the daemon, in extension and native mode.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**

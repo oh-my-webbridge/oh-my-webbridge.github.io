@@ -1,5 +1,7 @@
 # CLI (https://oh-my-webbridge.github.io/zh-cn/reference/cli/)
 
+omw daemon 与命令行客户端的命令。
+
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
@@ -33,7 +35,7 @@
 | `omw version`           | 输出 daemon 版本。                                 |
 | `omw help`              | 输出命令清单。                                     |
 
-每个命令成功时以状态码 0 结束。失败时，命令把 `omw: ` 与错误消息印到 stderr，然后以状态码 1 结束。除了 `serve`，每个命令在有更新提醒时都会先把提醒印到 stderr；请见 [update](#update)。
+每个命令成功时以状态码 0 结束。失败时，命令把 `omw: ` 与错误消息印到 stderr，然后以状态码 1 结束。除了 `serve`，每个命令在有更新提醒时都会先把提醒印到 stderr；请见 [update](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#update)。
 
 ## serve [#serve]
 
@@ -97,7 +99,7 @@ update: auto; latest 0.3.2, checked 2026-11-29T17:00:00+09:00
 omw setup [--non-interactive] [--skills] [--no-open]
 ```
 
-`omw setup` 会在需要时启动 daemon，并为侦测到的客户端安装或更新技能。若目前没有浏览器个人资料连接，命令会接着运行 [pair](#pair)。若已有个人资料连接，请直接运行 `omw pair` 来配对其他个人资料。
+`omw setup` 会在需要时启动 daemon，并为侦测到的客户端安装或更新技能。若目前没有浏览器个人资料连接，命令会接着运行 [pair](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#pair)。若已有个人资料连接，请直接运行 `omw pair` 来配对其他个人资料。
 
 - `--skills` 只同步技能。daemon 停止时也能使用。
 - `--non-interactive` 启动 daemon 并同步技能，回报浏览器是否已连接后结束。

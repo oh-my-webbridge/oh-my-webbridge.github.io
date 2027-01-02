@@ -1,12 +1,14 @@
 # Agent 活動 (https://oh-my-webbridge.github.io/zh-tw/activity/)
 
+Agent 控制分頁時，工具列圖示、彈出式視窗與活動層會顯示什麼，以及如何關閉活動層。
+
 > **技術預覽**
 >
 > 更新前請先閱讀發行說明。**後續版本將包含不相容的變更。**
 
 Agent 在你自己瀏覽器的分頁中工作，所以擴充功能會標示它所控制的分頁。標示出現在工具列圖示、彈出式視窗，以及畫在頁面上方的活動層。
 
-<Demo name="activity-form" alt="Agent 玩 The Password Game：分頁顯示邊緣光暈，Agent 的指標與焦點框標出密碼欄位，每出現一條規則，密碼就逐字變長。" />
+[![Agent 玩 The Password Game：分頁顯示邊緣光暈，Agent 的指標與焦點框標出密碼欄位，每出現一條規則，密碼就逐字變長。](https://oh-my-webbridge.github.io/media/activity-form.zh-tw.png)](https://oh-my-webbridge.github.io/media/activity-form.zh-tw.mp4)
 
 ## 工具列圖示 [#toolbar-icon]
 
@@ -26,7 +28,7 @@ Agent 在你自己瀏覽器的分頁中工作，所以擴充功能會標示它�
 
 這一列下方是給 Agent 的提示詞與複製按鈕。提示詞會輪流顯示適合目前分頁的建議，每六秒換一則，最適合網頁的排在前面。彈出式視窗依網址、標題與網頁內容挑選建議，例如表格、表單欄位、程式碼區塊、影片或選取的文字。指標停在提示詞上或焦點在提示詞內時，會停在目前的建議；修改提示詞後，會保留你的文字。
 
-<Demo name="popup" alt="彈出式視窗位於 Agent 正在玩的 The Password Game 上方：已連線，「這個分頁」顯示「工作階段 demo」，下方是建議的提示詞與複製按鈕，另有「暫停」與「設定」按鈕。" still />
+![彈出式視窗位於 Agent 正在玩的 The Password Game 上方：已連線，「這個分頁」顯示「工作階段 demo」，下方是建議的提示詞與複製按鈕，另有「暫停」與「設定」按鈕。](https://oh-my-webbridge.github.io/media/popup.zh-tw.png)
 
 ## 在頁面上 [#on-the-page]
 
@@ -50,7 +52,7 @@ Agent 在你自己瀏覽器的分頁中工作，所以擴充功能會標示它�
 
 ## 關閉活動層 [#turn-it-off]
 
-<Demo name="settings" alt="設定頁面，有「連線」、「頁面」與「進階」群組。「顯示 Agent 活動」已開啟。" still />
+![設定頁面，有「連線」、「頁面」與「進階」群組。「顯示 Agent 活動」已開啟。](https://oh-my-webbridge.github.io/media/settings.zh-tw.png)
 
 到**設定**，再到**網頁**，關閉**顯示 Agent 活動**。活動層會同時從所有受控制的分頁消失，之後才被工作階段認領的分頁也不會繪製活動層。Agent 仍會繼續工作，工具列圖示與彈出式視窗的那一列仍會顯示哪個工作階段控制該分頁。重新開啟開關，會在仍受控制的分頁上繪製活動層。
 

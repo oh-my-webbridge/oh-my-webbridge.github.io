@@ -1,5 +1,7 @@
 # 遷移到 oh-my-webbridge (https://oh-my-webbridge.github.io/zh-mo/migration/)
 
+把 Kimi 瀏覽器擴充功能、MCP 瀏覽器伺服器、瀏覽器 CLI 與 Playwright 或 Puppeteer 指令碼的指令對應到 oh-my-webbridge 的動作。
+
 > **技術預覽**
 >
 > 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**

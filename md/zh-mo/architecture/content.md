@@ -1,12 +1,16 @@
 # 架構 (https://oh-my-webbridge.github.io/zh-mo/architecture/)
 
+omw daemon 與瀏覽器擴充功能如何分工，以及一個指令如何抵達分頁。
+
 > **技術預覽**
 >
 > 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 oh-my-webbridge 由兩個行程組成。daemon `omw` 是 Go 二進位檔，監聽 `127.0.0.1:17373`。擴充功能在 Chrome 或 Firefox 內執行，透過瀏覽器 API 操作分頁。Agent、CLI 與 SDK 透過 HTTP 呼叫 daemon；daemon 透過 WebSocket 呼叫擴充功能。
 
-<Figure src="/media/diagrams/architecture-overview.png" alt="系統架構圖：CLI 與 SDK 透過本機回環 HTTP 呼叫 Go daemon，daemon 經由加密的 omw.v2 WebSocket 路由至 Chrome 與 Firefox MV3 擴充功能，並與個人分頁隔離。" caption="本機架構與信任邊界：回環 HTTP 驗證、加密的 omw.v2 擴充功能通道，以及任務分頁、借用分頁與個人分頁之間的隔離。" width={1280} height={520} />
+![系統架構圖：CLI 與 SDK 透過本機回環 HTTP 呼叫 Go daemon，daemon 經由加密的 omw.v2 WebSocket 路由至 Chrome 與 Firefox MV3 擴充功能，並與個人分頁隔離。](https://oh-my-webbridge.github.io/media/diagrams/architecture-overview.png)
+
+本機架構與信任邊界：回環 HTTP 驗證、加密的 omw.v2 擴充功能通道，以及任務分頁、借用分頁與個人分頁之間的隔離。
 
 ## 元件 [#components]
 
@@ -70,7 +74,7 @@ daemon 只能從它所在的機器連線，token 是唯一的憑證。
 - CLI 與 SDK 以 `Authorization: Bearer` 傳送 token。URL 中不會出現 token。
 - `GET /ping` 回報版本和進行中的 Pair v1 配對資訊。本機連結 `/pair/launch` 會開啓該次配對的設定頁面。擴充功能提出配對請求後，使用者比對驗證碼並在終端機確認，獲准的擴充功能即可領取連線資訊。兩種配對方式請見 [CLI 參考](https://oh-my-webbridge.github.io/md/zh-mo/reference/cli/content.md#pair)。
 - 手動配對時，`POST /pair` 需要擴充功能來源，並以六位數配對碼換取 token 與 daemon 的通道金鑰。
-- 擴充功能連線經過加密，請見[加密的擴充功能連線](#encrypted-extension-connection)。token 不會經過該 socket。
+- 擴充功能連線經過加密，請見[加密的擴充功能連線](https://oh-my-webbridge.github.io/md/zh-mo/architecture/content.md#encrypted-extension-connection)。token 不會經過該 socket。
 - 配對碼的有效期為 5 分鐘，可嘗試 5 次。
 - 組態目錄以 0700 權限建立。存放 token 的 `config.json` 先寫入暫存檔，再以 0600 權限原子性地發布。
 - token 授予瀏覽器的完整控制權：任何分頁中的頁面 JavaScript、原始 CDP，以及寫入你指定之絕對路徑的檔案。它無法把你與以同一個作業系統使用者執行的其他行程隔離，而且設定檔的 cookie 對每個分頁都可用。

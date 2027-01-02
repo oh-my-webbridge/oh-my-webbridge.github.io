@@ -1,5 +1,7 @@
 # Actions (https://oh-my-webbridge.github.io/en/reference/actions/)
 
+The command endpoint, every browser action, selector syntax and error codes.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
@@ -39,7 +41,7 @@ The body can also carry `id`, a string that the reply repeats. Without it, the d
 }
 ```
 
-A failed call returns the id and a fault instead of a result, with an HTTP status from the [Errors](#errors) table:
+A failed call returns the id and a fault instead of a result, with an HTTP status from the [Errors](https://oh-my-webbridge.github.io/md/en/reference/actions/content.md#errors) table:
 
 ```json
 {

@@ -1,12 +1,16 @@
 # 架构 (https://oh-my-webbridge.github.io/zh-cn/architecture/)
 
+omw daemon 与浏览器扩展程序如何分工，以及一个命令如何抵达标签页。
+
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
 
 oh-my-webbridge 由两个进程组成。daemon `omw` 是 Go 二进制文件，监听 `127.0.0.1:17373`。扩展程序在 Chrome 或 Firefox 内运行，通过浏览器 API 操作标签页。Agent、CLI 与 SDK 通过 HTTP 调用 daemon；daemon 通过 WebSocket 调用扩展程序。
 
-<Figure src="/media/diagrams/architecture-overview.png" alt="系统架构图：CLI 与 SDK 通过本机回环 HTTP 调用 Go daemon，daemon 经由加密的 omw.v2 WebSocket 路由至 Chrome 与 Firefox MV3 扩展程序，并与个人标签页隔离。" caption="本机架构与信任边界：回环 HTTP 验证、加密的 omw.v2 扩展程序通道，以及任务标签页、借用标签页与个人标签页之间的隔离。" width={1280} height={520} />
+![系统架构图：CLI 与 SDK 通过本机回环 HTTP 调用 Go daemon，daemon 经由加密的 omw.v2 WebSocket 路由至 Chrome 与 Firefox MV3 扩展程序，并与个人标签页隔离。](https://oh-my-webbridge.github.io/media/diagrams/architecture-overview.png)
+
+本机架构与信任边界：回环 HTTP 验证、加密的 omw.v2 扩展程序通道，以及任务标签页、借用标签页与个人标签页之间的隔离。
 
 ## 组件 [#components]
 
@@ -70,7 +74,7 @@ daemon 只能从它所在的机器连接，token 是唯一的凭证。
 - CLI 与 SDK 以 `Authorization: Bearer` 发送 token。URL 中不会出现 token。
 - `GET /ping` 回报版本和进行中的 Pair v1 配对信息。本机链接 `/pair/launch` 会打开该次配对的设置页面。扩展程序提出配对请求后，用户比对验证码并在终端确认，获准的扩展程序即可领取连接信息。两种配对方式请见 [CLI 参考](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#pair)。
 - 手动配对时，`POST /pair` 需要扩展程序来源，并以六位数配对码换取 token 与 daemon 的通道密钥。
-- 扩展程序连接经过加密，请见[加密的扩展程序连接](#encrypted-extension-connection)。token 不会经过该 socket。
+- 扩展程序连接经过加密，请见[加密的扩展程序连接](https://oh-my-webbridge.github.io/md/zh-cn/architecture/content.md#encrypted-extension-connection)。token 不会经过该 socket。
 - 配对码的有效期为 5 分钟，可尝试 5 次。
 - 配置目录以 0700 权限创建。存放 token 的 `config.json` 先写入暂存盘，再以 0600 权限原子性地发布。
 - token 授予浏览器的完整控制权：任何标签页中的页面 JavaScript、原始 CDP，以及写入你指定之绝对路径的文件。它无法把你与以同一个操作系统用户运行的其他进程隔离，而且个人资料的 cookie 对每个标签页都可用。

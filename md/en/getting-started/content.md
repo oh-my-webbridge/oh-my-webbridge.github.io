@@ -1,17 +1,18 @@
 # Getting started (https://oh-my-webbridge.github.io/en/getting-started/)
 
+Install the daemon and the browser extension, pair a browser and run the first commands.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 ## Install the extension [#install-the-extension]
 
-<StoreLinks>
 [Add to Chrome](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
 [Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
 
-You can pair both browsers with one daemon. [Load a local build](#manual-installation).
+
+You can pair both browsers with one daemon. [Load a local build](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#manual-installation).
 
 ## Requirements [#requirements]
 
@@ -21,15 +22,15 @@ You can pair both browsers with one daemon. [Load a local build](#manual-install
 
 ## Install the daemon [#install-the-daemon]
 
-<Tabs items={["Install script","Release archive","Build from source"]}>
-<Tab value="Install script">
-<UnixShell /> **macOS, Linux, WSL & Git Bash**
+**Install script**
+
+ **macOS, Linux, WSL & Git Bash**
 
 ```sh
 curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash
 ```
 
-<PowerShell /> **Windows PowerShell**
+ **Windows PowerShell**
 
 ```powershell
 irm https://oh-my-webbridge.github.io/install.ps1 | iex
@@ -56,9 +57,9 @@ curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash -s -- --service
 ```
 
 `OMW_VERSION` and `OMW_INSTALL_DIR` set the version and directory for both scripts. From Git Bash and WSL, `install.sh` installs the Windows `omw.exe`, because the browser runs on Windows; WSL also links `~/.local/bin/omw` to it. [Windows](https://oh-my-webbridge.github.io/md/en/windows/content.md) covers shells, paths and the login entry.
-</Tab>
 
-<Tab value="Release archive">
+**Release archive**
+
 Download the archive for your platform from the [releases page](https://github.com/oh-my-webbridge/oh-my-webbridge/releases) and check it against the `SHA256SUMS` file from the same release: `omw-<version>-<os>-<arch>.tar.gz` or `.tar.zst` for macOS and Linux, `omw-<version>-windows-<arch>.zip` for Windows. Unpack it:
 
 ```sh
@@ -66,9 +67,9 @@ tar -xzf omw-<version>-darwin-arm64.tar.gz -C "$HOME/.local"
 ```
 
 The archive holds `bin/omw` (`bin/omw.exe` on Windows), `README.md` and the license files. Keep the binary on your `PATH`; the login service records that path.
-</Tab>
 
-<Tab value="Build from source">
+**Build from source**
+
 Build from the repository root:
 
 ```sh
@@ -78,68 +79,55 @@ go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
 ```
 
 `pnpm run build` writes the Chrome extension to `dist/extension`, the Firefox extension to `dist/extension-firefox` and the SDK to `dist/sdk.mjs`.
-</Tab>
-</Tabs>
+
 
 ## Manual installation [#manual-installation]
 
-<Accordions>
-<Accordion title="Update an existing installation">
-The browser updates store extensions. Update the [daemon and agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases) separately. Restart the service or run `omw stop` and `omw start`. Keep your pairing and run `omw doctor` to check compatibility.
-</Accordion>
+**Update an existing installation**
 
-<Accordion title="Load a Chrome build manually">
-<Steps>
-<Step>
+The browser updates store extensions. Update the [daemon and agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases) separately. Restart the service or run `omw stop` and `omw start`. Keep your pairing and run `omw doctor` to check compatibility.
+
+
+**Load a Chrome build manually**
+
 #### Prepare the extension folder [#prepare-the-extension-folder]
 
 Extract `omw-<version>-chrome-mv3.tar.zst` after checking it against `SHA256SUMS`, or use `dist/extension` from a source build. The folder contains `manifest.json` at its root.
-</Step>
 
-<Step>
 #### Load the folder in Chrome [#load-the-folder-in-chrome]
 
 Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select the extension folder.
-</Step>
-</Steps>
-</Accordion>
 
-<Accordion title="Load a Firefox build manually">
+
+**Load a Firefox build manually**
+
 Follow the [temporary or self-distributed installation steps](https://oh-my-webbridge.github.io/md/en/firefox/content.md#manual-installation). Temporary add-ons are removed when Firefox exits.
-</Accordion>
-</Accordions>
+
 
 ## Set up the browser [#set-up-the-browser]
 
 Installing the extension opens the setup page. The popup reopens it with **Open setup** when the browser is not paired, the daemon is not running, or the daemon refuses the connection.
 
-<Steps>
-<Step>
 ### Start the daemon [#start-the-daemon]
 
 Run [`omw setup`](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#setup) in your terminal to start the daemon, sync skills and begin pairing. If you installed with `--no-skill` or `-NoSkill`, use `omw start` followed by `omw pair` to keep the skill directories unchanged.
-</Step>
 
-<Step>
 ### Pair this browser [#pair-this-browser]
 
 When the setup page opens, compare its verification code with the `SAS` code in the terminal. Confirm in the terminal only if they match. If your browser is already open on the setup page, choose **Request pairing**. To add another profile, run `omw pair --no-open` and open the printed link in that profile.
 
 For manual pairing, run `omw pair --code` and enter the six digits in the extension. The code expires after 5 minutes or 5 failed attempts. Starting another pairing session replaces the current one.
-</Step>
 
-<Step>
 ### Try it with an agent [#try-it-with-an-agent]
 
-Check the skill directories on the setup page. If your client is missing, run `omw setup --skills` or [specify its directory](#install-the-agent-skill). Ask the agent to summarize the active tab.
-</Step>
-</Steps>
+Check the skill directories on the setup page. If your client is missing, run `omw setup --skills` or [specify its directory](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#install-the-agent-skill). Ask the agent to summarize the active tab.
+
 
 Firefox adds a step of its own before the last one, **Allow scripts**, whose button carries the same label. The `evaluate` action needs the optional user script permission; you can grant it there, or later under **Settings**, then **Pages**.
 
 The extension pages, the popup and the toolbar tooltip use the language of the browser. To choose another language, open the language menu in the top bar on the setup or settings page. The extension has English, Traditional Chinese (Taiwan, Hong Kong and Macau) and Simplified Chinese.
 
-<Demo name="setup" alt="The setup page with its steps, the pairing code field and the connected state." />
+[![The setup page with its steps, the pairing code field and the connected state.](https://oh-my-webbridge.github.io/media/setup.png)](https://oh-my-webbridge.github.io/media/setup.mp4)
 
 ## Start at login [#start-at-login]
 
@@ -200,6 +188,6 @@ firefox: not connected
 
 `omw status` prints the same status JSON and browser lines without the config path. Both exit nonzero when the daemon does not answer.
 
-<Callout type="warn" title="The token is the browser credential">
+**The token is the browser credential**
+
 `omw connection` prints the daemon endpoint and token. Anyone who has the token can drive both paired browsers, so keep it out of logs and chat. To pair without the six-digit code, paste the 64 hex characters under **Settings**, then **Advanced**, then **Daemon token**.
-</Callout>

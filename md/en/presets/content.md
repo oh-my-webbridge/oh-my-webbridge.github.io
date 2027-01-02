@@ -1,5 +1,7 @@
 # Page presets (https://oh-my-webbridge.github.io/en/presets/)
 
+Control which network requests the tabs a session owns may make with the anti-ad, zen and none presets.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
@@ -12,15 +14,14 @@ A preset is part of the session configuration. It applies to the task tabs the s
 | `zen`     | `anti-ad` plus resource type restrictions | Optional, skipped when `zen` blocks scripts | Static or archive pages, bulk reading             |
 | `none`    | No preset interception                    | Off                                         | Pages a preset breaks, or a run without filtering |
 
-<Tabs items={["anti-ad","none"]}>
-<Tab value="anti-ad">
-<Demo name="presets" still alt="A news front page in a task tab with the anti-ad preset: the stories fill the page and the ad slots are gone." />
-</Tab>
+**anti-ad**
 
-<Tab value="none">
-<Demo name="presets-none" still alt="The same news front page with the preset set to none: a leaderboard, a sidebar box and an in-feed box show ads." />
-</Tab>
-</Tabs>
+![A news front page in a task tab with the anti-ad preset: the stories fill the page and the ad slots are gone.](https://oh-my-webbridge.github.io/media/presets.png)
+
+**none**
+
+![The same news front page with the preset set to none: a leaderboard, a sidebar box and an in-feed box show ads.](https://oh-my-webbridge.github.io/media/presets-none.png)
+
 
 ## Set a preset [#set-a-preset]
 

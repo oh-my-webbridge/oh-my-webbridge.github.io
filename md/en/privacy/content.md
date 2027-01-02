@@ -1,5 +1,7 @@
 # Privacy (https://oh-my-webbridge.github.io/en/privacy/)
 
+What the extension and the daemon read, where the data goes and what they keep on disk.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**

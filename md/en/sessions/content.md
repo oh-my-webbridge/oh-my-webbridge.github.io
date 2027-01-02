@@ -1,16 +1,20 @@
 # Sessions and tabs (https://oh-my-webbridge.github.io/en/sessions/)
 
+How an agent splits work into sessions, how tabs are opened, grouped and borrowed, and the limits that apply.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 A session is the unit of work in oh-my-webbridge. Every command names a session, and the daemon routes it to the tabs that session holds. Tabs opened by a session sit in a tab group titled with the session name or the title the agent passed, so a task's pages stay together and apart from the pages you use.
 
-<Demo name="activity-read" alt="Session demo reads an article in the tab it opened: the page scrolls from section to section, and the chip in the corner names the session." />
+[![Session demo reads an article in the tab it opened: the page scrolls from section to section, and the chip in the corner names the session.](https://oh-my-webbridge.github.io/media/activity-read.png)](https://oh-my-webbridge.github.io/media/activity-read.mp4)
 
 ## One session per task [#one-session-per-task]
 
-<Figure src="/media/diagrams/sessions-lifecycle.png" alt="Comparison of owned task tabs versus borrowed user tabs, showing FIFO per-session execution, recovery reserve, and non-destructive release." caption="Owned task tabs open and clean up automatically; borrowed user tabs stay open and are released back untouched." width={1280} height={440} />
+![Comparison of owned task tabs versus borrowed user tabs, showing FIFO per-session execution, recovery reserve, and non-destructive release.](https://oh-my-webbridge.github.io/media/diagrams/sessions-lifecycle.png)
+
+Owned task tabs open and clean up automatically; borrowed user tabs stay open and are released back untouched.
 
 Give each task its own session name and reuse it for everything the task does. Tasks that run at the same time use different names. Each session keeps its own tabs, tab group, current tab, presets and frame selection. The browser runs commands from different sessions at the same time.
 
@@ -89,11 +93,12 @@ When a limit is reached the command fails with `busy` and HTTP 429 instead of wa
 
 `timeoutMs` covers the whole request, including time spent waiting in the session queue. A request that expires or is cancelled before the transport write starts returns `command_not_sent`. After the write, a timeout, cancellation, or browser disconnect can return `outcome_unknown`; the message names the cause. The action may already have reached the page: a click may have happened, a form may be submitted. A `wait` whose condition does not hold fails with `wait_timeout` just before the deadline instead; it does not change the page.
 
-<Callout type="warn" title="Retrying after outcome_unknown">
+**Retrying after outcome_unknown**
+
 Observe the page before reusing a command. `snapshot`, `read_page`, the tab URL, `get` and the
 network log show what the page did. Send a command again only when the state shows the action did
 not happen, and never replay a payment, publish or submit automatically.
-</Callout>
+
 
 ## Logins come from your profile [#logins-come-from-your-profile]
 

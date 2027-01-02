@@ -1,5 +1,7 @@
 # JavaScript SDK (https://oh-my-webbridge.github.io/zh-tw/reference/sdk/)
 
+對 daemon 工作階段送出動作的 Node.js 用戶端。
+
 > **技術預覽**
 >
 > 更新前請先閱讀發行說明。**後續版本將包含不相容的變更。**

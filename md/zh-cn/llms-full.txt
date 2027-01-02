@@ -1,17 +1,18 @@
 # oh-my-webbridge (https://oh-my-webbridge.github.io/zh-cn/)
 
+本机 daemon 加上浏览器扩展程序，让 Agent 或脚本在你平常使用的 Chrome 或 Firefox 里工作。
+
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
 
-<StoreLinks>
 [安装 Chrome 扩展程序](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
 [安装 Firefox 扩展程序](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
+
 
 [安装 daemon 并配对浏览器](https://oh-my-webbridge.github.io/md/zh-cn/getting-started/content.md#install-the-daemon)。标签页沿用目前的登录状态、Cookie 和扩展程序。daemon 只监听 `127.0.0.1:17373`。
 
-<Demo name="activity-form" alt="Agent 在借用的标签页中玩 The Password Game：指针与焦点框标出密码字段，密码逐字出现，规则一条接一条变成绿色。" />
+[![Agent 在借用的标签页中玩 The Password Game：指针与焦点框标出密码字段，密码逐字出现，规则一条接一条变成绿色。](https://oh-my-webbridge.github.io/media/activity-form.zh-cn.png)](https://oh-my-webbridge.github.io/media/activity-form.zh-cn.mp4)
 
 ## Agent 能做什么 [#what-an-agent-can-do]
 
@@ -29,7 +30,10 @@
 - [Agent 活动](https://oh-my-webbridge.github.io/md/zh-cn/activity/content.md)：光晕、焦点框与工具栏图标，用来标示 Agent 正在控制的标签页。
 - [动作](https://oh-my-webbridge.github.io/md/zh-cn/reference/actions/content.md)：所有动作、其参数，以及会返回的错误。
 
+
 # 快速开始 (https://oh-my-webbridge.github.io/zh-cn/getting-started/)
+
+安装 daemon 与浏览器扩展程序，配对浏览器，并运行第一批命令。
 
 > **技术预览**
 >
@@ -37,12 +41,11 @@
 
 ## 安装扩展程序 [#install-the-extension]
 
-<StoreLinks>
 [安装 Chrome 扩展程序](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
 [安装 Firefox 扩展程序](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
 
-两个浏览器可分别与同一个 daemon 配对。也可以[手动安装](#manual-installation)。
+
+两个浏览器可分别与同一个 daemon 配对。也可以[手动安装](https://oh-my-webbridge.github.io/md/zh-cn/getting-started/content.md#manual-installation)。
 
 ## 系统需求 [#requirements]
 
@@ -52,15 +55,15 @@
 
 ## 安装 daemon [#install-the-daemon]
 
-<Tabs items={["安装脚本","发布版本封存盘","从源代码构建"]}>
-<Tab value="安装脚本">
-<UnixShell /> **macOS、Linux、WSL 与 Git Bash**
+**安装脚本**
+
+ **macOS、Linux、WSL 与 Git Bash**
 
 ```sh
 curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash
 ```
 
-<PowerShell /> **Windows PowerShell**
+ **Windows PowerShell**
 
 ```powershell
 irm https://oh-my-webbridge.github.io/install.ps1 | iex
@@ -87,9 +90,9 @@ curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash -s -- --service
 ```
 
 两个脚本都以 `OMW_VERSION` 与 `OMW_INSTALL_DIR` 设置版本与目录。从 Git Bash 与 WSL 运行时，`install.sh` 会安装 Windows 版的 `omw.exe`，因为浏览器在 Windows 上运行；WSL 另外会把 `~/.local/bin/omw` 链接到它。[Windows](https://oh-my-webbridge.github.io/md/zh-cn/windows/content.md) 说明 shell、路径与登录项目。
-</Tab>
 
-<Tab value="发布版本封存盘">
+**发布版本封存盘**
+
 从[发布版本页面](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)下载适用于你平台的封存盘，并以同一个发布版本中的 `SHA256SUMS` 文件核对：macOS 与 Linux 为 `omw-<version>-<os>-<arch>.tar.gz` 或 `.tar.zst`，Windows 为 `omw-<version>-windows-<arch>.zip`。接着解开封存盘：
 
 ```sh
@@ -97,9 +100,9 @@ tar -xzf omw-<version>-darwin-arm64.tar.gz -C "$HOME/.local"
 ```
 
 封存盘内含 `bin/omw`（Windows 为 `bin/omw.exe`）、`README.md` 与授权档。请把可执行文件放在 `PATH` 内；登录时启动的服务会记录该路径。
-</Tab>
 
-<Tab value="从源代码构建">
+**从源代码构建**
+
 在仓库根目录运行构建：
 
 ```sh
@@ -109,68 +112,54 @@ go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
 ```
 
 `pnpm run build` 会把 Chrome 扩展程序写入 `dist/extension`，把 Firefox 扩展程序写入 `dist/extension-firefox`，并把 SDK 写入 `dist/sdk.mjs`。
-</Tab>
-</Tabs>
+
 
 ## 手动安装 [#manual-installation]
 
-<Accordions>
-<Accordion title="更新现有版本">
-浏览器会更新从商店安装的扩展程序。请另行更新 [daemon 和 agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)，重新启动服务，或依序运行 `omw stop` 和 `omw start`。保留原有配对，运行 `omw doctor` 检查兼容性。
-</Accordion>
+**更新现有版本**
 
-<Accordion title="手动加载 Chrome 版本">
-<Steps>
-<Step>
+浏览器会更新从商店安装的扩展程序。请另行更新 [daemon 和 agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)，重新启动服务，或依序运行 `omw stop` 和 `omw start`。保留原有配对，运行 `omw doctor` 检查兼容性。
+
+**手动加载 Chrome 版本**
+
 #### 准备扩展程序文件夹 [#准备扩展程序文件夹]
 
 用 `SHA256SUMS` 核对并解开 `omw-<version>-chrome-mv3.tar.zst`，或使用从源代码构建的 `dist/extension`。文件夹根目录包含 `manifest.json`。
-</Step>
 
-<Step>
 #### 在 Chrome 加载文件夹 [#在-chrome-加载文件夹]
 
 打开 `chrome://extensions`，打开**开发人员模式**，选择**加载未封装项目**，再选取扩展程序文件夹。
-</Step>
-</Steps>
-</Accordion>
 
-<Accordion title="手动加载 Firefox 版本">
+
+**手动加载 Firefox 版本**
+
 请依照[暂时加载或自行发布的安装步骤](https://oh-my-webbridge.github.io/md/zh-cn/firefox/content.md#manual-installation)操作。Firefox 结束时会移除暂时性附加组件。
-</Accordion>
-</Accordions>
+
 
 ## 设置浏览器 [#set-up-the-browser]
 
 安装扩展程序后，会打开初始设置页面。浏览器尚未配对、daemon 未运行，或 daemon 拒绝连接时，可在弹出式窗口中按**打开初始设置**重新打开该页面。
 
-<Steps>
-<Step>
 ### 启动 daemon [#start-the-daemon]
 
 在终端运行 [`omw setup`](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#setup)，启动 daemon、同步技能并开始配对。若安装时指定了 `--no-skill` 或 `-NoSkill`，请依序运行 `omw start` 和 `omw pair`，保留原有的技能目录。
-</Step>
 
-<Step>
 ### 配对这个浏览器 [#pair-this-browser]
 
 初始设置页打开后，比对页面上的验证码和终端中标有 `SAS` 的验证码。两者相同时才在终端确认。若已打开初始设置页，请按**请求配对**。若要配对其他个人资料，请运行 `omw pair --no-open`，并用该个人资料打开终端输出的链接。
 
 若要手动配对，请运行 `omw pair --code`，在扩展程序中输入六位数配对码。配对码会在 5 分钟后或输入错误 5 次后失效。新的配对要求会取代目前的要求。
-</Step>
 
-<Step>
 ### 和 Agent 试试看 [#try-it-with-an-agent]
 
-在初始设置页查看技能目录。若找不到你的客户端，请运行 `omw setup --skills` 或[指定安装目录](#install-the-agent-skill)。接着请 Agent 摘要目前标签页的内容。
-</Step>
-</Steps>
+在初始设置页查看技能目录。若找不到你的客户端，请运行 `omw setup --skills` 或[指定安装目录](https://oh-my-webbridge.github.io/md/zh-cn/getting-started/content.md#install-the-agent-skill)。接着请 Agent 摘要目前标签页的内容。
+
 
 Firefox 在最后一步之前多一个步骤：**允许脚本**，其按钮使用相同的文字。`evaluate` 动作需要选用的用户脚本权限；你可以在该步骤授予，也可以之后到**设置**，再到**网页**授予。
 
 扩展程序的页面、弹出式窗口与工具栏提示使用浏览器的语言。若要改用其他语言，请在初始设置页或设置页顶端打开语言菜单。扩展程序提供英文、繁体中文（台湾、香港与澳门）与简体中文。
 
-<Demo name="setup" alt="初始设置页面，显示各个步骤、配对码字段与已连接状态。" />
+[![初始设置页面，显示各个步骤、配对码字段与已连接状态。](https://oh-my-webbridge.github.io/media/setup.zh-cn.png)](https://oh-my-webbridge.github.io/media/setup.zh-cn.mp4)
 
 ## 登录时启动 [#start-at-login]
 
@@ -231,11 +220,14 @@ firefox: not connected
 
 `omw status` 会输出相同的状态 JSON 与浏览器行，但不印配置文件路径。daemon 没有响应时，两者都以非零状态码结束。
 
-<Callout type="warn" title="token 就是浏览器的凭证">
+**token 就是浏览器的凭证**
+
 `omw connection` 会输出 daemon 端点与 token。任何持有 token 的人都能操控两个已配对的浏览器，因此请不要让它出现在日志文件或聊天中。若要不使用六位数配对码来配对，请到**设置**，再到**高级**，再到 **daemon token**，粘贴 64 个十六进制字符。
-</Callout>
+
 
 # 会话与标签页 (https://oh-my-webbridge.github.io/zh-cn/sessions/)
+
+Agent 如何把工作拆成会话、标签页如何打开、分组与借用，以及适用的限制。
 
 > **技术预览**
 >
@@ -243,11 +235,13 @@ firefox: not connected
 
 会话是 oh-my-webbridge 的工作单位。每个命令都会指定一个会话，daemon 再把命令送往该会话持有的标签页。会话打开的标签页会放进一个标签页分组，分组标题为会话名称，或 Agent 传入的标题。因此任务的页面会聚在一起，并与你自己使用的页面分开。
 
-<Demo name="activity-read" alt="会话示范在它打开的标签页中阅读文章：页面一节一节滚动，角落的标签显示会话名称。" />
+[![会话示范在它打开的标签页中阅读文章：页面一节一节滚动，角落的标签显示会话名称。](https://oh-my-webbridge.github.io/media/activity-read.zh-cn.png)](https://oh-my-webbridge.github.io/media/activity-read.zh-cn.mp4)
 
 ## 每项任务一个会话 [#one-session-per-task]
 
-<Figure src="/media/diagrams/sessions-lifecycle.png" alt="比较任务自有标签页与借用用户标签页的生命周期、单一会话顺序运行与复原保留通道。" caption="任务标签页会自动创建并于结束时清理；借用的用户标签页则只会解除接管，不会被关闭。" width={1280} height={440} />
+![比较任务自有标签页与借用用户标签页的生命周期、单一会话顺序运行与复原保留通道。](https://oh-my-webbridge.github.io/media/diagrams/sessions-lifecycle.png)
+
+任务标签页会自动创建并于结束时清理；借用的用户标签页则只会解除接管，不会被关闭。
 
 为每项任务取一个专属的会话名称，并在该任务的所有操作中沿用。同时运行的任务使用不同的名称。每个会话各自保有自己的标签页、标签页分组、目前标签页、预设与框架选择。浏览器会同时运行来自不同会话的命令。
 
@@ -326,16 +320,20 @@ omw call research find_tab '{"url":"example.com","active":true}'
 
 `timeoutMs` 涵盖整个请求，包括在会话队列中等待的时间。请求在传输写入开始之前超时或取消时，会返回 `command_not_sent`。写入之后超时、取消或浏览器中断连接时，可能返回 `outcome_unknown`，消息会指出原因。此时动作可能已经送达页面：点击可能已经发生，表单可能已经发送。条件未成立的 `wait` 则会在期限前稍早以 `wait_timeout` 失败，它不会变更页面。
 
-<Callout type="warn" title="收到 outcome_unknown 后重试">
+**收到 outcome_unknown 后重试**
+
 重新使用命令之前，请先观察页面。`snapshot`、`read_page`、标签页 URL、`get`
 与网络记录会显示页面做了什么。只有在状态显示动作没有发生时，才再次发送命令；付款、发布或提交，绝不可自动重送。
-</Callout>
+
 
 ## 登录状态来自你的个人资料 [#logins-come-from-your-profile]
 
 任务标签页与借用的标签页都使用其浏览器个人资料的网站数据。使用同一 cookie 保存区的两个会话会共用该网站的登录状态。清除网站 cookie 或注销时，两项任务都可能受到影响。在 Firefox 中，借用的标签页可能属于具有独立 cookie 保存区的容器。
 
+
 # Agent 活动 (https://oh-my-webbridge.github.io/zh-cn/activity/)
+
+Agent 控制标签页时，工具栏图标、弹出式窗口与活动层会显示什么，以及如何关闭活动层。
 
 > **技术预览**
 >
@@ -343,7 +341,7 @@ omw call research find_tab '{"url":"example.com","active":true}'
 
 Agent 在你自己浏览器的标签页中工作，所以扩展程序会标示它所控制的标签页。标示出现在工具栏图标、弹出式窗口，以及画在页面上方的活动层。
 
-<Demo name="activity-form" alt="Agent 玩 The Password Game：标签页显示边缘光晕，Agent 的指针与焦点框标出密码字段，每出现一条规则，密码就逐字变长。" />
+[![Agent 玩 The Password Game：标签页显示边缘光晕，Agent 的指针与焦点框标出密码字段，每出现一条规则，密码就逐字变长。](https://oh-my-webbridge.github.io/media/activity-form.zh-cn.png)](https://oh-my-webbridge.github.io/media/activity-form.zh-cn.mp4)
 
 ## 工具栏图标 [#toolbar-icon]
 
@@ -363,7 +361,7 @@ Agent 在你自己浏览器的标签页中工作，所以扩展程序会标示�
 
 这一列下方是给 Agent 的提示词与复制按钮。提示词会轮流显示适合目前标签页的建议，每六秒换一则，最适合网页的排在前面。弹出式窗口依网址、标题与网页内容挑选建议，例如表格、表单字段、代码区块、视频或选取的文字。指针停在提示词上或焦点在提示词内时，会停在目前的建议；修改提示词后，会保留你的文字。
 
-<Demo name="popup" alt="弹出式窗口位于 Agent 正在玩的 The Password Game 上方：已连接，“这个标签页”显示“会话 demo”，下方是建议的提示词与复制按钮，另有“暂停”与“设置”按钮。" still />
+![弹出式窗口位于 Agent 正在玩的 The Password Game 上方：已连接，“这个标签页”显示“会话 demo”，下方是建议的提示词与复制按钮，另有“暂停”与“设置”按钮。](https://oh-my-webbridge.github.io/media/popup.zh-cn.png)
 
 ## 在页面上 [#on-the-page]
 
@@ -387,13 +385,16 @@ Agent 在你自己浏览器的标签页中工作，所以扩展程序会标示�
 
 ## 关闭活动层 [#turn-it-off]
 
-<Demo name="settings" alt="设置页面，有“连接”、“页面”与“高级”分组。“显示 Agent 活动”已打开。" still />
+![设置页面，有“连接”、“页面”与“高级”分组。“显示 Agent 活动”已打开。](https://oh-my-webbridge.github.io/media/settings.zh-cn.png)
 
 到**设置**，再到**网页**，关闭**显示 Agent 活动**。活动层会同时从所有受控制的标签页消失，之后才被会话认领的标签页也不会绘制活动层。Agent 仍会继续工作，工具栏图标与弹出式窗口的那一列仍会显示哪个会话控制该标签页。重新打开开关，会在仍受控制的标签页上绘制活动层。
 
 活动层遵循系统的减少动态效果与减少透明度设置：光晕不再脉动，焦点框与指针直接移动而不滑行，标签改用实心背景。
 
+
 # 页面预设 (https://oh-my-webbridge.github.io/zh-cn/presets/)
+
+以 anti-ad、zen 与 none 预设，控制会话所拥有的标签页可以发出哪些网络请求。
 
 > **技术预览**
 >
@@ -407,15 +408,14 @@ Agent 在你自己浏览器的标签页中工作，所以扩展程序会标示�
 | `zen`     | `anti-ad` 加上资源类型限制 | 选用，`zen` 拦截脚本时略过 | 静态页面或封存页面、大量阅读       |
 | `none`    | 不做预设拦截               | 关闭                       | 被预设弄坏的页面，或不要过滤的运行 |
 
-<Tabs items={["anti-ad","none"]}>
-<Tab value="anti-ad">
-<Demo name="presets" still alt="任务标签页中的新闻首页套用 anti-ad 预设：报导占满页面，广告版位都不见了。" />
-</Tab>
+**anti-ad**
 
-<Tab value="none">
-<Demo name="presets-none" still alt="同一个新闻首页，预设设为 none：横幅广告、侧栏方块与信息流中的方块都显示广告。" />
-</Tab>
-</Tabs>
+![任务标签页中的新闻首页套用 anti-ad 预设：报导占满页面，广告版位都不见了。](https://oh-my-webbridge.github.io/media/presets.png)
+
+**none**
+
+![同一个新闻首页，预设设为 none：横幅广告、侧栏方块与信息流中的方块都显示广告。](https://oh-my-webbridge.github.io/media/presets-none.png)
+
 
 ## 设置预设 [#set-a-preset]
 
@@ -511,7 +511,10 @@ omw call archive preset '{"cmd":"status"}'
 
 Firefox 版本使用相同的模式、清单与会话设置。网络过滤在会阻挡的 `webRequest` 监听器中运行，环境注入无法使用，被拦截的顶层页面会让标签页停留在目前的页面。差异请见 [Firefox](https://oh-my-webbridge.github.io/md/zh-cn/firefox/content.md#presets)。
 
+
 # Firefox (https://oh-my-webbridge.github.io/zh-cn/firefox/)
+
+需要 Firefox 153 以上版本。已安装 Chrome 扩展程序的用户可沿用同一个 daemon。
 
 > **技术预览**
 >
@@ -519,14 +522,13 @@ Firefox 版本使用相同的模式、清单与会话设置。网络过滤在会
 
 ## 安装 [#install]
 
-<StoreLinks>
 [安装 Firefox 扩展程序](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
+
 
 第一次使用 omw，请在同一台电脑上[安装 daemon](https://oh-my-webbridge.github.io/md/zh-cn/getting-started/content.md#install-the-daemon)。
 
-<Accordions>
-<Accordion title="加载本机版本或签署 XPI" id="manual-installation">
+**加载本机版本或签署 XPI** [#manual-installation]
+
 每个发布版本有两个 Firefox 文件。请都以 `SHA256SUMS` 核对。
 
 - `omw-<version>-firefox-mv3.tar.zst` 内含扩展程序目录。以 `zstd -dc archive.tar.zst | tar -xf - -C <directory>` 解开。
@@ -552,8 +554,7 @@ Firefox 正式版与 Beta 版只安装由 Mozilla 签章的扩展程序。已签
 AMO 会在签章前验证每次提交。签章最多可能需要 24 小时，而且每个版本都需要各自的签章。
 
 Firefox ESR、Developer Edition、Nightly 与未加品牌的构建版本，在 `about:config` 中 `xpinstall.signatures.required` 为 `false` 时，可安装未签章的 `.xpi`。
-</Accordion>
-</Accordions>
+
 
 ## 配对与权限 [#pairing-and-permissions]
 
@@ -563,14 +564,13 @@ Firefox ESR、Developer Edition、Nightly 与未加品牌的构建版本，在 `
 
 若要[手动配对](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#pair)，运行 `omw pair --code`，在 Firefox 输入六位数配对码。
 
-<Accordions>
-<Accordion title="网站访问与选用的脚本权限">
+**网站访问与选用的脚本权限**
+
 - 在 `about:addons` 打开**访问所有网站**，才能操作网页、借用标签页、截屏、读取 Cookie、录制网络请求、加入标头及套用预设过滤规则。Firefox 仍会拦截 `about:` 和 addons.mozilla.org 等受保护页面（`restricted_tab`）。
 - 使用 `evaluate` 或带表达式的 `wait` 时，请在配对页面或**设置 → 网页**选择**允许脚本**。未授予 `userScripts` 时，两者会返回 `unsupported`。
 
 未授予网站访问权限时，遇到 204 或 205 响应，`navigate` 可能会等到超时。若网页在操作期间跳转并返回 `outcome_unknown`，请先检查新页面再决定是否重试。
-</Accordion>
-</Accordions>
+
 
 ## Chrome 与 Firefox 并用 [#chrome-and-firefox-together]
 
@@ -582,13 +582,12 @@ omw call --browser firefox research list_tabs
 
 SDK 使用 `connect(session, { browser: "firefox" })`。重新启动后，会话仍会使用原来的浏览器。若要切换，请创建新会话，或先运行 `close_session`。
 
-<Accordions>
-<Accordion title="连接错误">
+**连接错误**
+
 - `session_browser`（409）表示会话已绑定另一个浏览器。同类浏览器的第二个连接也会收到 409。
 - `browser_offline` 表示浏览器已中断连接。运行 `omw status` 检查，若已暂停，请选择**继续**。
 - 只有 Firefox 连接时，CDP 端点会返回 `unsupported`（501）。
-</Accordion>
-</Accordions>
+
 
 ## 动作 [#actions]
 
@@ -616,7 +615,7 @@ SDK 使用 `connect(session, { browser: "firefox" })`。重新启动后，会话
 | `screenshot`                                             | 提取标签页但不激活它；`selector` 与 `fullPage` 需要主框架                                                  |
 | `save_as_pdf`                                            | `unsupported`；`tabs.saveAsPDF` 会打开保存对话框，且不返回 PDF 字节                                        |
 | `network`                                                | 最多 500 个项目；本文超过 1 MiB 时返回 `result_too_large`，Firefox 没有保留的本文返回 `body_unavailable`   |
-| `preset`                                                 | 使用会阻挡的 `webRequest`；见[预设](#presets)                                                              |
+| `preset`                                                 | 使用会阻挡的 `webRequest`；见[预设](https://oh-my-webbridge.github.io/md/zh-cn/firefox/content.md#presets)                                                              |
 | `cdp`、`cdp_attach`、`cdp_detach`、`list_targets`        | `unsupported`；Firefox 没有 CDP                                                                            |
 | `artifact_read`、`artifact_close`                        | `unsupported`；Firefox 的动作不返回 artifact 串流                                                          |
 
@@ -645,15 +644,20 @@ Firefox 预设使用与 Chrome 相同的模式、过滤清单、引擎与会话�
 - 清单加载失败时，请求会不经过滤而通过，`zen` 的类型拦截仍然有效。下一次设置预设时会重新加载清单。
 - 最后一个过滤中的标签页停止过滤 30 秒后，引擎数据即被释放。
 
+
 # Windows (https://oh-my-webbridge.github.io/zh-cn/windows/)
+
+在 Windows 安装 omw，通过 PowerShell、Git Bash 或 WSL 运行命令。
 
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
 
-在 Windows 上运行 `omw.exe` 和浏览器。传递 JSON 参数时，[请用 WSL2、Git Bash 或 Python 3](#choose-a-shell-for-agents)，避免 PowerShell 改写引号。
+在 Windows 上运行 `omw.exe` 和浏览器。传递 JSON 参数时，[请用 WSL2、Git Bash 或 Python 3](https://oh-my-webbridge.github.io/md/zh-cn/windows/content.md#choose-a-shell-for-agents)，避免 PowerShell 改写引号。
 
-<Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows 架构图：PowerShell、Git Bash 与 WSL2 通过回环界面共用原生 omw.exe daemon，并连接 Windows Chrome 或 Firefox。" caption="单一原生 omw.exe daemon 同时服务 PowerShell、Git Bash 与 WSL2。" width={1280} height={360} />
+![Windows 架构图：PowerShell、Git Bash 与 WSL2 通过回环界面共用原生 omw.exe daemon，并连接 Windows Chrome 或 Firefox。](https://oh-my-webbridge.github.io/media/diagrams/windows-paths-flow.png)
+
+单一原生 omw.exe daemon 同时服务 PowerShell、Git Bash 与 WSL2。
 
 ## 系统需求 [#requirements]
 
@@ -693,11 +697,12 @@ omw service install
 
 `omw call SESSION ACTION [JSON|-]` 以 JSON 对象作为参数。参数为 `-` 时，则从 stdin 读取该对象。引号的处理方式决定对象能否完整送达。请依下列顺序，使用 Agent 能运行的第一个 shell：
 
-1. [WSL2](#wsl2)（建议）。可使用 bash 的引号规则，daemon 仍在 Windows 上运行。
-2. [Git Bash](#git-bash)。使用 bash 的引号规则，但要留意路径被改写。
-3. [Python 3](#python-3)。完全不经过 shell 引号。
+1. [WSL2](https://oh-my-webbridge.github.io/md/zh-cn/windows/content.md#wsl2)（建议）。可使用 bash 的引号规则，daemon 仍在 Windows 上运行。
+2. [Git Bash](https://oh-my-webbridge.github.io/md/zh-cn/windows/content.md#git-bash)。使用 bash 的引号规则，但要留意路径被改写。
+3. [Python 3](https://oh-my-webbridge.github.io/md/zh-cn/windows/content.md#python-3)。完全不经过 shell 引号。
 
-<Callout type="error" title="不要在 PowerShell 中以 JSON 参数运行 omw">
+**不要在 PowerShell 中以 JSON 参数运行 omw**
+
 Windows PowerShell 5.1 把参数传给原生程序时，不会跳脱参数内的双引号。这一行
 
 ```powershell
@@ -707,7 +712,7 @@ omw call research navigate '{"url":"https://example.com"}'
 送到 `omw` 时变成 `{url:https://example.com}`，并以 `omw: args must be a JSON object` 失败。PowerShell 7.3 以后改变了原生参数的传递方式（`$PSNativeCommandArgumentPassing`），所以同一行在不同版本上的行为不同。在双引号字符串中，`$` 会展开变量，反引号是转义字符，与 bash 不同。
 
 如果 Agent 的 shell 工具只能运行 PowerShell，请让它以脚本文件运行 `wsl -e bash -lc "..."` 或 Git for Windows 的 `bash`，或运行 `python file.py`。用户本人可以用 PowerShell 运行 `install.ps1`，以及不含 JSON 的命令：`omw start`、`omw status`、`omw pair` 与 `omw doctor`。
-</Callout>
+
 
 ## WSL2 [#wsl2]
 
@@ -791,7 +796,10 @@ print(omw("research", "navigate", url="https://example.com"))
 4. 在**环境变量**中，从用户的 `Path` 移除 `%LOCALAPPDATA%\Programs\oh-my-webbridge`。
 5. 从 Chrome 或 Firefox 移除扩展程序。
 
+
 # 迁移到 oh-my-webbridge (https://oh-my-webbridge.github.io/zh-cn/migration/)
+
+把 Kimi 浏览器扩展程序、MCP 浏览器服务器、浏览器 CLI 与 Playwright 或 Puppeteer 脚本的命令对应到 oh-my-webbridge 的动作。
 
 > **技术预览**
 >
@@ -980,7 +988,10 @@ await task.close();
 
 在扩展程序模式下需要原始协议时，请用 `cdp` 动作发送命令，或以带 Bearer 标头的 WebSocket 客户端打开 `/devtools/page/{tabId}`。请见 [CDP](https://oh-my-webbridge.github.io/md/zh-cn/reference/cdp/content.md)。
 
+
 # CLI (https://oh-my-webbridge.github.io/zh-cn/reference/cli/)
+
+omw daemon 与命令行客户端的命令。
 
 > **技术预览**
 >
@@ -1015,7 +1026,7 @@ await task.close();
 | `omw version`           | 输出 daemon 版本。                                 |
 | `omw help`              | 输出命令清单。                                     |
 
-每个命令成功时以状态码 0 结束。失败时，命令把 `omw: ` 与错误消息印到 stderr，然后以状态码 1 结束。除了 `serve`，每个命令在有更新提醒时都会先把提醒印到 stderr；请见 [update](#update)。
+每个命令成功时以状态码 0 结束。失败时，命令把 `omw: ` 与错误消息印到 stderr，然后以状态码 1 结束。除了 `serve`，每个命令在有更新提醒时都会先把提醒印到 stderr；请见 [update](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#update)。
 
 ## serve [#serve]
 
@@ -1079,7 +1090,7 @@ update: auto; latest 0.3.2, checked 2026-11-29T17:00:00+09:00
 omw setup [--non-interactive] [--skills] [--no-open]
 ```
 
-`omw setup` 会在需要时启动 daemon，并为侦测到的客户端安装或更新技能。若目前没有浏览器个人资料连接，命令会接着运行 [pair](#pair)。若已有个人资料连接，请直接运行 `omw pair` 来配对其他个人资料。
+`omw setup` 会在需要时启动 daemon，并为侦测到的客户端安装或更新技能。若目前没有浏览器个人资料连接，命令会接着运行 [pair](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#pair)。若已有个人资料连接，请直接运行 `omw pair` 来配对其他个人资料。
 
 - `--skills` 只同步技能。daemon 停止时也能使用。
 - `--non-interactive` 启动 daemon 并同步技能，回报浏览器是否已连接后结束。
@@ -1335,7 +1346,10 @@ CLI、daemon、用户服务与 [SDK](https://oh-my-webbridge.github.io/md/zh-cn/
 
 `config.json` 中的 token 是唯一的凭证。任何人读到这个文件，就能操控已配对的浏览器，因此请让这个目录保持私有，也不要在机器之间复制 `config.json`。
 
+
 # 动作 (https://oh-my-webbridge.github.io/zh-cn/reference/actions/)
+
+命令端点、每个浏览器动作、选择器语法与错误码。
 
 > **技术预览**
 >
@@ -1376,7 +1390,7 @@ CLI、daemon、用户服务与 [SDK](https://oh-my-webbridge.github.io/md/zh-cn/
 }
 ```
 
-失败的调用返回 id 与错误，而不是结果，并带有 [错误](#errors) 表格中的 HTTP 状态码：
+失败的调用返回 id 与错误，而不是结果，并带有 [错误](https://oh-my-webbridge.github.io/md/zh-cn/reference/actions/content.md#errors) 表格中的 HTTP 状态码：
 
 ```json
 {
@@ -1800,7 +1814,10 @@ daemon 在内部使用 `cdp_attach`、`cdp_detach`、`artifact_read`、`artifact
 | `browser_error`         | 502  | 扩展程序回报了没有错误码的错误。                                                                                                                                             | 阅读消息，重试一次，然后回报。                                                                                   |
 | `internal`              | 502  | daemon 端的失败，例如编码请求时出错。                                                                                                                                        | 重试。如果持续发生，重新启动 daemon。                                                                            |
 
+
 # JavaScript SDK (https://oh-my-webbridge.github.io/zh-cn/reference/sdk/)
+
+对 daemon 会话发送动作的 Node.js 客户端。
 
 > **技术预览**
 >
@@ -1994,7 +2011,10 @@ const box = await task.call<{ x: number; y: number }>("get", {
 });
 ```
 
+
 # CDP (https://oh-my-webbridge.github.io/zh-cn/reference/cdp/)
+
+通过 daemon 访问 Chrome DevTools Protocol，分为扩展程序模式与原生模式。
 
 > **技术预览**
 >
@@ -2159,7 +2179,10 @@ const browser = await chromium.connectOverCDP("http://127.0.0.1:17373", {
 - 在目前的版本中，Chrome 不接受 `--remote-debugging-port` 与默认个人资料目录并用。请让它指向另一个用户数据目录；请见[远程调试](https://developer.chrome.com/blog/remote-debugging-port)。
 - CDP 回复、事件与 `cdp` 动作的结果，共用桥接器其余部分的 32 MiB 消息上限。动作的参数与任何 `/command` 本文一样，上限为 2 MiB。
 
+
 # 与其他工具比较 (https://oh-my-webbridge.github.io/zh-cn/comparison/)
+
+oh-my-webbridge 与其他让 Agent 使用浏览器的工具有哪些差异，以及 v0.6.0 Track A 实测数据与选型说明。
 
 > **技术预览**
 >
@@ -2167,64 +2190,75 @@ const browser = await chromium.connectOverCDP("http://127.0.0.1:17373", {
 
 本页比较 oh-my-webbridge `0.6.0` 与其他让 Agent 使用浏览器的工具。性能数据来自 GitHub Actions 上的 Chrome for Testing `158.0.8127.107` 实测（Linux 4-vCPU、3 轮顺序轮转的新浏览器实例，commit `45c0ef5`）。功能与架构项目取自各项目的公开文档、发布页面与源代码；只能靠在页面运行任意代码绕过的功能记为不支持。发现错误或新版本时，请开一个 [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues)。要搬移现有设置，请见[迁移到 oh-my-webbridge](https://oh-my-webbridge.github.io/md/zh-cn/migration/content.md)。
 
-<Cards>
-<Card title="默认重用且仅限会话标签页" href="#access-isolation-and-local-security">
+[默认重用且仅限会话标签页](https://oh-my-webbridge.github.io/md/zh-cn/comparison/content.md#access-isolation-and-local-security)
+
 直接通过 Chrome（`chrome.debugger`）与 Firefox（WebExtension
 API）驱动标签页，无须启动独立调试浏览器，并将操作严格隔离在会话与借用标签页内。
-</Card>
 
-<Card title="1.97 ms Eval · 1,055 req/s c16" href="#performance-and-ablation-benchmarks">
+[1.97 ms Eval · 1,055 req/s c16](https://oh-my-webbridge.github.io/md/zh-cn/comparison/content.md#performance-and-ablation-benchmarks)
+
 在 Track A Agent Bridge 实测中领先延迟与并发吞吐，Bridge 进程峰值 PSS 仅 18.3
 MiB，且不带固定计时等待开销。
-</Card>
 
-<Card title="100% 召回率 · 0% 陷阱外泄" href="#performance-and-ablation-benchmarks">
+[100% 召回率 · 0% 陷阱外泄](https://oh-my-webbridge.github.io/md/zh-cn/comparison/content.md#performance-and-ablation-benchmarks)
+
 将 2,000 列稠密网页快照压缩为 36,443 wire tokens 同时维持 100% 召回率，并在 `read_page` 与
 `snapshot` 中完全过滤隐藏的 CSS/ARIA 提示词注入陷阱。
-</Card>
 
-<Card title="何时改用其他工具" href="#ecosystem-landscape-and-tool-chooser">
+[何时改用其他工具](https://oh-my-webbridge.github.io/md/zh-cn/comparison/content.md#ecosystem-landscape-and-tool-chooser)
+
 需要纯 MCP 服务器界面、Playwright/DevTools 性能追踪、按会话隔离的无头 Cookie、Edge
 支持或工具内置模型时，依对应场景选择合适工具。
-</Card>
-</Cards>
+
 
 ## 性能与消融基准测试 [#performance-and-ablation-benchmarks]
 
 基准测试依运行界面分为三条轨道，避免把 Agent Bridge（Track A）与裸引擎程序库（Track B）或云端/登录相依的兼容层（Track C）混为一谈。各项目默认内置的动作稳定等待（如 `playwright-mcp` 默认 `500 ms` `--timeout-settle`、`chrome-devtools-mcp` `100 ms` 导航检查、`kimi-webbridge` 与 `opencode-browse` 约 `1,000 ms` 点击稳定等待）皆维持原样实测。
 
-<Figure src="/media/diagrams/comparison-track-a-metrics.png" alt="Track A 四面板基准对比图：对比 oh-my-webbridge、open-browser-use、kimi-webbridge、agent-browser、opencode-browse、chrome-devtools-mcp 与 playwright-mcp 的延迟、并发吞吐、内存占用与注入防御率。" caption="Track A Agent Bridge 在 Chrome 158（v0.6.0，3 轮轮转，N=120 汇总 eval）的实测：动作延迟、c1–c32 并发扩展、Linux smaps_rollup 内存与防注入隔离。" width={1360} height={840} />
+![Track A 四面板基准对比图：对比 oh-my-webbridge、open-browser-use、kimi-webbridge、agent-browser、opencode-browse、chrome-devtools-mcp 与 playwright-mcp 的延迟、并发吞吐、内存占用与注入防御率。](https://oh-my-webbridge.github.io/media/diagrams/comparison-track-a-metrics.png)
 
-<Figure src="/media/benchmarks/03-layer-waterfall-summary.png" alt="OMW Bridge 从 Raw CDP、MV3 debugger 到完整链路的延迟拆解，以及新版在延迟、吞吐量、内存、Snapshot Token 与隐藏陷阱过滤上的实测提升。" caption="端对端 eval 分层开销（L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 通道）与 PR #99–#104 实测改进总览。" width={1360} height={520} />
+Track A Agent Bridge 在 Chrome 158（v0.6.0，3 轮轮转，N=120 汇总 eval）的实测：动作延迟、c1–c32 并发扩展、Linux smaps_rollup 内存与防注入隔离。
 
-<Tabs items={["延迟与吞吐消融","内存、Token 与安全消融"]}>
-<Tab value="延迟与吞吐消融">
-<Figure src="/media/benchmarks/01-latency-throughput.png" alt="逐项消融测试对比 eval 延迟、表单填写点击延迟，以及 c16 与 c32 并发吞吐量。" caption="2 轮顺序轮转（14 次 Chromium 156 实测）的 Leave-One-Out 延迟与并发吞吐对比。" width={1360} height={640} />
-</Tab>
+![OMW Bridge 从 Raw CDP、MV3 debugger 到完整链路的延迟拆解，以及新版在延迟、吞吐量、内存、Snapshot Token 与隐藏陷阱过滤上的实测提升。](https://oh-my-webbridge.github.io/media/benchmarks/03-layer-waterfall-summary.png)
 
-<Tab value="内存、Token 与安全消融">
-<Figure src="/media/benchmarks/02-memory-tokens-security.png" alt="逐项消融测试对比 daemon 峰值 PSS、页面 V8 JS 堆积变化、2,000 列稠密快照 Token 与召回率，以及隐藏提示词注入外泄率。" caption="内存占用（Linux smaps_rollup PSS 与 V8 JS 堆积增量）、2,000 列稠密快照压缩与隐藏陷阱过滤实测。" width={1360} height={600} />
-</Tab>
-</Tabs>
+端对端 eval 分层开销（L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 通道）与 PR #99–#104 实测改进总览。
+
+**延迟与吞吐消融**
+
+![逐项消融测试对比 eval 延迟、表单填写点击延迟，以及 c16 与 c32 并发吞吐量。](https://oh-my-webbridge.github.io/media/benchmarks/01-latency-throughput.png)
+
+2 轮顺序轮转（14 次 Chromium 156 实测）的 Leave-One-Out 延迟与并发吞吐对比。
+
+**内存、Token 与安全消融**
+
+![逐项消融测试对比 daemon 峰值 PSS、页面 V8 JS 堆积变化、2,000 列稠密快照 Token 与召回率，以及隐藏提示词注入外泄率。](https://oh-my-webbridge.github.io/media/benchmarks/02-memory-tokens-security.png)
+
+内存占用（Linux smaps_rollup PSS 与 V8 JS 堆积增量）、2,000 列稠密快照压缩与隐藏陷阱过滤实测。
+
 
 ## 工具生态定位与选型指南 [#ecosystem-landscape-and-tool-chooser]
 
 现有工具大致分为三类运行架构：在日常桌面浏览器内运行的**已登录扩展程序桥接**、主打独立个人资料或调试追踪的**双模与无头 CDP 引擎**，以及将模型循环包在工具内的**模型绑定或云端运行器**。
 
-<Figure src="/media/diagrams/comparison-tool-chooser.png" alt="12 款浏览器自动化工具的三轨生态全览图与 8 种常见开发情境选型指引。" caption="12 款比较工具的架构分群与依任务需求的快速选型对照。" width={1360} height={860} />
+![12 款浏览器自动化工具的三轨生态全览图与 8 种常见开发情境选型指引。](https://oh-my-webbridge.github.io/media/diagrams/comparison-tool-chooser.png)
 
-<Callout type="info" title="扩展程序商店与本机 Daemon 更新">
+12 款比较工具的架构分群与依任务需求的快速选型对照。
+
+**扩展程序商店与本机 Daemon 更新**
+
 oh-my-webbridge 已在 Chrome 在线应用程序商店与 Firefox
 附加组件商店上架，扩展程序会随商店自动更新；`omw` Go daemon（`8.34 MiB` 可执行文件）则需通过
 `install.sh`、`install.ps1` 或 `omw update`
 独立更新。详见[开始使用](https://oh-my-webbridge.github.io/md/zh-cn/getting-started/content.md#install-the-extension)。
-</Callout>
+
 
 ## 最接近的 6 款工具核心功能比较 [#core-capabilities-of-the-six-closest-tools]
 
 下图依各项目的文档、发布页面与源代码，对 oh-my-webbridge 及 5 款最相近的 CLI/MCP 工具逐项核对 21 项核心功能。
 
-<Figure src="/media/diagrams/comparison-capability-matrix.png" alt="6 款内核工具分组功能热力矩阵：涵盖已登录安全边界、平台与调用界面，以及网页动作与调试能力。" caption="6 款最接近工具的分组内核能力矩阵：已登录范围与安全、支持平台与界面、网页操作与 DevTools 原语。" width={1360} height={920} />
+![6 款内核工具分组功能热力矩阵：涵盖已登录安全边界、平台与调用界面，以及网页动作与调试能力。](https://oh-my-webbridge.github.io/media/diagrams/comparison-capability-matrix.png)
+
+6 款最接近工具的分组内核能力矩阵：已登录范围与安全、支持平台与界面、网页操作与 DevTools 原语。
 
 - **无供应链锁定**：不绑定特定浏览器厂商或特定 AI Harness；可通过 Agent 技能、`omw call`、Node SDK 或带本机 Bearer token 的 HTTP 客户端调用。
 - **任意代码边界**：仅枚举各工具的原生协议能力；必须在页面注入任意 JavaScript 才能绕过实现的功能一律标为不支持。
@@ -2233,7 +2267,9 @@ oh-my-webbridge 已在 Chrome 在线应用程序商店与 Firefox
 
 工具取得你正在使用的浏览器登录状态主要分两条路：**扩展程序模式**通过浏览器 API 操作指定标签页，不需特殊启动旗标；**远程调试**则开放整个浏览器界面。从 Chrome 144 起，在运行中的浏览器必须于 `chrome://inspect/#remote-debugging` 手动允许连接，而 `--remote-debugging-port` 则强制要求使用默认目录以外的个人资料（[远程调试的变更](https://developer.chrome.com/blog/remote-debugging-port)）。
 
-<Figure src="/media/diagrams/comparison-access-isolation.png" alt="扩展程序隔离式桥接与远程调试全浏览器访问架构对比：标注机制、标签页作用域、可见标示与本机验证。" caption="11 款工具的浏览器取用机制、标签页隔离单位、页面可见标示与本机访问控制边界。" width={1360} height={820} />
+![扩展程序隔离式桥接与远程调试全浏览器访问架构对比：标注机制、标签页作用域、可见标示与本机验证。](https://oh-my-webbridge.github.io/media/diagrams/comparison-access-isolation.png)
+
+11 款工具的浏览器取用机制、标签页隔离单位、页面可见标示与本机访问控制边界。
 
 ## 来源 [#sources]
 
@@ -2250,7 +2286,10 @@ oh-my-webbridge 已在 Chrome 在线应用程序商店与 Firefox
 - **Claude in Chrome（`Claude Code 1.0.36+`）**：[Claude Code 文档](https://code.claude.com/docs/en/chrome) 与[入门](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome)。
 - **browser-use（`1.0.2`）与 Stagehand（`4.4.0`）**：[browser-use README](https://github.com/browser-use/browser-use/blob/main/README.md) 与[Stagehand README](https://github.com/browserbase/stagehand/blob/main/README.md)。
 
+
 # 架构 (https://oh-my-webbridge.github.io/zh-cn/architecture/)
+
+omw daemon 与浏览器扩展程序如何分工，以及一个命令如何抵达标签页。
 
 > **技术预览**
 >
@@ -2258,7 +2297,9 @@ oh-my-webbridge 已在 Chrome 在线应用程序商店与 Firefox
 
 oh-my-webbridge 由两个进程组成。daemon `omw` 是 Go 二进制文件，监听 `127.0.0.1:17373`。扩展程序在 Chrome 或 Firefox 内运行，通过浏览器 API 操作标签页。Agent、CLI 与 SDK 通过 HTTP 调用 daemon；daemon 通过 WebSocket 调用扩展程序。
 
-<Figure src="/media/diagrams/architecture-overview.png" alt="系统架构图：CLI 与 SDK 通过本机回环 HTTP 调用 Go daemon，daemon 经由加密的 omw.v2 WebSocket 路由至 Chrome 与 Firefox MV3 扩展程序，并与个人标签页隔离。" caption="本机架构与信任边界：回环 HTTP 验证、加密的 omw.v2 扩展程序通道，以及任务标签页、借用标签页与个人标签页之间的隔离。" width={1280} height={520} />
+![系统架构图：CLI 与 SDK 通过本机回环 HTTP 调用 Go daemon，daemon 经由加密的 omw.v2 WebSocket 路由至 Chrome 与 Firefox MV3 扩展程序，并与个人标签页隔离。](https://oh-my-webbridge.github.io/media/diagrams/architecture-overview.png)
+
+本机架构与信任边界：回环 HTTP 验证、加密的 omw.v2 扩展程序通道，以及任务标签页、借用标签页与个人标签页之间的隔离。
 
 ## 组件 [#components]
 
@@ -2322,7 +2363,7 @@ daemon 只能从它所在的机器连接，token 是唯一的凭证。
 - CLI 与 SDK 以 `Authorization: Bearer` 发送 token。URL 中不会出现 token。
 - `GET /ping` 回报版本和进行中的 Pair v1 配对信息。本机链接 `/pair/launch` 会打开该次配对的设置页面。扩展程序提出配对请求后，用户比对验证码并在终端确认，获准的扩展程序即可领取连接信息。两种配对方式请见 [CLI 参考](https://oh-my-webbridge.github.io/md/zh-cn/reference/cli/content.md#pair)。
 - 手动配对时，`POST /pair` 需要扩展程序来源，并以六位数配对码换取 token 与 daemon 的通道密钥。
-- 扩展程序连接经过加密，请见[加密的扩展程序连接](#encrypted-extension-connection)。token 不会经过该 socket。
+- 扩展程序连接经过加密，请见[加密的扩展程序连接](https://oh-my-webbridge.github.io/md/zh-cn/architecture/content.md#encrypted-extension-connection)。token 不会经过该 socket。
 - 配对码的有效期为 5 分钟，可尝试 5 次。
 - 配置目录以 0700 权限创建。存放 token 的 `config.json` 先写入暂存盘，再以 0600 权限原子性地发布。
 - token 授予浏览器的完整控制权：任何标签页中的页面 JavaScript、原始 CDP，以及写入你指定之绝对路径的文件。它无法把你与以同一个操作系统用户运行的其他进程隔离，而且个人资料的 cookie 对每个标签页都可用。
@@ -2368,7 +2409,10 @@ daemon 仍接受加密功能推出前的扩展程序版本以 `omw.v1` 连接，
 | PDF 输出                                                                          | 100 MiB                                                                 |
 | 成品文件                                                                          | 先写入暂存盘，再以 0600 权限写成，绝不覆写既有路径                      |
 
+
 # 开发 (https://oh-my-webbridge.github.io/zh-cn/development/)
+
+仓库结构、工具链、构建输出、测试命令与发布流程。
 
 > **技术预览**
 >
@@ -2511,7 +2555,10 @@ zh-CN 的转换先套用 OpenCC 的词汇表（`twp` 转 `cn`），再套用 `sc
 
 本项目采用 Apache-2.0 授权。`NOTICE` 存放声明，`THIRD_PARTY.md` 列出所打包的过滤清单与 npm 套件。扩展程序构建在 `licenses/` 下附上完整的授权文字。
 
+
 # 隐私权 (https://oh-my-webbridge.github.io/zh-cn/privacy/)
+
+扩展程序与 daemon 读取哪些数据、数据送往何处，以及在磁盘上保存哪些内容。
 
 > **技术预览**
 >

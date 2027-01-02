@@ -2,6 +2,10 @@
 
 > 本機 daemon 與瀏覽器擴充功能，讓 Agent 或指令碼在你平常使用的 Chrome 或 Firefox 裏工作。
 
+[Full documentation (繁體中文（香港）)](https://oh-my-webbridge.github.io/md/zh-hk/llms-full.txt)
+
+[Sitemap](https://oh-my-webbridge.github.io/sitemap.xml) · [Source code](https://github.com/oh-my-webbridge/oh-my-webbridge)
+
 <tips>
 This index lists the pages in 繁體中文（香港） (zh-hk). Each language has its own index at `https://oh-my-webbridge.github.io/md/[language code]/llms.txt`:
 

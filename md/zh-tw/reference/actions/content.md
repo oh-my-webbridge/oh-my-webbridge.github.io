@@ -1,5 +1,7 @@
 # 動作 (https://oh-my-webbridge.github.io/zh-tw/reference/actions/)
 
+指令端點、每個瀏覽器動作、選擇器語法與錯誤碼。
+
 > **技術預覽**
 >
 > 更新前請先閱讀發行說明。**後續版本將包含不相容的變更。**
@@ -39,7 +41,7 @@
 }
 ```
 
-失敗的呼叫回傳 id 與錯誤，而不是結果，並帶有 [錯誤](#errors) 表格中的 HTTP 狀態碼：
+失敗的呼叫回傳 id 與錯誤，而不是結果，並帶有 [錯誤](https://oh-my-webbridge.github.io/md/zh-tw/reference/actions/content.md#errors) 表格中的 HTTP 狀態碼：
 
 ```json
 {

@@ -1,5 +1,7 @@
 # CDP (https://oh-my-webbridge.github.io/zh-mo/reference/cdp/)
 
+透過 daemon 存取 Chrome DevTools Protocol，分為擴充功能模式與原生模式。
+
 > **技術預覽**
 >
 > 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**

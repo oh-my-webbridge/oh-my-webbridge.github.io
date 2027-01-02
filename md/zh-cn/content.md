@@ -1,17 +1,18 @@
 # oh-my-webbridge (https://oh-my-webbridge.github.io/zh-cn/)
 
+本机 daemon 加上浏览器扩展程序，让 Agent 或脚本在你平常使用的 Chrome 或 Firefox 里工作。
+
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
 
-<StoreLinks>
 [安装 Chrome 扩展程序](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
 [安装 Firefox 扩展程序](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
+
 
 [安装 daemon 并配对浏览器](https://oh-my-webbridge.github.io/md/zh-cn/getting-started/content.md#install-the-daemon)。标签页沿用目前的登录状态、Cookie 和扩展程序。daemon 只监听 `127.0.0.1:17373`。
 
-<Demo name="activity-form" alt="Agent 在借用的标签页中玩 The Password Game：指针与焦点框标出密码字段，密码逐字出现，规则一条接一条变成绿色。" />
+[![Agent 在借用的标签页中玩 The Password Game：指针与焦点框标出密码字段，密码逐字出现，规则一条接一条变成绿色。](https://oh-my-webbridge.github.io/media/activity-form.zh-cn.png)](https://oh-my-webbridge.github.io/media/activity-form.zh-cn.mp4)
 
 ## Agent 能做什么 [#what-an-agent-can-do]
 

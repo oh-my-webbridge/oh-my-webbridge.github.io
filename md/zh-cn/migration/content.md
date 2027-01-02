@@ -1,5 +1,7 @@
 # 迁移到 oh-my-webbridge (https://oh-my-webbridge.github.io/zh-cn/migration/)
 
+把 Kimi 浏览器扩展程序、MCP 浏览器服务器、浏览器 CLI 与 Playwright 或 Puppeteer 脚本的命令对应到 oh-my-webbridge 的动作。
+
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**

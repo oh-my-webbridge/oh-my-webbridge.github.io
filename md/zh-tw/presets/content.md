@@ -1,5 +1,7 @@
 # 頁面預設集 (https://oh-my-webbridge.github.io/zh-tw/presets/)
 
+以 anti-ad、zen 與 none 預設集，控制工作階段所擁有的分頁可以發出哪些網路請求。
+
 > **技術預覽**
 >
 > 更新前請先閱讀發行說明。**後續版本將包含不相容的變更。**
@@ -12,15 +14,14 @@
 | `zen`     | `anti-ad` 加上資源類型限制 | 選用，`zen` 封鎖指令碼時略過 | 靜態頁面或封存頁面、大量閱讀         |
 | `none`    | 不做預設集攔截             | 關閉                         | 被預設集弄壞的頁面，或不要過濾的執行 |
 
-<Tabs items={["anti-ad","none"]}>
-<Tab value="anti-ad">
-<Demo name="presets" still alt="任務分頁中的新聞首頁套用 anti-ad 預設集：報導占滿頁面，廣告版位都不見了。" />
-</Tab>
+**anti-ad**
 
-<Tab value="none">
-<Demo name="presets-none" still alt="同一個新聞首頁，預設集設為 none：橫幅廣告、側欄方塊與資訊流中的方塊都顯示廣告。" />
-</Tab>
-</Tabs>
+![任務分頁中的新聞首頁套用 anti-ad 預設集：報導占滿頁面，廣告版位都不見了。](https://oh-my-webbridge.github.io/media/presets.png)
+
+**none**
+
+![同一個新聞首頁，預設集設為 none：橫幅廣告、側欄方塊與資訊流中的方塊都顯示廣告。](https://oh-my-webbridge.github.io/media/presets-none.png)
+
 
 ## 設定預設集 [#set-a-preset]
 

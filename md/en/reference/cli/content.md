@@ -1,5 +1,7 @@
 # CLI (https://oh-my-webbridge.github.io/en/reference/cli/)
 
+Commands of the omw daemon and command line client.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
@@ -33,7 +35,7 @@ You can use `contributor`, `stats` and `report-issue` to manage local statistics
 | `omw version`           | Print the daemon version.                                        |
 | `omw help`              | Print the command list.                                          |
 
-Every command exits with status 0 on success. On failure it prints `omw: ` and the error to stderr, then exits with status 1. Every command except `serve` first prints an update reminder on stderr when one applies; see [update](#update).
+Every command exits with status 0 on success. On failure it prints `omw: ` and the error to stderr, then exits with status 1. Every command except `serve` first prints an update reminder on stderr when one applies; see [update](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#update).
 
 ## serve [#serve]
 
@@ -97,7 +99,7 @@ update: auto; latest 0.3.2, checked 2026-11-29T17:00:00+09:00
 omw setup [--non-interactive] [--skills] [--no-open]
 ```
 
-`omw setup` starts the daemon if needed and installs or refreshes the skill for detected clients. If no browser profile is connected, it runs [pair](#pair). To add another profile when one is already connected, run `omw pair` directly.
+`omw setup` starts the daemon if needed and installs or refreshes the skill for detected clients. If no browser profile is connected, it runs [pair](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair). To add another profile when one is already connected, run `omw pair` directly.
 
 - `--skills` only syncs skills. It works while the daemon is stopped.
 - `--non-interactive` starts the daemon and syncs skills, then reports whether a browser is connected and exits.

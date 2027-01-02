@@ -1,12 +1,16 @@
 # Windows (https://oh-my-webbridge.github.io/en/windows/)
 
+Install omw on Windows and run it from PowerShell, Git Bash or WSL.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
 
-Run `omw.exe` and the browser on Windows. For JSON arguments, [use WSL2, Git Bash or Python 3](#choose-a-shell-for-agents) to avoid PowerShell quoting issues.
+Run `omw.exe` and the browser on Windows. For JSON arguments, [use WSL2, Git Bash or Python 3](https://oh-my-webbridge.github.io/md/en/windows/content.md#choose-a-shell-for-agents) to avoid PowerShell quoting issues.
 
-<Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows setup architecture showing PowerShell, Git Bash, and WSL2 connecting to the native Windows omw.exe daemon and Windows Chrome or Firefox." caption="One native omw.exe daemon serves PowerShell, Git Bash, and WSL2 over loopback." width={1280} height={360} />
+![Windows setup architecture showing PowerShell, Git Bash, and WSL2 connecting to the native Windows omw.exe daemon and Windows Chrome or Firefox.](https://oh-my-webbridge.github.io/media/diagrams/windows-paths-flow.png)
+
+One native omw.exe daemon serves PowerShell, Git Bash, and WSL2 over loopback.
 
 ## Requirements [#requirements]
 
@@ -46,11 +50,12 @@ The command writes the value `oh-my-webbridge` under `HKCU\Software\Microsoft\Wi
 
 `omw call SESSION ACTION [JSON|-]` takes the arguments as a JSON object, or reads the object from stdin when the argument is `-`. Quoting decides whether the object arrives intact. Use the first shell in this list that your agent can run:
 
-1. [WSL2](#wsl2) (recommended). Bash quoting works, and the daemon still runs on Windows.
-2. [Git Bash](#git-bash). Bash quoting, with path rewriting to watch for.
-3. [Python 3](#python-3). No shell quoting at all.
+1. [WSL2](https://oh-my-webbridge.github.io/md/en/windows/content.md#wsl2) (recommended). Bash quoting works, and the daemon still runs on Windows.
+2. [Git Bash](https://oh-my-webbridge.github.io/md/en/windows/content.md#git-bash). Bash quoting, with path rewriting to watch for.
+3. [Python 3](https://oh-my-webbridge.github.io/md/en/windows/content.md#python-3). No shell quoting at all.
 
-<Callout type="error" title="Do not pass JSON arguments to omw from PowerShell">
+**Do not pass JSON arguments to omw from PowerShell**
+
 Windows PowerShell 5.1 passes arguments to native programs without escaping the double quotes inside them. This line
 
 ```powershell
@@ -60,7 +65,7 @@ omw call research navigate '{"url":"https://example.com"}'
 reaches `omw` as `{url:https://example.com}` and fails with `omw: args must be a JSON object`. PowerShell 7.3 and later changed how native arguments are passed (`$PSNativeCommandArgumentPassing`), so the same line behaves differently across versions. In double-quoted strings, `$` expands variables and the backtick is the escape character, which differs from bash.
 
 If the agent's shell tool runs only PowerShell, have it run `wsl -e bash -lc "..."` or `bash` from Git for Windows on a script file, or run `python file.py`. People can use PowerShell for `install.ps1` and for commands without JSON: `omw start`, `omw status`, `omw pair` and `omw doctor`.
-</Callout>
+
 
 ## WSL2 [#wsl2]
 

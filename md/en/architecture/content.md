@@ -1,12 +1,16 @@
 # Architecture (https://oh-my-webbridge.github.io/en/architecture/)
 
+How the omw daemon and the browser extension split work, and how a command reaches a tab.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 Two processes make up oh-my-webbridge. The daemon `omw` is a Go binary that listens on `127.0.0.1:17373`. The extension runs inside Chrome or Firefox and drives tabs through browser APIs. Agents, the CLI and the SDK call the daemon over HTTP; the daemon calls the extension over a WebSocket.
 
-<Figure src="/media/diagrams/architecture-overview.png" alt="Architecture overview showing CLI/SDK clients talking to the local Go daemon over loopback HTTP, the daemon routing encrypted omw.v2 WebSockets to Chrome and Firefox MV3 extensions, and isolated task tabs." caption="Local-only architecture: loopback HTTP admission, encrypted omw.v2 extension channels, and strict isolation between owned task tabs, borrowed tabs, and personal tabs." width={1280} height={520} />
+![Architecture overview showing CLI/SDK clients talking to the local Go daemon over loopback HTTP, the daemon routing encrypted omw.v2 WebSockets to Chrome and Firefox MV3 extensions, and isolated task tabs.](https://oh-my-webbridge.github.io/media/diagrams/architecture-overview.png)
+
+Local-only architecture: loopback HTTP admission, encrypted omw.v2 extension channels, and strict isolation between owned task tabs, borrowed tabs, and personal tabs.
 
 ## Components [#components]
 
@@ -70,7 +74,7 @@ The daemon is reachable only from the machine it runs on, and the token is the o
 - The CLI and the SDK send the token as `Authorization: Bearer`. No token appears in the URL.
 - `GET /ping` reports the version and any active Pair v1 session. The local `/pair/launch` link opens setup for that session. The extension proposes a pairing, the user compares verification codes and confirms in the terminal, then the approved extension claims its connection details. The [CLI reference](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair) covers both modes.
 - For manual pairing, `POST /pair` requires an extension origin and redeems the six-digit code for the token and the daemon's channel key.
-- The extension connection is encrypted; see [Encrypted extension connection](#encrypted-extension-connection). The token never crosses that socket.
+- The extension connection is encrypted; see [Encrypted extension connection](https://oh-my-webbridge.github.io/md/en/architecture/content.md#encrypted-extension-connection). The token never crosses that socket.
 - A pairing code is valid for 5 minutes and 5 attempts.
 - The config directory is created with mode 0700. `config.json`, which holds the token, is written to a temporary file and published atomically with mode 0600.
 - The token grants full control of the browser: page JavaScript in any tab, raw CDP, and file writes to the absolute paths you name. It does not isolate you from another process running as the same OS user, and the profile's cookies are available to every tab.

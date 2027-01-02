@@ -1,5 +1,7 @@
 # Migrate to oh-my-webbridge (https://oh-my-webbridge.github.io/en/migration/)
 
+Map the commands of the Kimi browser extension, MCP browser servers, browser CLIs and Playwright or Puppeteer scripts to oh-my-webbridge actions.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**

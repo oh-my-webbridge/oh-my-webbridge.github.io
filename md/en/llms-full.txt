@@ -1,17 +1,18 @@
 # oh-my-webbridge (https://oh-my-webbridge.github.io/en/)
 
+A local daemon and browser extensions that let an agent or script work in the Chrome or Firefox you already use.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
 
-<StoreLinks>
 [Add to Chrome](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
 [Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
+
 
 [Install the daemon and pair your browser](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#install-the-daemon). Tabs share your current profile’s logins, cookies and extensions. The daemon listens only on `127.0.0.1:17373`.
 
-<Demo name="activity-form" alt="An agent plays The Password Game in a borrowed tab: its pointer and a focus frame mark the password field, the password appears one character at a time, and the rules turn green one after another." />
+[![An agent plays The Password Game in a borrowed tab: its pointer and a focus frame mark the password field, the password appears one character at a time, and the rules turn green one after another.](https://oh-my-webbridge.github.io/media/activity-form.png)](https://oh-my-webbridge.github.io/media/activity-form.mp4)
 
 ## What an agent can do [#what-an-agent-can-do]
 
@@ -29,7 +30,10 @@
 - [Agent activity](https://oh-my-webbridge.github.io/md/en/activity/content.md): the glow, focus frame and toolbar icon that mark a tab an agent controls.
 - [Actions](https://oh-my-webbridge.github.io/md/en/reference/actions/content.md): every action, its arguments and the errors it returns.
 
+
 # Getting started (https://oh-my-webbridge.github.io/en/getting-started/)
+
+Install the daemon and the browser extension, pair a browser and run the first commands.
 
 > **Developer preview**
 >
@@ -37,12 +41,11 @@
 
 ## Install the extension [#install-the-extension]
 
-<StoreLinks>
 [Add to Chrome](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
 [Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
 
-You can pair both browsers with one daemon. [Load a local build](#manual-installation).
+
+You can pair both browsers with one daemon. [Load a local build](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#manual-installation).
 
 ## Requirements [#requirements]
 
@@ -52,15 +55,15 @@ You can pair both browsers with one daemon. [Load a local build](#manual-install
 
 ## Install the daemon [#install-the-daemon]
 
-<Tabs items={["Install script","Release archive","Build from source"]}>
-<Tab value="Install script">
-<UnixShell /> **macOS, Linux, WSL & Git Bash**
+**Install script**
+
+ **macOS, Linux, WSL & Git Bash**
 
 ```sh
 curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash
 ```
 
-<PowerShell /> **Windows PowerShell**
+ **Windows PowerShell**
 
 ```powershell
 irm https://oh-my-webbridge.github.io/install.ps1 | iex
@@ -87,9 +90,9 @@ curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash -s -- --service
 ```
 
 `OMW_VERSION` and `OMW_INSTALL_DIR` set the version and directory for both scripts. From Git Bash and WSL, `install.sh` installs the Windows `omw.exe`, because the browser runs on Windows; WSL also links `~/.local/bin/omw` to it. [Windows](https://oh-my-webbridge.github.io/md/en/windows/content.md) covers shells, paths and the login entry.
-</Tab>
 
-<Tab value="Release archive">
+**Release archive**
+
 Download the archive for your platform from the [releases page](https://github.com/oh-my-webbridge/oh-my-webbridge/releases) and check it against the `SHA256SUMS` file from the same release: `omw-<version>-<os>-<arch>.tar.gz` or `.tar.zst` for macOS and Linux, `omw-<version>-windows-<arch>.zip` for Windows. Unpack it:
 
 ```sh
@@ -97,9 +100,9 @@ tar -xzf omw-<version>-darwin-arm64.tar.gz -C "$HOME/.local"
 ```
 
 The archive holds `bin/omw` (`bin/omw.exe` on Windows), `README.md` and the license files. Keep the binary on your `PATH`; the login service records that path.
-</Tab>
 
-<Tab value="Build from source">
+**Build from source**
+
 Build from the repository root:
 
 ```sh
@@ -109,68 +112,55 @@ go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
 ```
 
 `pnpm run build` writes the Chrome extension to `dist/extension`, the Firefox extension to `dist/extension-firefox` and the SDK to `dist/sdk.mjs`.
-</Tab>
-</Tabs>
+
 
 ## Manual installation [#manual-installation]
 
-<Accordions>
-<Accordion title="Update an existing installation">
-The browser updates store extensions. Update the [daemon and agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases) separately. Restart the service or run `omw stop` and `omw start`. Keep your pairing and run `omw doctor` to check compatibility.
-</Accordion>
+**Update an existing installation**
 
-<Accordion title="Load a Chrome build manually">
-<Steps>
-<Step>
+The browser updates store extensions. Update the [daemon and agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases) separately. Restart the service or run `omw stop` and `omw start`. Keep your pairing and run `omw doctor` to check compatibility.
+
+
+**Load a Chrome build manually**
+
 #### Prepare the extension folder [#prepare-the-extension-folder]
 
 Extract `omw-<version>-chrome-mv3.tar.zst` after checking it against `SHA256SUMS`, or use `dist/extension` from a source build. The folder contains `manifest.json` at its root.
-</Step>
 
-<Step>
 #### Load the folder in Chrome [#load-the-folder-in-chrome]
 
 Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select the extension folder.
-</Step>
-</Steps>
-</Accordion>
 
-<Accordion title="Load a Firefox build manually">
+
+**Load a Firefox build manually**
+
 Follow the [temporary or self-distributed installation steps](https://oh-my-webbridge.github.io/md/en/firefox/content.md#manual-installation). Temporary add-ons are removed when Firefox exits.
-</Accordion>
-</Accordions>
+
 
 ## Set up the browser [#set-up-the-browser]
 
 Installing the extension opens the setup page. The popup reopens it with **Open setup** when the browser is not paired, the daemon is not running, or the daemon refuses the connection.
 
-<Steps>
-<Step>
 ### Start the daemon [#start-the-daemon]
 
 Run [`omw setup`](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#setup) in your terminal to start the daemon, sync skills and begin pairing. If you installed with `--no-skill` or `-NoSkill`, use `omw start` followed by `omw pair` to keep the skill directories unchanged.
-</Step>
 
-<Step>
 ### Pair this browser [#pair-this-browser]
 
 When the setup page opens, compare its verification code with the `SAS` code in the terminal. Confirm in the terminal only if they match. If your browser is already open on the setup page, choose **Request pairing**. To add another profile, run `omw pair --no-open` and open the printed link in that profile.
 
 For manual pairing, run `omw pair --code` and enter the six digits in the extension. The code expires after 5 minutes or 5 failed attempts. Starting another pairing session replaces the current one.
-</Step>
 
-<Step>
 ### Try it with an agent [#try-it-with-an-agent]
 
-Check the skill directories on the setup page. If your client is missing, run `omw setup --skills` or [specify its directory](#install-the-agent-skill). Ask the agent to summarize the active tab.
-</Step>
-</Steps>
+Check the skill directories on the setup page. If your client is missing, run `omw setup --skills` or [specify its directory](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#install-the-agent-skill). Ask the agent to summarize the active tab.
+
 
 Firefox adds a step of its own before the last one, **Allow scripts**, whose button carries the same label. The `evaluate` action needs the optional user script permission; you can grant it there, or later under **Settings**, then **Pages**.
 
 The extension pages, the popup and the toolbar tooltip use the language of the browser. To choose another language, open the language menu in the top bar on the setup or settings page. The extension has English, Traditional Chinese (Taiwan, Hong Kong and Macau) and Simplified Chinese.
 
-<Demo name="setup" alt="The setup page with its steps, the pairing code field and the connected state." />
+[![The setup page with its steps, the pairing code field and the connected state.](https://oh-my-webbridge.github.io/media/setup.png)](https://oh-my-webbridge.github.io/media/setup.mp4)
 
 ## Start at login [#start-at-login]
 
@@ -231,11 +221,14 @@ firefox: not connected
 
 `omw status` prints the same status JSON and browser lines without the config path. Both exit nonzero when the daemon does not answer.
 
-<Callout type="warn" title="The token is the browser credential">
+**The token is the browser credential**
+
 `omw connection` prints the daemon endpoint and token. Anyone who has the token can drive both paired browsers, so keep it out of logs and chat. To pair without the six-digit code, paste the 64 hex characters under **Settings**, then **Advanced**, then **Daemon token**.
-</Callout>
+
 
 # Sessions and tabs (https://oh-my-webbridge.github.io/en/sessions/)
+
+How an agent splits work into sessions, how tabs are opened, grouped and borrowed, and the limits that apply.
 
 > **Developer preview**
 >
@@ -243,11 +236,13 @@ firefox: not connected
 
 A session is the unit of work in oh-my-webbridge. Every command names a session, and the daemon routes it to the tabs that session holds. Tabs opened by a session sit in a tab group titled with the session name or the title the agent passed, so a task's pages stay together and apart from the pages you use.
 
-<Demo name="activity-read" alt="Session demo reads an article in the tab it opened: the page scrolls from section to section, and the chip in the corner names the session." />
+[![Session demo reads an article in the tab it opened: the page scrolls from section to section, and the chip in the corner names the session.](https://oh-my-webbridge.github.io/media/activity-read.png)](https://oh-my-webbridge.github.io/media/activity-read.mp4)
 
 ## One session per task [#one-session-per-task]
 
-<Figure src="/media/diagrams/sessions-lifecycle.png" alt="Comparison of owned task tabs versus borrowed user tabs, showing FIFO per-session execution, recovery reserve, and non-destructive release." caption="Owned task tabs open and clean up automatically; borrowed user tabs stay open and are released back untouched." width={1280} height={440} />
+![Comparison of owned task tabs versus borrowed user tabs, showing FIFO per-session execution, recovery reserve, and non-destructive release.](https://oh-my-webbridge.github.io/media/diagrams/sessions-lifecycle.png)
+
+Owned task tabs open and clean up automatically; borrowed user tabs stay open and are released back untouched.
 
 Give each task its own session name and reuse it for everything the task does. Tasks that run at the same time use different names. Each session keeps its own tabs, tab group, current tab, presets and frame selection. The browser runs commands from different sessions at the same time.
 
@@ -326,17 +321,21 @@ When a limit is reached the command fails with `busy` and HTTP 429 instead of wa
 
 `timeoutMs` covers the whole request, including time spent waiting in the session queue. A request that expires or is cancelled before the transport write starts returns `command_not_sent`. After the write, a timeout, cancellation, or browser disconnect can return `outcome_unknown`; the message names the cause. The action may already have reached the page: a click may have happened, a form may be submitted. A `wait` whose condition does not hold fails with `wait_timeout` just before the deadline instead; it does not change the page.
 
-<Callout type="warn" title="Retrying after outcome_unknown">
+**Retrying after outcome_unknown**
+
 Observe the page before reusing a command. `snapshot`, `read_page`, the tab URL, `get` and the
 network log show what the page did. Send a command again only when the state shows the action did
 not happen, and never replay a payment, publish or submit automatically.
-</Callout>
+
 
 ## Logins come from your profile [#logins-come-from-your-profile]
 
 Task tabs and borrowed tabs use their browser profile's site data. Two sessions using the same cookie store share that site's login. Clearing its cookies or signing out can affect both tasks. In Firefox, a borrowed tab can belong to a container with its own cookie store.
 
+
 # Agent activity (https://oh-my-webbridge.github.io/en/activity/)
+
+What the toolbar icon, the popup and the activity layer show while an agent controls a tab, and how to turn the layer off.
 
 > **Developer preview**
 >
@@ -344,7 +343,7 @@ Task tabs and borrowed tabs use their browser profile's site data. Two sessions 
 
 An agent works in tabs of your own browser, so the extension marks the tab it controls. The mark appears in the toolbar icon, the popup and the activity layer drawn over the page.
 
-<Demo name="activity-form" alt="An agent plays The Password Game: the tab shows an edge glow, the agent's pointer and a focus frame mark the password field, and the password grows one character at a time as each rule appears." />
+[![An agent plays The Password Game: the tab shows an edge glow, the agent's pointer and a focus frame mark the password field, and the password grows one character at a time as each rule appears.](https://oh-my-webbridge.github.io/media/activity-form.png)](https://oh-my-webbridge.github.io/media/activity-form.mp4)
 
 ## Toolbar icon [#toolbar-icon]
 
@@ -364,7 +363,7 @@ While connected, the popup starts with a row labeled "This tab". It reads "Not c
 
 Below the row is a prompt for your agent with a copy button. It shows suggestions for the active tab in turn, a new one every six seconds, starting with the ones that fit the page best. The popup picks them from the address, the title and what the page holds, such as tables, form fields, code blocks, a video or selected text. The pointer or the focus on the prompt holds the current suggestion; once you edit the prompt, it keeps your text.
 
-<Demo name="popup" alt="The popup over The Password Game, which an agent is playing: Connected, This tab reads Session demo, a suggested prompt with a copy button, and Pause and Settings buttons." still />
+![The popup over The Password Game, which an agent is playing: Connected, This tab reads Session demo, a suggested prompt with a copy button, and Pause and Settings buttons.](https://oh-my-webbridge.github.io/media/popup.png)
 
 ## On the page [#on-the-page]
 
@@ -388,13 +387,16 @@ The focus frame stays for a moment after the action finishes, so a run of clicks
 
 ## Turn it off [#turn-it-off]
 
-<Demo name="settings" alt="The settings page with Connection, Pages and Advanced groups. Show agent activity is on." still />
+![The settings page with Connection, Pages and Advanced groups. Show agent activity is on.](https://oh-my-webbridge.github.io/media/settings.png)
 
 Under **Settings**, then **Pages**, turn off **Show agent activity**. The layer disappears from every controlled tab at once and is not drawn on tabs that sessions claim later. Agents keep working, and the toolbar icon and the popup row still show which session controls the tab. Turn the switch on again to draw the layer on the tabs that are still controlled.
 
 The layer follows the system's reduced motion and reduced transparency settings: the glow stops pulsing, the focus frame and the pointer move without gliding, and the chip switches to a solid background.
 
+
 # Page presets (https://oh-my-webbridge.github.io/en/presets/)
+
+Control which network requests the tabs a session owns may make with the anti-ad, zen and none presets.
 
 > **Developer preview**
 >
@@ -408,15 +410,14 @@ A preset is part of the session configuration. It applies to the task tabs the s
 | `zen`     | `anti-ad` plus resource type restrictions | Optional, skipped when `zen` blocks scripts | Static or archive pages, bulk reading             |
 | `none`    | No preset interception                    | Off                                         | Pages a preset breaks, or a run without filtering |
 
-<Tabs items={["anti-ad","none"]}>
-<Tab value="anti-ad">
-<Demo name="presets" still alt="A news front page in a task tab with the anti-ad preset: the stories fill the page and the ad slots are gone." />
-</Tab>
+**anti-ad**
 
-<Tab value="none">
-<Demo name="presets-none" still alt="The same news front page with the preset set to none: a leaderboard, a sidebar box and an in-feed box show ads." />
-</Tab>
-</Tabs>
+![A news front page in a task tab with the anti-ad preset: the stories fill the page and the ad slots are gone.](https://oh-my-webbridge.github.io/media/presets.png)
+
+**none**
+
+![The same news front page with the preset set to none: a leaderboard, a sidebar box and an in-feed box show ads.](https://oh-my-webbridge.github.io/media/presets-none.png)
+
 
 ## Set a preset [#set-a-preset]
 
@@ -512,7 +513,10 @@ A tab with no installed preset state reports `name: "none"`, `network: false`, `
 
 The Firefox build uses the same modes, lists and session settings. Network filtering runs in blocking `webRequest` listeners, environment injection is unavailable, and a blocked top-level page keeps the tab on its current page. [Firefox](https://oh-my-webbridge.github.io/md/en/firefox/content.md#presets) covers the differences.
 
+
 # Firefox (https://oh-my-webbridge.github.io/en/firefox/)
+
+Firefox 153 or later. If you already use Chrome, keep the same omw daemon.
 
 > **Developer preview**
 >
@@ -520,14 +524,13 @@ The Firefox build uses the same modes, lists and session settings. Network filte
 
 ## Install [#install]
 
-<StoreLinks>
 [Add to Firefox](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
+
 
 New to omw? [Install the daemon](https://oh-my-webbridge.github.io/en/getting-started/#install-the-daemon) on the same computer.
 
-<Accordions>
-<Accordion title="Load a local build or sign an XPI" id="manual-installation">
+**Load a local build or sign an XPI** [#manual-installation]
+
 Each release has two Firefox files. Check both against `SHA256SUMS`.
 
 - `omw-<version>-firefox-mv3.tar.zst` holds the extension directory. Extract it with `zstd -dc archive.tar.zst | tar -xf - -C <directory>`.
@@ -553,8 +556,7 @@ Firefox Release and Beta install only extensions signed by Mozilla. A signed ext
 AMO validates each submission before it signs it. Signing can take up to 24 hours, and each version needs its own signature.
 
 Firefox ESR, Developer Edition, Nightly and unbranded builds install the unsigned `.xpi` when `xpinstall.signatures.required` is `false` in `about:config`.
-</Accordion>
-</Accordions>
+
 
 ## Pairing and permissions [#pairing-and-permissions]
 
@@ -564,14 +566,13 @@ Firefox ESR, Developer Edition, Nightly and unbranded builds install the unsigne
 
 To [pair manually](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair), run `omw pair --code` and enter the six digits in Firefox.
 
-<Accordions>
-<Accordion title="Website access and optional script permissions">
+**Website access and optional script permissions**
+
 - **Access to all websites** in `about:addons` enables page actions, borrowing tabs, screenshots, cookies, network recording, extra headers and preset filtering. Firefox still blocks protected pages such as `about:` and addons.mozilla.org (`restricted_tab`).
 - For `evaluate` or `wait` with an expression, choose **Allow scripts** during setup or under **Settings → Pages**. Without `userScripts`, both return `unsupported`.
 
 Without website access, a 204 or 205 response can leave `navigate` waiting until its deadline. If a page navigates during an action, check the new page before retrying an `outcome_unknown` result.
-</Accordion>
-</Accordions>
+
 
 ## Chrome and Firefox together [#chrome-and-firefox-together]
 
@@ -583,13 +584,12 @@ omw call --browser firefox research list_tabs
 
 In the SDK, use `connect(session, { browser: "firefox" })`. A session stays with its browser across restarts. Use a new session or `close_session` to switch browsers.
 
-<Accordions>
-<Accordion title="Connection errors">
+**Connection errors**
+
 - `session_browser` (409) means the session belongs to the other browser. A second connection of the same browser type also returns 409.
 - `browser_offline` means the paired browser disconnected. Check `omw status` and select **Resume** if paused.
 - CDP endpoints return `unsupported` (501) when only Firefox is connected.
-</Accordion>
-</Accordions>
+
 
 ## Actions [#actions]
 
@@ -617,7 +617,7 @@ Actions behave as in Chrome unless the table lists a difference. An action or pa
 | `screenshot`                                             | Captures the tab without activating it; `selector` and `fullPage` need the main frame                                               |
 | `save_as_pdf`                                            | `unsupported`; `tabs.saveAsPDF` opens a save dialog and returns no PDF bytes                                                        |
 | `network`                                                | Up to 500 entries; a body over 1 MiB returns `result_too_large`, and a body Firefox did not keep returns `body_unavailable`         |
-| `preset`                                                 | Uses blocking `webRequest`; see [Presets](#presets)                                                                                 |
+| `preset`                                                 | Uses blocking `webRequest`; see [Presets](https://oh-my-webbridge.github.io/md/en/firefox/content.md#presets)                                                                                 |
 | `cdp`, `cdp_attach`, `cdp_detach`, `list_targets`        | `unsupported`; Firefox has no CDP                                                                                                   |
 | `artifact_read`, `artifact_close`                        | `unsupported`; Firefox actions return no artifact streams                                                                           |
 
@@ -646,15 +646,20 @@ Firefox presets use the same modes, filter lists, engine and session settings as
 - If the lists fail to load, requests pass unfiltered and `zen` type blocking still applies. The next preset configuration loads the lists again.
 - Engine data is released 30 seconds after the last filtering tab stops filtering.
 
+
 # Windows (https://oh-my-webbridge.github.io/en/windows/)
+
+Install omw on Windows and run it from PowerShell, Git Bash or WSL.
 
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
 
-Run `omw.exe` and the browser on Windows. For JSON arguments, [use WSL2, Git Bash or Python 3](#choose-a-shell-for-agents) to avoid PowerShell quoting issues.
+Run `omw.exe` and the browser on Windows. For JSON arguments, [use WSL2, Git Bash or Python 3](https://oh-my-webbridge.github.io/md/en/windows/content.md#choose-a-shell-for-agents) to avoid PowerShell quoting issues.
 
-<Figure src="/media/diagrams/windows-paths-flow.png" alt="Windows setup architecture showing PowerShell, Git Bash, and WSL2 connecting to the native Windows omw.exe daemon and Windows Chrome or Firefox." caption="One native omw.exe daemon serves PowerShell, Git Bash, and WSL2 over loopback." width={1280} height={360} />
+![Windows setup architecture showing PowerShell, Git Bash, and WSL2 connecting to the native Windows omw.exe daemon and Windows Chrome or Firefox.](https://oh-my-webbridge.github.io/media/diagrams/windows-paths-flow.png)
+
+One native omw.exe daemon serves PowerShell, Git Bash, and WSL2 over loopback.
 
 ## Requirements [#requirements]
 
@@ -694,11 +699,12 @@ The command writes the value `oh-my-webbridge` under `HKCU\Software\Microsoft\Wi
 
 `omw call SESSION ACTION [JSON|-]` takes the arguments as a JSON object, or reads the object from stdin when the argument is `-`. Quoting decides whether the object arrives intact. Use the first shell in this list that your agent can run:
 
-1. [WSL2](#wsl2) (recommended). Bash quoting works, and the daemon still runs on Windows.
-2. [Git Bash](#git-bash). Bash quoting, with path rewriting to watch for.
-3. [Python 3](#python-3). No shell quoting at all.
+1. [WSL2](https://oh-my-webbridge.github.io/md/en/windows/content.md#wsl2) (recommended). Bash quoting works, and the daemon still runs on Windows.
+2. [Git Bash](https://oh-my-webbridge.github.io/md/en/windows/content.md#git-bash). Bash quoting, with path rewriting to watch for.
+3. [Python 3](https://oh-my-webbridge.github.io/md/en/windows/content.md#python-3). No shell quoting at all.
 
-<Callout type="error" title="Do not pass JSON arguments to omw from PowerShell">
+**Do not pass JSON arguments to omw from PowerShell**
+
 Windows PowerShell 5.1 passes arguments to native programs without escaping the double quotes inside them. This line
 
 ```powershell
@@ -708,7 +714,7 @@ omw call research navigate '{"url":"https://example.com"}'
 reaches `omw` as `{url:https://example.com}` and fails with `omw: args must be a JSON object`. PowerShell 7.3 and later changed how native arguments are passed (`$PSNativeCommandArgumentPassing`), so the same line behaves differently across versions. In double-quoted strings, `$` expands variables and the backtick is the escape character, which differs from bash.
 
 If the agent's shell tool runs only PowerShell, have it run `wsl -e bash -lc "..."` or `bash` from Git for Windows on a script file, or run `python file.py`. People can use PowerShell for `install.ps1` and for commands without JSON: `omw start`, `omw status`, `omw pair` and `omw doctor`.
-</Callout>
+
 
 ## WSL2 [#wsl2]
 
@@ -792,7 +798,10 @@ print(omw("research", "navigate", url="https://example.com"))
 4. Remove `%LOCALAPPDATA%\Programs\oh-my-webbridge` from the user `Path` in **Environment Variables**.
 5. Remove the extension from Chrome or Firefox.
 
+
 # Migrate to oh-my-webbridge (https://oh-my-webbridge.github.io/en/migration/)
+
+Map the commands of the Kimi browser extension, MCP browser servers, browser CLIs and Playwright or Puppeteer scripts to oh-my-webbridge actions.
 
 > **Developer preview**
 >
@@ -981,7 +990,10 @@ await task.close();
 
 For raw protocol access in extension mode, send commands with the `cdp` action, or open `/devtools/page/{tabId}` with a WebSocket client that sends the Bearer header. See [CDP](https://oh-my-webbridge.github.io/md/en/reference/cdp/content.md).
 
+
 # CLI (https://oh-my-webbridge.github.io/en/reference/cli/)
+
+Commands of the omw daemon and command line client.
 
 > **Developer preview**
 >
@@ -1016,7 +1028,7 @@ You can use `contributor`, `stats` and `report-issue` to manage local statistics
 | `omw version`           | Print the daemon version.                                        |
 | `omw help`              | Print the command list.                                          |
 
-Every command exits with status 0 on success. On failure it prints `omw: ` and the error to stderr, then exits with status 1. Every command except `serve` first prints an update reminder on stderr when one applies; see [update](#update).
+Every command exits with status 0 on success. On failure it prints `omw: ` and the error to stderr, then exits with status 1. Every command except `serve` first prints an update reminder on stderr when one applies; see [update](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#update).
 
 ## serve [#serve]
 
@@ -1080,7 +1092,7 @@ update: auto; latest 0.3.2, checked 2026-11-29T17:00:00+09:00
 omw setup [--non-interactive] [--skills] [--no-open]
 ```
 
-`omw setup` starts the daemon if needed and installs or refreshes the skill for detected clients. If no browser profile is connected, it runs [pair](#pair). To add another profile when one is already connected, run `omw pair` directly.
+`omw setup` starts the daemon if needed and installs or refreshes the skill for detected clients. If no browser profile is connected, it runs [pair](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair). To add another profile when one is already connected, run `omw pair` directly.
 
 - `--skills` only syncs skills. It works while the daemon is stopped.
 - `--non-interactive` starts the daemon and syncs skills, then reports whether a browser is connected and exits.
@@ -1336,7 +1348,10 @@ The CLI, the daemon, the user service and the [SDK](https://oh-my-webbridge.gith
 
 The token in `config.json` is the only credential. Anyone who reads the file can drive the paired browsers, so keep the directory private and do not copy `config.json` between machines.
 
+
 # Actions (https://oh-my-webbridge.github.io/en/reference/actions/)
+
+The command endpoint, every browser action, selector syntax and error codes.
 
 > **Developer preview**
 >
@@ -1377,7 +1392,7 @@ The body can also carry `id`, a string that the reply repeats. Without it, the d
 }
 ```
 
-A failed call returns the id and a fault instead of a result, with an HTTP status from the [Errors](#errors) table:
+A failed call returns the id and a fault instead of a result, with an HTTP status from the [Errors](https://oh-my-webbridge.github.io/md/en/reference/actions/content.md#errors) table:
 
 ```json
 {
@@ -1801,7 +1816,10 @@ Every fault carries `code` and `message`. The HTTP status is shown below; a code
 | `browser_error`         | 502  | The extension reported an error without a code.                                                                                                                                                                                                                                  | Read the message, retry once, then report it.                                                                                              |
 | `internal`              | 502  | A daemon-side failure, such as encoding a request.                                                                                                                                                                                                                               | Retry. If it persists, restart the daemon.                                                                                                 |
 
+
 # JavaScript SDK (https://oh-my-webbridge.github.io/en/reference/sdk/)
+
+The Node.js client that sends actions to a daemon session.
 
 > **Developer preview**
 >
@@ -1995,7 +2013,10 @@ const box = await task.call<{ x: number; y: number }>("get", {
 });
 ```
 
+
 # CDP (https://oh-my-webbridge.github.io/en/reference/cdp/)
+
+Chrome DevTools Protocol access through the daemon, in extension and native mode.
 
 > **Developer preview**
 >
@@ -2160,7 +2181,10 @@ Native mode does not replace extension mode. `/json/list` still lists targets th
 - Chrome does not accept `--remote-debugging-port` together with the default profile directory in current versions. Point it at a separate user data directory; see [remote debugging](https://developer.chrome.com/blog/remote-debugging-port).
 - CDP replies, events and the `cdp` action's result share the 32 MiB message limit of the rest of the bridge. The action's arguments, like any `/command` body, are limited to 2 MiB.
 
+
 # Comparison with other tools (https://oh-my-webbridge.github.io/en/comparison/)
+
+How oh-my-webbridge differs from other tools that give an agent a browser, verified Track A benchmarks, and when another tool covers a task better.
 
 > **Developer preview**
 >
@@ -2168,64 +2192,75 @@ Native mode does not replace extension mode. `/json/list` still lists targets th
 
 This page compares oh-my-webbridge `0.6.0` with other tools that give an agent a browser. Benchmark numbers come from GitHub Actions runs on Chrome for Testing `158.0.8127.107` (Linux 4-vCPU, three rotated fresh-browser rounds, commit `45c0ef5`). Feature entries reflect each project's public documentation, releases, and source code; capabilities reached only by executing arbitrary code count as unsupported. To report a correction or a new release, open a [GitHub issue](https://github.com/oh-my-webbridge/oh-my-webbridge/issues). To move an existing setup, see [Migrate to oh-my-webbridge](https://oh-my-webbridge.github.io/md/en/migration/content.md).
 
-<Cards>
-<Card title="Default signed-in scope" href="#access-isolation-and-local-security">
+[Default signed-in scope](https://oh-my-webbridge.github.io/md/en/comparison/content.md#access-isolation-and-local-security)
+
 Drives Chrome (`chrome.debugger`) and Firefox (WebExtension APIs) without launching a separate
 debug browser, isolating agent tabs from personal tabs.
-</Card>
 
-<Card title="1.97 ms Eval · 1,055 req/s c16" href="#performance-and-ablation-benchmarks">
+[1.97 ms Eval · 1,055 req/s c16](https://oh-my-webbridge.github.io/md/en/comparison/content.md#performance-and-ablation-benchmarks)
+
 Leads Track A agent bridges on action latency and concurrent throughput at 18.3 MiB Peak PSS,
 with zero chunked-HTTP or timer settle penalties.
-</Card>
 
-<Card title="100% 2k recall · 0% canary leak" href="#performance-and-ablation-benchmarks">
+[100% 2k recall · 0% canary leak](https://oh-my-webbridge.github.io/md/en/comparison/content.md#performance-and-ablation-benchmarks)
+
 Compacts 2,000-row dense snapshots to 36,443 wire tokens at 100% row recall while filtering
 hidden CSS/ARIA prompt-injection traps in `read_page` and `snapshot`.
-</Card>
 
-<Card title="When to pick another tool" href="#ecosystem-landscape-and-tool-chooser">
+[When to pick another tool](https://oh-my-webbridge.github.io/md/en/comparison/content.md#ecosystem-landscape-and-tool-chooser)
+
 Choose MCP-native runners, Playwright/DevTools traces, isolated headless CI cookie jars,
 Edge-specific setups, or model-bundled browsers where they fit better.
-</Card>
-</Cards>
+
 
 ## Performance and ablation benchmarks [#performance-and-ablation-benchmarks]
 
 Comparators are partitioned by execution surface so CLI/HTTP/MCP agent bridges (Track A) never mix with raw CDP/WebDriver libraries (Track B) or cloud/login shims (Track C). Upstream action-settle waits (`playwright-mcp` 500 ms default `--timeout-settle`, `chrome-devtools-mcp` 100 ms navigation helper wait, and `kimi-webbridge`/`opencode-browse` 1,000 ms click settles) are preserved as shipped.
 
-<Figure src="/media/diagrams/comparison-track-a-metrics.png" alt="Four-panel Track A benchmark comparing oh-my-webbridge, open-browser-use, kimi-webbridge, agent-browser, opencode-browse, chrome-devtools-mcp, and playwright-mcp across action latency, concurrent scaling, daemon PSS/USS memory, and dense recall with hidden canary exposure." caption="Track A Agent Bridge benchmarks on Chrome 158 (v0.6.0, 3 rotated rounds, N=120 pooled evals): latency, c1–c32 concurrency scaling, Linux smaps_rollup memory, and prompt-injection canary filtering." width={1360} height={840} />
+![Four-panel Track A benchmark comparing oh-my-webbridge, open-browser-use, kimi-webbridge, agent-browser, opencode-browse, chrome-devtools-mcp, and playwright-mcp across action latency, concurrent scaling, daemon PSS/USS memory, and dense recall with hidden canary exposure.](https://oh-my-webbridge.github.io/media/diagrams/comparison-track-a-metrics.png)
 
-<Figure src="/media/benchmarks/03-layer-waterfall-summary.png" alt="OMW bridge stack latency breakdown from Raw CDP to MV3 debugger to full bridge, alongside KPI improvements across eval latency, throughput, memory, snapshot tokens, and canary filtering." caption="End-to-end eval stack decomposition (L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 channel) and verified v0.6.0 improvements across PRs #99–#104." width={1360} height={520} />
+Track A Agent Bridge benchmarks on Chrome 158 (v0.6.0, 3 rotated rounds, N=120 pooled evals): latency, c1–c32 concurrency scaling, Linux smaps_rollup memory, and prompt-injection canary filtering.
 
-<Tabs items={["Latency & Throughput Ablation","Memory, Tokens & Security Ablation"]}>
-<Tab value="Latency & Throughput Ablation">
-<Figure src="/media/benchmarks/01-latency-throughput.png" alt="Leave-one-out ablation comparing eval latency, form fill and click latency, and c16/c32 concurrent throughput across full stack, per-PR ablations, and baseline." caption="Leave-one-out latency and burst throughput isolation across 2 rotated rounds (14 Chromium 156 builds)." width={1360} height={640} />
-</Tab>
+![OMW bridge stack latency breakdown from Raw CDP to MV3 debugger to full bridge, alongside KPI improvements across eval latency, throughput, memory, snapshot tokens, and canary filtering.](https://oh-my-webbridge.github.io/media/benchmarks/03-layer-waterfall-summary.png)
 
-<Tab value="Memory, Tokens & Security Ablation">
-<Figure src="/media/benchmarks/02-memory-tokens-security.png" alt="Leave-one-out ablation comparing daemon peak PSS, page V8 JS heap delta, dense 2,000-row snapshot wire tokens with recall, and hidden prompt-injection canary exposure." caption="Leave-one-out daemon Peak PSS, V8 JS heap churn, 2,000-row dense snapshot compression, and hidden canary filtering." width={1360} height={600} />
-</Tab>
-</Tabs>
+End-to-end eval stack decomposition (L0 Raw CDP → L1 MV3 debugger → L2 Go daemon + omw.v2 channel) and verified v0.6.0 improvements across PRs #99–#104.
+
+**Latency & Throughput Ablation**
+
+![Leave-one-out ablation comparing eval latency, form fill and click latency, and c16/c32 concurrent throughput across full stack, per-PR ablations, and baseline.](https://oh-my-webbridge.github.io/media/benchmarks/01-latency-throughput.png)
+
+Leave-one-out latency and burst throughput isolation across 2 rotated rounds (14 Chromium 156 builds).
+
+**Memory, Tokens & Security Ablation**
+
+![Leave-one-out ablation comparing daemon peak PSS, page V8 JS heap delta, dense 2,000-row snapshot wire tokens with recall, and hidden prompt-injection canary exposure.](https://oh-my-webbridge.github.io/media/benchmarks/02-memory-tokens-security.png)
+
+Leave-one-out daemon Peak PSS, V8 JS heap churn, 2,000-row dense snapshot compression, and hidden canary filtering.
+
 
 ## Ecosystem landscape and tool chooser [#ecosystem-landscape-and-tool-chooser]
 
 Tools in this space fall into three runtime models: **signed-in extension bridges** operating inside your daily browser, **dual-mode or headless CDP engines** geared toward isolated profiles or DevTools profiling, and **model-coupled or cloud runners** that bundle an LLM loop.
 
-<Figure src="/media/diagrams/comparison-tool-chooser.png" alt="12-tool ecosystem map across Signed-In Extension Bridges, Dual-Mode CDP Engines, and Model-Coupled Runners, paired with an 8-card task selection guide." caption="Ecosystem map of 12 browser automation tools (grouped by runtime model) and scenario-based selection triggers." width={1360} height={860} />
+![12-tool ecosystem map across Signed-In Extension Bridges, Dual-Mode CDP Engines, and Model-Coupled Runners, paired with an 8-card task selection guide.](https://oh-my-webbridge.github.io/media/diagrams/comparison-tool-chooser.png)
 
-<Callout type="info" title="Extension store updates and daemon lifecycle">
+Ecosystem map of 12 browser automation tools (grouped by runtime model) and scenario-based selection triggers.
+
+**Extension store updates and daemon lifecycle**
+
 oh-my-webbridge distributes updates for the browser extension through both the Chrome Web Store
 and Firefox Add-ons, while the `omw` Go daemon (`8.34 MiB` binary) installs and updates
 independently via `install.sh`, `install.ps1`, or `omw update`. See [Getting
 started](https://oh-my-webbridge.github.io/md/en/getting-started/content.md#install-the-extension).
-</Callout>
+
 
 ## Core capabilities of the six closest tools [#core-capabilities-of-the-six-closest-tools]
 
 Capabilities below are verified directly against documentation, releases, and source trees across oh-my-webbridge and its five closest CLI/MCP peers.
 
-<Figure src="/media/diagrams/comparison-capability-matrix.png" alt="21-row grouped capability matrix comparing oh-my-webbridge, Kimi WebBridge, Browser MCP, Playwright MCP, Chrome DevTools MCP, and agent-browser across signed-in scope, platform support, interfaces, and browser actions." caption="Grouped capability comparison across the six closest tools: signed-in safety, platform coverage, agent call surfaces, and browser primitives." width={1360} height={920} />
+![21-row grouped capability matrix comparing oh-my-webbridge, Kimi WebBridge, Browser MCP, Playwright MCP, Chrome DevTools MCP, and agent-browser across signed-in scope, platform support, interfaces, and browser actions.](https://oh-my-webbridge.github.io/media/diagrams/comparison-capability-matrix.png)
+
+Grouped capability comparison across the six closest tools: signed-in safety, platform coverage, agent call surfaces, and browser primitives.
 
 - **No supply-chain lock-in**: not tied to a specific browser vendor or AI harness tool; commands work from shell skills, `omw call`, Node SDK scripts, or any HTTP client with the local bearer token.
 - **Arbitrary code boundary**: capabilities marked unsupported above reflect native protocol primitives rather than workarounds achieved by evaluating raw JavaScript in the page.
@@ -2234,7 +2269,9 @@ Capabilities below are verified directly against documentation, releases, and so
 
 A tool reaches a signed-in browser in one of two ways: **extension APIs** drive selected tabs without special startup flags, whereas **remote debugging** exposes browser-wide targets. Since Chrome 144, enabling debugging on a running browser requires `chrome://inspect/#remote-debugging` confirmation, while `--remote-debugging-port` requires a non-default profile directory ([remote debugging changes](https://developer.chrome.com/blog/remote-debugging-port)).
 
-<Figure src="/media/diagrams/comparison-access-isolation.png" alt="Architecture and security boundary comparison dividing Extension-Scoped Bridges from Remote Debugging whole-browser tools, listing mechanism, scope, visibility marks, and localhost authentication." caption="Signed-in access mechanisms, tab scoping, visible on-page marks, and localhost authentication boundaries across 11 tools." width={1360} height={820} />
+![Architecture and security boundary comparison dividing Extension-Scoped Bridges from Remote Debugging whole-browser tools, listing mechanism, scope, visibility marks, and localhost authentication.](https://oh-my-webbridge.github.io/media/diagrams/comparison-access-isolation.png)
+
+Signed-in access mechanisms, tab scoping, visible on-page marks, and localhost authentication boundaries across 11 tools.
 
 ## Sources [#sources]
 
@@ -2251,7 +2288,10 @@ A tool reaches a signed-in browser in one of two ways: **extension APIs** drive 
 - **Claude in Chrome (`Claude Code 1.0.36+`)**: [Claude Code documentation](https://code.claude.com/docs/en/chrome) and [getting started](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome).
 - **browser-use (`1.0.2`) & Stagehand (`4.4.0`)**: [browser-use README](https://github.com/browser-use/browser-use/blob/main/README.md) and [Stagehand README](https://github.com/browserbase/stagehand/blob/main/README.md).
 
+
 # Architecture (https://oh-my-webbridge.github.io/en/architecture/)
+
+How the omw daemon and the browser extension split work, and how a command reaches a tab.
 
 > **Developer preview**
 >
@@ -2259,7 +2299,9 @@ A tool reaches a signed-in browser in one of two ways: **extension APIs** drive 
 
 Two processes make up oh-my-webbridge. The daemon `omw` is a Go binary that listens on `127.0.0.1:17373`. The extension runs inside Chrome or Firefox and drives tabs through browser APIs. Agents, the CLI and the SDK call the daemon over HTTP; the daemon calls the extension over a WebSocket.
 
-<Figure src="/media/diagrams/architecture-overview.png" alt="Architecture overview showing CLI/SDK clients talking to the local Go daemon over loopback HTTP, the daemon routing encrypted omw.v2 WebSockets to Chrome and Firefox MV3 extensions, and isolated task tabs." caption="Local-only architecture: loopback HTTP admission, encrypted omw.v2 extension channels, and strict isolation between owned task tabs, borrowed tabs, and personal tabs." width={1280} height={520} />
+![Architecture overview showing CLI/SDK clients talking to the local Go daemon over loopback HTTP, the daemon routing encrypted omw.v2 WebSockets to Chrome and Firefox MV3 extensions, and isolated task tabs.](https://oh-my-webbridge.github.io/media/diagrams/architecture-overview.png)
+
+Local-only architecture: loopback HTTP admission, encrypted omw.v2 extension channels, and strict isolation between owned task tabs, borrowed tabs, and personal tabs.
 
 ## Components [#components]
 
@@ -2323,7 +2365,7 @@ The daemon is reachable only from the machine it runs on, and the token is the o
 - The CLI and the SDK send the token as `Authorization: Bearer`. No token appears in the URL.
 - `GET /ping` reports the version and any active Pair v1 session. The local `/pair/launch` link opens setup for that session. The extension proposes a pairing, the user compares verification codes and confirms in the terminal, then the approved extension claims its connection details. The [CLI reference](https://oh-my-webbridge.github.io/md/en/reference/cli/content.md#pair) covers both modes.
 - For manual pairing, `POST /pair` requires an extension origin and redeems the six-digit code for the token and the daemon's channel key.
-- The extension connection is encrypted; see [Encrypted extension connection](#encrypted-extension-connection). The token never crosses that socket.
+- The extension connection is encrypted; see [Encrypted extension connection](https://oh-my-webbridge.github.io/md/en/architecture/content.md#encrypted-extension-connection). The token never crosses that socket.
 - A pairing code is valid for 5 minutes and 5 attempts.
 - The config directory is created with mode 0700. `config.json`, which holds the token, is written to a temporary file and published atomically with mode 0600.
 - The token grants full control of the browser: page JavaScript in any tab, raw CDP, and file writes to the absolute paths you name. It does not isolate you from another process running as the same OS user, and the profile's cookies are available to every tab.
@@ -2369,7 +2411,10 @@ These are capacity guards, not a bound on RSS: concurrent screenshots and Chrome
 | PDF output                                                                               | 100 MiB                                                                                    |
 | Artifact files                                                                           | written with mode 0600 through a temporary file, never over an existing path               |
 
+
 # Development (https://oh-my-webbridge.github.io/en/development/)
+
+Repository layout, toolchain, build output, test commands, and the release path.
 
 > **Developer preview**
 >
@@ -2512,7 +2557,10 @@ Version numbers and release notes come from fragments, not from commit messages,
 
 The project is licensed under Apache-2.0. `NOTICE` holds the notices, and `THIRD_PARTY.md` lists the bundled filter lists and npm packages. Extension builds ship the full license texts under `licenses/`.
 
+
 # Privacy (https://oh-my-webbridge.github.io/en/privacy/)
+
+What the extension and the daemon read, where the data goes and what they keep on disk.
 
 > **Developer preview**
 >

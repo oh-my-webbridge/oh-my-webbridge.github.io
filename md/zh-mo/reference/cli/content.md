@@ -1,5 +1,7 @@
 # CLI (https://oh-my-webbridge.github.io/zh-mo/reference/cli/)
 
+omw daemon 與命令列用户端的指令。
+
 > **技術預覽**
 >
 > 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
@@ -33,7 +35,7 @@
 | `omw version`           | 印出 daemon 版本。                                 |
 | `omw help`              | 印出指令清單。                                     |
 
-每個指令成功時以狀態碼 0 結束。失敗時，指令把 `omw: ` 與錯誤訊息印到 stderr，然後以狀態碼 1 結束。除了 `serve`，每個指令在有更新提醒時都會先把提醒印到 stderr；請見 [update](#update)。
+每個指令成功時以狀態碼 0 結束。失敗時，指令把 `omw: ` 與錯誤訊息印到 stderr，然後以狀態碼 1 結束。除了 `serve`，每個指令在有更新提醒時都會先把提醒印到 stderr；請見 [update](https://oh-my-webbridge.github.io/md/zh-mo/reference/cli/content.md#update)。
 
 ## serve [#serve]
 
@@ -97,7 +99,7 @@ update: auto; latest 0.3.2, checked 2026-11-29T17:00:00+09:00
 omw setup [--non-interactive] [--skills] [--no-open]
 ```
 
-`omw setup` 會在需要時啓動 daemon，並為偵測到的用户端安裝或更新技能。若目前沒有瀏覽器設定檔連線，指令會接着執行 [pair](#pair)。若已有設定檔連線，請直接執行 `omw pair` 來配對其他設定檔。
+`omw setup` 會在需要時啓動 daemon，並為偵測到的用户端安裝或更新技能。若目前沒有瀏覽器設定檔連線，指令會接着執行 [pair](https://oh-my-webbridge.github.io/md/zh-mo/reference/cli/content.md#pair)。若已有設定檔連線，請直接執行 `omw pair` 來配對其他設定檔。
 
 - `--skills` 只同步技能。daemon 停止時也能使用。
 - `--non-interactive` 啓動 daemon 並同步技能，回報瀏覽器是否已連線後結束。

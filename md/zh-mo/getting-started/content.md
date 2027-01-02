@@ -1,17 +1,18 @@
 # 快速開始 (https://oh-my-webbridge.github.io/zh-mo/getting-started/)
 
+安裝 daemon 與瀏覽器擴充功能，配對瀏覽器，並執行第一批指令。
+
 > **技術預覽**
 >
 > 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 ## 安裝擴充功能 [#install-the-extension]
 
-<StoreLinks>
 [安裝 Chrome 擴充功能](https://chromewebstore.google.com/detail/gfhmonnkmdapbocacedanaplhgkofebi) (Chrome 156+)
 [安裝 Firefox 擴充功能](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
 
-兩個瀏覽器可分別與同一個 daemon 配對。也可以[手動安裝](#manual-installation)。
+
+兩個瀏覽器可分別與同一個 daemon 配對。也可以[手動安裝](https://oh-my-webbridge.github.io/md/zh-mo/getting-started/content.md#manual-installation)。
 
 ## 系統需求 [#requirements]
 
@@ -21,15 +22,15 @@
 
 ## 安裝 daemon [#install-the-daemon]
 
-<Tabs items={["安裝指令碼","發行版本封存檔","從原始碼建置"]}>
-<Tab value="安裝指令碼">
-<UnixShell /> **macOS、Linux、WSL 與 Git Bash**
+**安裝指令碼**
+
+ **macOS、Linux、WSL 與 Git Bash**
 
 ```sh
 curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash
 ```
 
-<PowerShell /> **Windows PowerShell**
+ **Windows PowerShell**
 
 ```powershell
 irm https://oh-my-webbridge.github.io/install.ps1 | iex
@@ -56,9 +57,9 @@ curl -fsSL https://oh-my-webbridge.github.io/install.sh | bash -s -- --service
 ```
 
 兩個指令碼都以 `OMW_VERSION` 與 `OMW_INSTALL_DIR` 設定版本與目錄。從 Git Bash 與 WSL 執行時，`install.sh` 會安裝 Windows 版的 `omw.exe`，因為瀏覽器在 Windows 上執行；WSL 另外會把 `~/.local/bin/omw` 連結到它。[Windows](https://oh-my-webbridge.github.io/md/zh-mo/windows/content.md) 説明 shell、路徑與登入項目。
-</Tab>
 
-<Tab value="發行版本封存檔">
+**發行版本封存檔**
+
 從[發行版本頁面](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)下載適用於你平台的封存檔，並以同一個發行版本中的 `SHA256SUMS` 檔案核對：macOS 與 Linux 為 `omw-<version>-<os>-<arch>.tar.gz` 或 `.tar.zst`，Windows 為 `omw-<version>-windows-<arch>.zip`。接着解開封存檔：
 
 ```sh
@@ -66,9 +67,9 @@ tar -xzf omw-<version>-darwin-arm64.tar.gz -C "$HOME/.local"
 ```
 
 封存檔內含 `bin/omw`（Windows 為 `bin/omw.exe`）、`README.md` 與授權檔。請把執行檔放在 `PATH` 內；登入時啓動的服務會記錄該路徑。
-</Tab>
 
-<Tab value="從原始碼建置">
+**從原始碼建置**
+
 在儲存庫根目錄執行建置：
 
 ```sh
@@ -78,68 +79,54 @@ go build -trimpath -ldflags='-s -w' -o dist/omw ./cmd/omw
 ```
 
 `pnpm run build` 會把 Chrome 擴充功能寫入 `dist/extension`，把 Firefox 擴充功能寫入 `dist/extension-firefox`，並把 SDK 寫入 `dist/sdk.mjs`。
-</Tab>
-</Tabs>
+
 
 ## 手動安裝 [#manual-installation]
 
-<Accordions>
-<Accordion title="更新現有版本">
-瀏覽器會更新從商店安裝的擴充功能。請另行更新 [daemon 和 agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)，重新啓動服務，或依序執行 `omw stop` 和 `omw start`。保留原有配對，執行 `omw doctor` 檢查相容性。
-</Accordion>
+**更新現有版本**
 
-<Accordion title="手動載入 Chrome 版本">
-<Steps>
-<Step>
+瀏覽器會更新從商店安裝的擴充功能。請另行更新 [daemon 和 agent kit](https://github.com/oh-my-webbridge/oh-my-webbridge/releases)，重新啓動服務，或依序執行 `omw stop` 和 `omw start`。保留原有配對，執行 `omw doctor` 檢查相容性。
+
+**手動載入 Chrome 版本**
+
 #### 準備擴充功能資料夾 [#準備擴充功能資料夾]
 
 用 `SHA256SUMS` 核對並解開 `omw-<version>-chrome-mv3.tar.zst`，或使用從原始碼建置的 `dist/extension`。資料夾根目錄包含 `manifest.json`。
-</Step>
 
-<Step>
 #### 在 Chrome 載入資料夾 [#在-chrome-載入資料夾]
 
 開啓 `chrome://extensions`，開啓**開發人員模式**，選擇**載入未封裝項目**，再選取擴充功能資料夾。
-</Step>
-</Steps>
-</Accordion>
 
-<Accordion title="手動載入 Firefox 版本">
+
+**手動載入 Firefox 版本**
+
 請依照[暫時載入或自行發布的安裝步驟](https://oh-my-webbridge.github.io/md/zh-mo/firefox/content.md#manual-installation)操作。Firefox 結束時會移除暫時性附加元件。
-</Accordion>
-</Accordions>
+
 
 ## 設定瀏覽器 [#set-up-the-browser]
 
 安裝擴充功能後，會開啓初始設定頁面。瀏覽器尚未配對、daemon 未執行，或 daemon 拒絕連線時，可在彈出式視窗中按**開啓初始設定**重新開啓該頁面。
 
-<Steps>
-<Step>
 ### 啓動 daemon [#start-the-daemon]
 
 在終端機執行 [`omw setup`](https://oh-my-webbridge.github.io/md/zh-mo/reference/cli/content.md#setup)，啓動 daemon、同步技能並開始配對。若安裝時指定了 `--no-skill` 或 `-NoSkill`，請依序執行 `omw start` 和 `omw pair`，保留原有的技能目錄。
-</Step>
 
-<Step>
 ### 配對這個瀏覽器 [#pair-this-browser]
 
 初始設定頁開啓後，比對頁面上的驗證碼和終端機中標有 `SAS` 的驗證碼。兩者相同時才在終端機確認。若已開啓初始設定頁，請按**請求配對**。若要配對其他設定檔，請執行 `omw pair --no-open`，並用該設定檔開啓終端機印出的連結。
 
 若要手動配對，請執行 `omw pair --code`，在擴充功能中輸入六位數配對碼。配對碼會在 5 分鐘後或輸入錯誤 5 次後失效。新的配對要求會取代目前的要求。
-</Step>
 
-<Step>
 ### 和 Agent 試試看 [#try-it-with-an-agent]
 
-在初始設定頁查看技能目錄。若找不到你的用户端，請執行 `omw setup --skills` 或[指定安裝目錄](#install-the-agent-skill)。接着請 Agent 摘要目前分頁的內容。
-</Step>
-</Steps>
+在初始設定頁查看技能目錄。若找不到你的用户端，請執行 `omw setup --skills` 或[指定安裝目錄](https://oh-my-webbridge.github.io/md/zh-mo/getting-started/content.md#install-the-agent-skill)。接着請 Agent 摘要目前分頁的內容。
+
 
 Firefox 在最後一步之前多一個步驟：**允許指令碼**，其按鈕使用相同的文字。`evaluate` 動作需要選用的使用者指令碼權限；你可以在該步驟授予，也可以之後到**設定**，再到**網頁**授予。
 
 擴充功能的頁面、彈出式視窗與工具列提示使用瀏覽器的語言。若要改用其他語言，請在初始設定頁或設定頁頂端開啓語言選單。擴充功能提供英文、繁體中文（台灣、香港與澳門）與簡體中文。
 
-<Demo name="setup" alt="初始設定頁面，顯示各個步驟、配對碼欄位與已連線狀態。" />
+[![初始設定頁面，顯示各個步驟、配對碼欄位與已連線狀態。](https://oh-my-webbridge.github.io/media/setup.zh-tw.png)](https://oh-my-webbridge.github.io/media/setup.zh-tw.mp4)
 
 ## 登入時啓動 [#start-at-login]
 
@@ -200,6 +187,6 @@ firefox: not connected
 
 `omw status` 會印出相同的狀態 JSON 與瀏覽器行，但不印組態檔路徑。daemon 沒有回應時，兩者都以非零狀態碼結束。
 
-<Callout type="warn" title="token 就是瀏覽器的憑證">
+**token 就是瀏覽器的憑證**
+
 `omw connection` 會印出 daemon 端點與 token。任何持有 token 的人都能操控兩個已配對的瀏覽器，因此請不要讓它出現在記錄檔或聊天中。若要不使用六位數配對碼來配對，請到**設定**，再到**進階**，再到 **daemon token**，貼上 64 個十六進位字元。
-</Callout>

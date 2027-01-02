@@ -1,19 +1,20 @@
 # Firefox (https://oh-my-webbridge.github.io/zh-mo/firefox/)
 
+需要 Firefox 153 以上版本。已安裝 Chrome 擴充功能的使用者可沿用同一個 daemon。
+
 > **技術預覽**
 >
 > 更新前請先閲讀發行説明。**後續版本將包含不相容的變更。**
 
 ## 安裝 [#install]
 
-<StoreLinks>
 [安裝 Firefox 擴充功能](https://addons.mozilla.org/firefox/addon/oh-my-webbridge/) (Firefox 153+)
-</StoreLinks>
+
 
 第一次使用 omw，請在同一台電腦上[安裝 daemon](https://oh-my-webbridge.github.io/md/zh-mo/getting-started/content.md#install-the-daemon)。
 
-<Accordions>
-<Accordion title="載入本機版本或簽署 XPI" id="manual-installation">
+**載入本機版本或簽署 XPI** [#manual-installation]
+
 每個發行版本有兩個 Firefox 檔案。請都以 `SHA256SUMS` 核對。
 
 - `omw-<version>-firefox-mv3.tar.zst` 內含擴充功能目錄。以 `zstd -dc archive.tar.zst | tar -xf - -C <directory>` 解開。
@@ -39,8 +40,7 @@ Firefox 正式版與 Beta 版只安裝由 Mozilla 簽章的擴充功能。已簽
 AMO 會在簽章前驗證每次提交。簽章最多可能需要 24 小時，而且每個版本都需要各自的簽章。
 
 Firefox ESR、Developer Edition、Nightly 與未加品牌的建置版本，在 `about:config` 中 `xpinstall.signatures.required` 為 `false` 時，可安裝未簽章的 `.xpi`。
-</Accordion>
-</Accordions>
+
 
 ## 配對與權限 [#pairing-and-permissions]
 
@@ -50,14 +50,13 @@ Firefox ESR、Developer Edition、Nightly 與未加品牌的建置版本，在 `
 
 若要[手動配對](https://oh-my-webbridge.github.io/md/zh-mo/reference/cli/content.md#pair)，執行 `omw pair --code`，在 Firefox 輸入六位數配對碼。
 
-<Accordions>
-<Accordion title="網站存取與選用的指令碼權限">
+**網站存取與選用的指令碼權限**
+
 - 在 `about:addons` 開啓**存取所有網站**，才能操作網頁、借用分頁、截圖、讀取 Cookie、錄製網路請求、加入標頭及套用預設集過濾規則。Firefox 仍會封鎖 `about:` 和 addons.mozilla.org 等受保護頁面（`restricted_tab`）。
 - 使用 `evaluate` 或帶運算式的 `wait` 時，請在配對頁面或**設定 → 網頁**選擇**允許指令碼**。未授予 `userScripts` 時，兩者會回傳 `unsupported`。
 
 未授予網站存取權限時，遇到 204 或 205 回應，`navigate` 可能會等到逾時。若網頁在操作期間跳轉並回傳 `outcome_unknown`，請先檢查新頁面再決定是否重試。
-</Accordion>
-</Accordions>
+
 
 ## Chrome 與 Firefox 並用 [#chrome-and-firefox-together]
 
@@ -69,13 +68,12 @@ omw call --browser firefox research list_tabs
 
 SDK 使用 `connect(session, { browser: "firefox" })`。重新啓動後，工作階段仍會使用原來的瀏覽器。若要切換，請建立新工作階段，或先執行 `close_session`。
 
-<Accordions>
-<Accordion title="連線錯誤">
+**連線錯誤**
+
 - `session_browser`（409）表示工作階段已綁定另一個瀏覽器。同類瀏覽器的第二個連線也會收到 409。
 - `browser_offline` 表示瀏覽器已中斷連線。執行 `omw status` 檢查，若已暫停，請選擇**繼續**。
 - 只有 Firefox 連線時，CDP 端點會回傳 `unsupported`（501）。
-</Accordion>
-</Accordions>
+
 
 ## 動作 [#actions]
 
@@ -103,7 +101,7 @@ SDK 使用 `connect(session, { browser: "firefox" })`。重新啓動後，工作
 | `screenshot`                                             | 擷取分頁但不啓用它；`selector` 與 `fullPage` 需要主框架                                                  |
 | `save_as_pdf`                                            | `unsupported`；`tabs.saveAsPDF` 會開啓儲存對話框，且不回傳 PDF 位元組                                    |
 | `network`                                                | 最多 500 個項目；本文超過 1 MiB 時回傳 `result_too_large`，Firefox 沒有保留的本文回傳 `body_unavailable` |
-| `preset`                                                 | 使用會阻擋的 `webRequest`；見[預設集](#presets)                                                          |
+| `preset`                                                 | 使用會阻擋的 `webRequest`；見[預設集](https://oh-my-webbridge.github.io/md/zh-mo/firefox/content.md#presets)                                                          |
 | `cdp`、`cdp_attach`、`cdp_detach`、`list_targets`        | `unsupported`；Firefox 沒有 CDP                                                                          |
 | `artifact_read`、`artifact_close`                        | `unsupported`；Firefox 的動作不回傳 artifact 串流                                                        |
 

@@ -1,12 +1,14 @@
 # Agent activity (https://oh-my-webbridge.github.io/en/activity/)
 
+What the toolbar icon, the popup and the activity layer show while an agent controls a tab, and how to turn the layer off.
+
 > **Developer preview**
 >
 > Check the release notes before upgrading. **Future versions will include breaking changes.**
 
 An agent works in tabs of your own browser, so the extension marks the tab it controls. The mark appears in the toolbar icon, the popup and the activity layer drawn over the page.
 
-<Demo name="activity-form" alt="An agent plays The Password Game: the tab shows an edge glow, the agent's pointer and a focus frame mark the password field, and the password grows one character at a time as each rule appears." />
+[![An agent plays The Password Game: the tab shows an edge glow, the agent's pointer and a focus frame mark the password field, and the password grows one character at a time as each rule appears.](https://oh-my-webbridge.github.io/media/activity-form.png)](https://oh-my-webbridge.github.io/media/activity-form.mp4)
 
 ## Toolbar icon [#toolbar-icon]
 
@@ -26,7 +28,7 @@ While connected, the popup starts with a row labeled "This tab". It reads "Not c
 
 Below the row is a prompt for your agent with a copy button. It shows suggestions for the active tab in turn, a new one every six seconds, starting with the ones that fit the page best. The popup picks them from the address, the title and what the page holds, such as tables, form fields, code blocks, a video or selected text. The pointer or the focus on the prompt holds the current suggestion; once you edit the prompt, it keeps your text.
 
-<Demo name="popup" alt="The popup over The Password Game, which an agent is playing: Connected, This tab reads Session demo, a suggested prompt with a copy button, and Pause and Settings buttons." still />
+![The popup over The Password Game, which an agent is playing: Connected, This tab reads Session demo, a suggested prompt with a copy button, and Pause and Settings buttons.](https://oh-my-webbridge.github.io/media/popup.png)
 
 ## On the page [#on-the-page]
 
@@ -50,7 +52,7 @@ The focus frame stays for a moment after the action finishes, so a run of clicks
 
 ## Turn it off [#turn-it-off]
 
-<Demo name="settings" alt="The settings page with Connection, Pages and Advanced groups. Show agent activity is on." still />
+![The settings page with Connection, Pages and Advanced groups. Show agent activity is on.](https://oh-my-webbridge.github.io/media/settings.png)
 
 Under **Settings**, then **Pages**, turn off **Show agent activity**. The layer disappears from every controlled tab at once and is not drawn on tabs that sessions claim later. Agents keep working, and the toolbar icon and the popup row still show which session controls the tab. Turn the switch on again to draw the layer on the tabs that are still controlled.
 

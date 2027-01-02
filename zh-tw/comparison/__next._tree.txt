@@ -5,5 +5,5 @@
 :HL["/_next/static/media/chrome_128x128.2hnde3qruud4k.png","image"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"oc","k":"comparison","s":[]},"h":131136,"c":"$Q3"}]]
-1:[["children",{"s":{"n":"lang","t":"d","k":"zh-tw","s":["api","llms.txt","md","og"]},"h":393264,"c":"$Q2"}]]
-0:{"b":"7DOTttW48KpkRSlGIqT_7","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}
+1:[["children",{"s":{"n":"lang","t":"d","k":"zh-tw","s":["api","llms-full.txt","llms.txt","md","og"]},"h":393264,"c":"$Q2"}]]
+0:{"b":"cKZX5wM1HpLCGGuXqJRSC","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

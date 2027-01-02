@@ -1,5 +1,7 @@
 # JavaScript SDK (https://oh-my-webbridge.github.io/zh-cn/reference/sdk/)
 
+对 daemon 会话发送动作的 Node.js 客户端。
+
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**

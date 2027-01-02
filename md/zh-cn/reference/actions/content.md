@@ -1,5 +1,7 @@
 # 动作 (https://oh-my-webbridge.github.io/zh-cn/reference/actions/)
 
+命令端点、每个浏览器动作、选择器语法与错误码。
+
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**
@@ -39,7 +41,7 @@
 }
 ```
 
-失败的调用返回 id 与错误，而不是结果，并带有 [错误](#errors) 表格中的 HTTP 状态码：
+失败的调用返回 id 与错误，而不是结果，并带有 [错误](https://oh-my-webbridge.github.io/md/zh-cn/reference/actions/content.md#errors) 表格中的 HTTP 状态码：
 
 ```json
 {

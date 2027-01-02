@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://oh-my-webbridge.github.io/sitemap.xml

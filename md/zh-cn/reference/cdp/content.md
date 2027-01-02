@@ -1,5 +1,7 @@
 # CDP (https://oh-my-webbridge.github.io/zh-cn/reference/cdp/)
 
+通过 daemon 访问 Chrome DevTools Protocol，分为扩展程序模式与原生模式。
+
 > **技术预览**
 >
 > 更新前请先阅读发布说明。**后续版本将包含不兼容的变更。**

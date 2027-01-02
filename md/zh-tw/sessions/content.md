@@ -1,16 +1,20 @@
 # 工作階段與分頁 (https://oh-my-webbridge.github.io/zh-tw/sessions/)
 
+Agent 如何把工作拆成工作階段、分頁如何開啟、分組與借用，以及適用的限制。
+
 > **技術預覽**
 >
 > 更新前請先閱讀發行說明。**後續版本將包含不相容的變更。**
 
 工作階段是 oh-my-webbridge 的工作單位。每個指令都會指定一個工作階段，daemon 再把指令送往該工作階段持有的分頁。工作階段開啟的分頁會放進一個分頁群組，群組標題為工作階段名稱，或 Agent 傳入的標題。因此任務的頁面會聚在一起，並與你自己使用的頁面分開。
 
-<Demo name="activity-read" alt="工作階段示範在它開啟的分頁中閱讀文章：頁面一節一節捲動，角落的標籤顯示工作階段名稱。" />
+[![工作階段示範在它開啟的分頁中閱讀文章：頁面一節一節捲動，角落的標籤顯示工作階段名稱。](https://oh-my-webbridge.github.io/media/activity-read.zh-tw.png)](https://oh-my-webbridge.github.io/media/activity-read.zh-tw.mp4)
 
 ## 每項任務一個工作階段 [#one-session-per-task]
 
-<Figure src="/media/diagrams/sessions-lifecycle.png" alt="比較任務自有分頁與借用使用者分頁的生命週期、單一工作階段順序執行與復原保留通道。" caption="任務分頁會自動建立並於結束時清理；借用的使用者分頁則只會解除接管，不會被關閉。" width={1280} height={440} />
+![比較任務自有分頁與借用使用者分頁的生命週期、單一工作階段順序執行與復原保留通道。](https://oh-my-webbridge.github.io/media/diagrams/sessions-lifecycle.png)
+
+任務分頁會自動建立並於結束時清理；借用的使用者分頁則只會解除接管，不會被關閉。
 
 為每項任務取一個專屬的工作階段名稱，並在該任務的所有操作中沿用。同時執行的任務使用不同的名稱。每個工作階段各自保有自己的分頁、分頁群組、目前分頁、預設集與框架選擇。瀏覽器會同時執行來自不同工作階段的指令。
 
@@ -89,10 +93,11 @@ omw call research find_tab '{"url":"example.com","active":true}'
 
 `timeoutMs` 涵蓋整個請求，包括在工作階段佇列中等待的時間。請求在傳輸寫入開始之前逾時或取消時，會回傳 `command_not_sent`。寫入之後逾時、取消或瀏覽器中斷連線時，可能回傳 `outcome_unknown`，訊息會指出原因。此時動作可能已經送達頁面：點擊可能已經發生，表單可能已經送出。條件未成立的 `wait` 則會在期限前稍早以 `wait_timeout` 失敗，它不會變更頁面。
 
-<Callout type="warn" title="收到 outcome_unknown 後重試">
+**收到 outcome_unknown 後重試**
+
 重新使用指令之前，請先觀察頁面。`snapshot`、`read_page`、分頁 URL、`get`
 與網路記錄會顯示頁面做了什麼。只有在狀態顯示動作沒有發生時，才再次送出指令；付款、發布或提交，絕不可自動重送。
-</Callout>
+
 
 ## 登入狀態來自你的設定檔 [#logins-come-from-your-profile]
 
